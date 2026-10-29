@@ -15,9 +15,10 @@ public class WaveUnit : Character
     private AnimDecryptPack adp;
     private GameObject currentWave;
 
-    public void BeginWaveAttack(int level, bool mini, float DMG, Traits _traits, SubTraits _subtraits, AgainstCareer opponentCE, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
+    public void BeginWaveAttack(Character owner, int level, bool mini, float DMG, Traits _traits, SubTraits _subtraits, AgainstCareer opponentCE, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
     {
         CharacterTargetManager.Instance.RegisterProjectile(this);
+        SetAttackOwner(owner);
         attackedTargets.Clear();
         wave_level = level;
         Mini = mini;
@@ -66,7 +67,10 @@ public class WaveUnit : Character
             SEnums waveEffect = IsCat()
                 ? (Mini ? SEnums.miniwave : SEnums.wave)
                 : (Mini ? SEnums.miniwave_e : SEnums.wave_e);
-            currentWave = EM.InstantiateBattleObject(waveEffect, waveX, basePos.y).gameObject;
+            // 波的判定来自下面的 SetAttackRange + ApplyProjectileAttack，跟 currentWave 无关，
+            // 所以开了「不生成战斗特效」拿到 null 时只是没有美术，伤害照算。
+            AnimationDisplayer waveDisplay = EM.InstantiateBattleObject(waveEffect, waveX, basePos.y);
+            currentWave = waveDisplay != null ? waveDisplay.gameObject : null;
 
             // 单帧判定：范围(-100,100)，立刻攻击一次
             int minRange = -300;
@@ -77,7 +81,7 @@ public class WaveUnit : Character
         }
         Destroy(gameObject);
     }
-    public override void ReceiveAttack(float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
+    public override void ReceiveAttack(Character attacker, float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
     {
 
     }
@@ -108,7 +112,7 @@ public class WaveUnit : Character
             if (target == null) continue;
             if (attackedTargets.Contains(target)) continue;
             if (target.GetHealth() <= 0) continue;
-            target.ReceiveAttack(dmg, traits, subtraits, againstCareer, DRE, characterEffects.ToList(), ATKTypes);
+            target.ReceiveAttack(AttackSource, dmg, traits, subtraits, againstCareer, DRE, characterEffects.ToList(), ATKTypes);
             attackedTargets.Add(target);
         }
         return false;

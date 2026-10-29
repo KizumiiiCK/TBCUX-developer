@@ -12,6 +12,8 @@ public abstract partial class Character
     protected static readonly List<AttackType> WaveInvalidHitTypes = new List<AttackType> { AttackType.wave_invalid };
     // 当本次攻击禁止触发效果时，职业克制也应失效（全false）。
     private static readonly AgainstCareer EmptyAgainstCareer = new AgainstCareer();
+    // 被诅咒时对外输出的 DRE 按全 false 算，见 EffectiveDre。
+    private static readonly DamageRelatedEffect EmptyDre = new DamageRelatedEffect();
     private bool incomingTraitCorresponding;
     protected string compareTagName = "";
     [SerializeField] public List<GameObject> Targets = new List<GameObject>();
@@ -92,7 +94,8 @@ public abstract partial class Character
         {
             List<CharacterEffect> decisionEff = new List<CharacterEffect>();
             List<AttackType> types = new List<AttackType>();
-            AgainstCareer effectiveAgainstCareer = doNotTrigger ? EmptyAgainstCareer : againstCareer;
+            AgainstCareer effectiveAgainstCareer = doNotTrigger ? EmptyAgainstCareer : EffectiveAgainstCareer;
+            DamageRelatedEffect effectiveDre = EffectiveDre;
             foreach (var at in ATKTypes) types.Add(at);
             //float dmg = realDamage[animateStep] * ATK_muiltipier;
             dmg *= ATK_muiltipier;
@@ -112,15 +115,17 @@ public abstract partial class Character
                 {
                     if (Target != null && Target.IsCat() == IsCat())
                         types.Add(AttackType.friendly);
-                    Target?.ReceiveAttack(dmg, traits, subtraits, effectiveAgainstCareer, DRE, decisionEff, types);
+                    Target?.ReceiveAttack(AttackSource, dmg, traits, subtraits, effectiveAgainstCareer, effectiveDre, decisionEff, types);
                     TryRecordHitTarget(Target);
                     if (ShouldRecordProficiency()) levelController.RecordProficency_DamageDealt(NameCode, (int)dmg);
                 }
             }
             else
             {
-                //if (!onCurse && !atkInfos[animateStep].DoNotTriggerEffects)
-                if (!onCurse && !doNotTrigger)
+                // 这里不再判 onCurse：诅咒只封「对属性」和「对职业」两类能力（上面的
+                // effectiveDre / effectiveAgainstCareer），附带 debuff 与受击方的 debuff
+                // 抗性都不在诅咒的管辖范围内。
+                if (!doNotTrigger)
                 {
                     decisionEff = DetermineSelfATKEffects();
                 }
@@ -132,7 +137,7 @@ public abstract partial class Character
                     {
                         if (Target != null && Target.IsCat() == IsCat())
                             types.Add(AttackType.friendly);
-                        Target?.ReceiveAttack(dmg, traits, subtraits, effectiveAgainstCareer, DRE, decisionEff, types);
+                        Target?.ReceiveAttack(AttackSource, dmg, traits, subtraits, effectiveAgainstCareer, effectiveDre, decisionEff, types);
                         TryRecordHitTarget(Target);
                         if (ShouldRecordProficiency()) levelController.RecordProficency_DamageDealt(NameCode, (int)dmg);
                     }
@@ -147,7 +152,7 @@ public abstract partial class Character
                         if (!CanHitTargetNow(ec)) continue;
                         if (ec != null && ec.IsCat() == IsCat())
                             types.Add(AttackType.friendly);
-                        ec?.ReceiveAttack(dmg, traits, subtraits, effectiveAgainstCareer, DRE, decisionEff, types);
+                        ec?.ReceiveAttack(AttackSource, dmg, traits, subtraits, effectiveAgainstCareer, effectiveDre, decisionEff, types);
                         TryRecordHitTarget(ec);
                     }
                     if (baseTarget != null && !Targets.Contains(baseTarget))
@@ -157,7 +162,7 @@ public abstract partial class Character
                         {
                             if (bt != null && bt.IsCat() == IsCat())
                                 types.Add(AttackType.friendly);
-                            bt?.ReceiveAttack(dmg, traits, subtraits, effectiveAgainstCareer, DRE, decisionEff, types);
+                            bt?.ReceiveAttack(AttackSource, dmg, traits, subtraits, effectiveAgainstCareer, effectiveDre, decisionEff, types);
                             TryRecordHitTarget(bt);
                         }
                     }
@@ -231,6 +236,16 @@ public abstract partial class Character
     protected void SetIncomingTraitCorresponding(bool matched) => incomingTraitCorresponding = matched;
     public bool HasIncomingTraitCorresponding() => incomingTraitCorresponding;
     public void RemoveAllTarget() { Targets = new List<GameObject>(); BaseTarget = null; }
+    public void SetAttackStartMinTargets(int minTargets)
+    {
+        attackStartMinTargets = minTargets < 0 ? int.MaxValue : Mathf.Max(1, minTargets);
+    }
+    protected bool HasAttackStancePresence()
+    {
+        if (GetValidBaseTarget() != null) return true;
+        int count = Targets != null ? Targets.Count : 0;
+        return count >= attackStartMinTargets;
+    }
     public GameObject FindNearest()
     {
         GameObject baseTarget = GetValidBaseTarget();
@@ -269,13 +284,15 @@ public abstract partial class Character
     #endregion
 
     #region Under Attack Functions
-    protected void TakeEffects(List<CharacterEffect> enemyEffect, bool sageBuff = false, List<AttackType> atkTypes = null)
+    protected void TakeEffects(List<CharacterEffect> enemyEffect, bool sageBuff = false, List<AttackType> atkTypes = null, bool skipDisplacement = false)
     {
         if (enemyEffect == null) return;
         bool friendlyAttack = atkTypes != null && atkTypes.Contains(AttackType.friendly);
         float sagemultiplier = (subtraits.Sage && !sageBuff) ? 0.3f : 1;
         foreach (var ee in enemyEffect)
         {
+            if (skipDisplacement && (ee.name == EffectName.knockback || ee.name == EffectName.wrap))
+                continue;
             int resisted = 0;
             foreach (var myer in effectResistances)
                 {
@@ -289,26 +306,49 @@ public abstract partial class Character
             EffectInstaller.Inflict(gameObject, ee.name, real_duration, ee.intensity);
         }
     }
-    public abstract void ReceiveAttack(float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentCE, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes);
-    protected int duration_agnCarrer_stack = 0;
-    protected void DMG_CarrerEffects(ref float DMG, AgainstCareer opponentAC)
-    {
-        if (opponentAC == null) return;
-        List<EffectName> matchedEffect = new List<EffectName>();
-        int duration_stack = 0;
-        if (career.Warrior && opponentAC.AggainstWarrior) { duration_stack += 20; matchedEffect.Add(EffectName.weaken); }
-        if (career.Deffender && opponentAC.AggainstDeffender) { duration_stack += 20; matchedEffect.Add(EffectName.stop); }
-        if (career.Magician && opponentAC.AggainstMagician) { duration_stack += 20; matchedEffect.Add(EffectName.slow); }
-        if (career.Supporter && opponentAC.AggainstSupporter) { duration_stack += 40; matchedEffect.Add(EffectName.deathmark); EffectInstaller.Inflict(gameObject, EffectName.knockback, 1, 1); }
-        if (career.Practician && opponentAC.AggainstPractician) { duration_stack += 40; matchedEffect.Add(EffectName.lacerate); matchedEffect.Add(EffectName.slow); }
 
-        if (duration_stack > 0)
-        {
-            DMG *= 1.35f;
-            duration_agnCarrer_stack += duration_stack;
-            if(duration_agnCarrer_stack>400) duration_agnCarrer_stack = 400;
-            for (int i = 0; i < matchedEffect.Count; i++) EffectInstaller.Inflict(gameObject, matchedEffect[i], duration_agnCarrer_stack, 50);
-        }
+    /// <summary>
+    /// 与 TakeDMG 同一条硬度判定。最终伤害算完后、挂效果前调用：
+    /// 会打出 KB_Type.none 时丢掉克制击退，并跳过本击自带的 knockback / wrap。
+    /// </summary>
+    protected bool WouldTriggerHardnessKB(float dmg)
+    {
+        if (dmg == 0f || dmg < -1f) return false;
+        float afterhealth = realHealth - dmg;
+        return afterhealth <= 0f || afterhealth < maxHealth - (realKBtimes + 1) * hardness;
+    }
+
+    protected void ApplyOnHitEffectsThenTakeDamage(float DMG, List<CharacterEffect> enemyEffect, bool sageBuff, List<AttackType> atkTypes, bool applyAttackEffects)
+    {
+        bool hardnessKB = WouldTriggerHardnessKB(DMG);
+        if (hardnessKB) careerCounter?.DiscardPendingKnockback();
+        else careerCounter?.FlushPendingKnockback(this);
+        if (applyAttackEffects) TakeEffects(enemyEffect, sageBuff, atkTypes, skipDisplacement: hardnessKB);
+        TakeDMG(DMG);
+    }
+    /// <param name="attacker">
+    /// 这一击的来源单位。<b>可能为 null</b>：毒伤、亡语分摊、跳关伤害这类拿不到来源的伤害就是 null，
+    /// 所有消费方必须按「没有攻击者」处理，不能假设非空。自伤（裂伤反噬、献祭）传自己，
+    /// 所以消费方还要能接受 attacker == this。
+    /// <para>
+    /// 传进来的是发起者的 <see cref="AttackSource"/>，即波动/冲击/弹幕/基地炮会报告它们背后的
+    /// 那只单位，而不是自己——否则同一只猫的每一发都会被当成一个独立的攻击者。
+    /// </para>
+    /// 生命周期：攻击者可能在同一帧死亡或销毁，所以只能当帧使用。需要跨帧留存时存
+    /// instanceID + 帧号，不要留裸引用。
+    /// </param>
+    public abstract void ReceiveAttack(Character attacker, float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentCE, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes);
+    private CareerCounter careerCounter;
+    /// <summary>
+    /// 职业克制。机制与全部数值在 <see cref="CareerCounterConfig"/>，这里只负责「有没有构成克制」
+    /// 和状态机的懒创建——没被克制过的单位不会分配任何东西。
+    /// </summary>
+    protected void DMG_CarrerEffects(Character attacker, ref float DMG, AgainstCareer opponentAC)
+    {
+        int matchMask = CareerCounter.MatchMask(career, opponentAC);
+        if (matchMask == 0) return;
+        if (careerCounter == null) careerCounter = new CareerCounter();
+        careerCounter.Apply(this, attacker, matchMask, ref DMG);
     }
     protected void TakeDMG(float DMG)
     {
@@ -445,7 +485,7 @@ public abstract partial class Character
         if (wuPrefab == null) return;
         WaveUnit ww = Instantiate(wuPrefab, transform.position, Quaternion.identity).GetComponent<WaveUnit>();
         CharacterTargetManager.Instance.RegisterProjectile(ww);
-        ww.BeginWaveAttack(level, mini, DMG, traits, subtraits, againstCareer, DRE, enemyEffect, atkTypes);
+        ww.BeginWaveAttack(this, level, mini, DMG, traits, subtraits, EffectiveAgainstCareer, EffectiveDre, enemyEffect, atkTypes);
     }
     /// <summary>
     /// 在身前 dis（1/100 世界单位）处放一发 Surge。
@@ -460,7 +500,7 @@ public abstract partial class Character
         if (suPrefab == null) return;
         SurgeUnit ss = Instantiate(suPrefab, transform.position, Quaternion.identity).GetComponent<SurgeUnit>();
         CharacterTargetManager.Instance.RegisterProjectile(ss);
-        ss.BeginSurgeAttack(level, mini, dis, DMG, traits, subtraits, againstCareer, DRE, enemyEffect, atkTypes, delayFrames);
+        ss.BeginSurgeAttack(this, level, mini, dis, DMG, traits, subtraits, EffectiveAgainstCareer, EffectiveDre, enemyEffect, atkTypes, delayFrames);
     }
     /// <summary>
     /// 这个单位一整套攻击的总强度：atkInfos 各段攻击力的<b>绝对值</b>之和，乘战斗数值倍率，再乘攻击力增益。
@@ -487,6 +527,9 @@ public abstract partial class Character
     }
     public virtual void Dead()
     {
+        // 所有死法的唯一汇点：销毁前给被动最后一次通知。
+        // 注意和 Passive_OnDead 的区别：后者只在 KB 死亡路径里发、且可被复活/变身推翻。
+        Passive_OnFinalDead();
         EM.InstantiateBattleObject(SEnums.soul, transform.position.x, transform.position.y);
         Destroy(gameObject);
         if (coroutineKB != null) StopCoroutine(coroutineKB);
@@ -508,6 +551,30 @@ public abstract partial class Character
     public float TBCspeedTranslator(int spd) => spd / 10f;
     public void ChangeSpeed(int spd) => realSpeed = spd;
     public void SetCurseStatus(bool curse) => onCurse = curse;
+    public bool IsCursed() => onCurse;
+    /// <summary>
+    /// 诅咒封的是「对属性」和「对职业」两类能力：被诅咒期间这个单位打出去的攻击不带 DRE
+    /// 和 againstCareer，挨打时自己的 tough/aegis 也不生效（见 CatCharacter.DMG_DREeffects）。
+    /// <para>
+    /// 不受诅咒影响的：SubTraits、attack type 抗性（atkTypeResis）、附带 debuff（characterEffects）
+    /// 以及 debuff 抗性（effectResistances）。衍生攻击（波动/冲击/弹幕）要跟着用这两个属性，
+    /// 否则诅咒只对普攻生效。
+    /// </para>
+    /// </summary>
+    public AgainstCareer EffectiveAgainstCareer => onCurse ? EmptyAgainstCareer : againstCareer;
+    public DamageRelatedEffect EffectiveDre => onCurse ? EmptyDre : DRE;
+
+    /// <summary>
+    /// 这一击该算在谁头上。波动/冲击/弹幕这类「每次攻击新生成一个 Character」的衍生单位
+    /// 要把发起者记在 <see cref="attackOwner"/> 上，否则同一只猫的每一发都会被受击方当成
+    /// 一个独立的攻击者（按攻击者计数的机制会直接失真）。
+    /// <para>
+    /// 发起者先死的情况不用特殊处理：销毁后的引用 == null 成立，这里自动退回报告自身。
+    /// </para>
+    /// </summary>
+    protected Character attackOwner;
+    public Character AttackSource => attackOwner != null ? attackOwner : this;
+    public void SetAttackOwner(Character owner) => attackOwner = owner != null && owner != this ? owner : null;
     public float GetHealth() => realHealth;
     public float GetMaxHealth()=>maxHealth;
     public void SetMaxHealth(float mh) => maxHealth = mh;

@@ -21,9 +21,10 @@ public class SurgeUnit : Character
     private GameObject W;
     private AnimDecryptPack adp;
 
-    public void BeginSurgeAttack(int level, bool mini, int dis, float DMG, Traits _traits, SubTraits _subtraits, AgainstCareer opponentCE, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes, int delay = 0)
+    public void BeginSurgeAttack(Character owner, int level, bool mini, int dis, float DMG, Traits _traits, SubTraits _subtraits, AgainstCareer opponentCE, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes, int delay = 0)
     {
         CharacterTargetManager.Instance.RegisterProjectile(this);
+        SetAttackOwner(owner);
         surge_level = level;
         Mini = mini;
         distance = dis / 100f;
@@ -75,7 +76,8 @@ public class SurgeUnit : Character
         for (int j = 0; j < 12; j++) yield return new WaitForFixedUpdate();
         for (int i = 0; i < surge_level; i++)
         {
-            ads.SetMaanimPointer(1);
+            // 开了「不生成战斗特效」时 ads 为 null，只是没有美术，下面的判定节奏不变。
+            if (ads != null) ads.SetMaanimPointer(1);
             for (int j = 1; j < 21; j++)
             {
                 if (j % 10 == 0)
@@ -86,12 +88,12 @@ public class SurgeUnit : Character
                 yield return new WaitForFixedUpdate();
             }
         }
-        ads.SetMaanimPointer(2);
+        if (ads != null) ads.SetMaanimPointer(2);
         for (int j = 0; j < 30; j++) yield return new WaitForFixedUpdate();
         if (ads != null) EM.RecycleBattleObject(ads, surgeEffect.ToString());
         Destroy(gameObject);
     }
-    public override void ReceiveAttack(float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
+    public override void ReceiveAttack(Character attacker, float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
     {
 
     }
@@ -108,7 +110,7 @@ public class SurgeUnit : Character
             Character target = Targets[i].GetComponent<Character>();
             if (target == null) continue;
             if (target.GetHealth() <= 0) continue;
-            target.ReceiveAttack(dmg, traits, subtraits, againstCareer, DRE, characterEffects.ToList(), ATKTypes);
+            target.ReceiveAttack(AttackSource, dmg, traits, subtraits, againstCareer, DRE, characterEffects.ToList(), ATKTypes);
         }
     }
 

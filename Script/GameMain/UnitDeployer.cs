@@ -36,6 +36,8 @@ public class UnitDeployer : MonoBehaviour
     private bool cachedDeployAvailable;
     private int moneyCheckFrameCounter = 0;
     private const int MoneyCheckIntervalFrames = 2;
+    private int timeWrapperBoostsLeft;
+    private bool timeWrapperCycleStarted;
 
     // Start is called before the first frame update
     void Start()
@@ -84,6 +86,8 @@ public class UnitDeployer : MonoBehaviour
         isRuntimeInitialized = false;
         talentApplied = false;
         characterDecryptedFiles = null;
+        timeWrapperBoostsLeft = 0;
+        timeWrapperCycleStarted = false;
         if (!CharacterPlacer.TryParse(code, true, out identity) || !identity.IsValid)
         {
             Debug.LogWarning($"No such code for deploy: {code}");
@@ -110,32 +114,36 @@ public class UnitDeployer : MonoBehaviour
         }
         Image icon=GetComponent<Image>();
         icon.sprite = CharacterPlacer.LoadIcon(identity);
-        bool talentUnlocked = false;
-        if (forceLevel >= 1) lvl = forceLevel;
-        else if (identity.IsOpposite) lvl = 1;
-        else try
+        // forceLevel 只覆盖等级（关卡限制/测试关总会传入 >= 1）。
+        // 本能必须单独读存档，否则那条「读等级」的 else 永远进不去，解锁了也叠不上。
+        CharacterUpgradeSave.UpgradeDetails ud = null;
+        if (!identity.IsOpposite && identity.AssetIsCat && identity.CharacterCode.Length >= 4)
         {
-            // 等级和本能都在同一条存档记录里，读一次就够——GetDetails 每次都会重新读盘。
-            CharacterUpgradeSave.UpgradeDetails ud = CharacterUpgradeSave.GetDetails(identity.CharacterCode.Substring(0, 4));
-            lvl = ud.TotalLevel(); if (lvl < 1) lvl = 1;
-            talentUnlocked = ud.talent_unlocked;
+            try { ud = CharacterUpgradeSave.GetDetails(identity.CharacterCode.Substring(0, 4)); }
+            catch { }
         }
-        catch { lvl = 1; }
+        if (forceLevel >= 1) lvl = forceLevel;
+        else if (ud != null)
+        {
+            lvl = ud.TotalLevel();
+            if (lvl < 1) lvl = 1;
+        }
+        else lvl = 1;
         SetLevelText(lvl);
         //treasure_bonus = 1 + 1.5f * (RewardingSystem.GetAmount(RewardName.WorldTreasures) / 150f);
         treasure_count = treasureCount;
-        unitCost = CD.Cost;
-        cd = (int)(CD.Cooldown * (2.5f - 1.5f*treasure_count / 150f));
-        t = cd;
         cachedShadeFill = -1f;
         int appliedProficiency = identity.IsOpposite ? 0 : proficency;
         SetProficiencyMark(appliedProficiency);
         if (appliedProficiency > 0) CD.Health = (int)(CD.Health * (1.05f + 0.02f * teambonus));
         if (appliedProficiency > 1) for(int i = 0; i < CD.atkInfos.Length; i++) CD.atkInfos[i].ATK *= 1.05f + 0.02f * teambonus;
-        if (appliedProficiency > 2) { CD.Cost = CD.Cost * 93 / 100; unitCost = CD.Cost; }
+        if (appliedProficiency > 2) CD.Cost = CD.Cost * 93 / 100;
+        // 本能放在熟练度之后，三阶段起才叠。数值类 buff 会改 Cost / Cooldown，所以花费和恢复要在叠完再读。
+        if (ud != null && ud.talent_unlocked) ApplyTalent();
+        unitCost = CD.Cost;
         CD.Cost = unitCost;
-        // 本能放在熟练度之后：熟练度只动血量/攻击/花费这些数值，本能只动属性和效果，互不重叠。
-        if (talentUnlocked) ApplyTalent();
+        cd = (int)(CD.Cooldown * (2.5f - 1.5f * treasure_count / 150f));
+        t = cd;
         cachedEnoughMoney = LI != null && LI.currentMoney >= unitCost;
         cachedDeployAvailable = t >= cd && cachedEnoughMoney;
         moneyCheckFrameCounter = 0;
@@ -148,10 +156,12 @@ public class UnitDeployer : MonoBehaviour
     /// <summary>
     /// 把本能叠到 CD 上。CD 是 CharacterVisualLoader.LoadCharacterData 给的副本，可以安全就地改。
     /// 本能资源在角色根目录（和 upgrade 同级），没做出来的角色读不到就当没有，不报错。
+    /// 一、二阶段直接返回：本能从三阶段才生效。
     /// </summary>
     private void ApplyTalent()
     {
         if (CD == null) return;
+        if (!TalentData.CanApplyToForm(identity.CharacterCode)) return;
         TalentData talent = TalentData.Load(identity.CharacterCode);
         if (talent == null) return;
         talent.ApplyTo(CD);
@@ -177,6 +187,15 @@ public class UnitDeployer : MonoBehaviour
             Proficiency_Mark.sprite = StorageImageHelper.GetItemImageByOrder(lvl + 99);
         }
     }
+    public int CooldownFrames => Mathf.Max(0, cd);
+
+    public bool MatchesSpawn(UnitIdentity spawn)
+    {
+        return identity.IsValid && spawn.IsValid
+            && identity.CharacterCode == spawn.CharacterCode
+            && identity.IsOpposite == spawn.IsOpposite;
+    }
+
     public void ResetCoolDown()
     {
         t = 0;
@@ -184,6 +203,61 @@ public class UnitDeployer : MonoBehaviour
         cachedDeployAvailable = false;
         moneyCheckFrameCounter = 0;
         DeployAvailable(false);
+    }
+
+    public bool ReduceRecovery(int frames)
+    {
+        if (frames <= 0 || t <= 0) return false;
+        int next = Mathf.Max(0, t - frames);
+        if (next == t) return false;
+        t = next;
+        RefreshRecoveryVisual();
+        return true;
+    }
+
+    public bool AddRecovery(int frames)
+    {
+        if (frames <= 0 || cd <= 0) return false;
+        int next = Mathf.Min(cd, t + frames);
+        if (next == t) return false;
+        t = next;
+        RefreshRecoveryVisual();
+        return true;
+    }
+
+    public bool ApplyCatTimeWrapperBonus(int cycleLength, int bonusPercent)
+    {
+        if (cycleLength <= 0) return false;
+        if (!timeWrapperCycleStarted)
+        {
+            timeWrapperCycleStarted = true;
+            timeWrapperBoostsLeft = cycleLength;
+        }
+        if (timeWrapperBoostsLeft > 0)
+        {
+            bool changed = AddRecovery(CooldownFrames * Mathf.Max(0, bonusPercent) / 100);
+            timeWrapperBoostsLeft--;
+            return changed;
+        }
+        timeWrapperBoostsLeft = cycleLength;
+        return false;
+    }
+
+    private void RefreshRecoveryVisual()
+    {
+        if (cd > 0 && blackShade != null)
+        {
+            float fill = 1f - Mathf.Clamp01((float)t / cd);
+            blackShade.fillAmount = fill;
+            cachedShadeFill = fill;
+        }
+        bool enoughMoney = cachedEnoughMoney;
+        bool canDeploy = t >= cd && enoughMoney;
+        if (canDeploy != cachedDeployAvailable)
+        {
+            cachedDeployAvailable = canDeploy;
+            DeployAvailable(canDeploy);
+        }
     }
     public void GuestMark() => isGuest = true;
     public void LockByRestriction()
@@ -206,9 +280,10 @@ public class UnitDeployer : MonoBehaviour
             return;
         }
         ResetCoolDown();
-        int sortingOrder = Random.Range(0, 11);
-        int sr_samelayer = Random.Range(0, 6);
-        float deviationY = -sortingOrder / 10f;
+        // 抽一条深度线，席位号由 LevelController 累加发放（敌我共用一套），不再随机占位。
+        int visualLayer = Random.Range(0, LevelController.VisualLayerCount);
+        int visualOrder = visualLayer * LevelController.VisualLayerStride + LI.NextVisualSlot(visualLayer);
+        float deviationY = -visualLayer / 10f;
         GameObject spawned = CharacterPlacer.Place(
             identity,
             CD,
@@ -218,14 +293,19 @@ public class UnitDeployer : MonoBehaviour
             lvl,
             treasure_count,
             1f,
-            sortingOrder * 1000 + sr_samelayer * 100,
-            sortingOrder * 1000 + sr_samelayer * 50);
+            visualOrder,
+            visualOrder);
         // 本能是在 SetupDeployer 里就叠进 CD 的，这里只是把「叠过」这件事记到单位身上，
         // 变身的时候好照着给新形态补上，免得战斗中再去读一次存档。
-        if (talentApplied && spawned != null)
+        if (spawned != null)
         {
             Character deployed = spawned.GetComponent<Character>();
-            if (deployed != null) deployed.MarkTalentApplied();
+            if (deployed != null)
+            {
+                if (talentApplied) deployed.MarkTalentApplied();
+                TimeWrapper_Cat wrapper = deployed.GetPassive<TimeWrapper_Cat>();
+                if (wrapper != null) wrapper.OnPlacedByDeployer(this, deployed);
+            }
         }
         DeployAvailable(false);
         if (isGuest) { gameObject.SetActive(false); }

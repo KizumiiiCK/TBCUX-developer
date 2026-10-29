@@ -41,7 +41,7 @@ public class EnemyCharacter : AnimatorCachedCharacter
             return;
         }
         if (onKB) return;
-        if (Targets.Count > 0 || BaseTarget != null)
+        if (HasAttackStancePresence())
         {
             if (realReload >= Reload) {
                 Passive_OnStartAttack();
@@ -89,15 +89,18 @@ public class EnemyCharacter : AnimatorCachedCharacter
         // 更新统一管理器中的攻击范围
         CharacterTargetManager.Instance.SetCharacterAttackRange(this, near, far);
     }
+    private float killMoneyMultiplier = 1f;
+    public void MarkDoubleKillMoney() => killMoneyMultiplier = 2f;
+
     protected override void OnDestroy()
     {
         base.OnDestroy();
         if (SkipDestroyCombatAccounting) return;
         if (levelController == null) { Debug.LogError("LC not found."); return; }
-        levelController.AddMoney(Cost * LevelRestrictionHelper.GetKillMoneyMultiplier(levelController.LevelRestrictions));
+        levelController.AddMoney(Cost * LevelRestrictionHelper.GetKillMoneyMultiplier(levelController.LevelRestrictions) * killMoneyMultiplier);
         levelController.RemoveAnEnemy();
     }
-    public override void ReceiveAttack(float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
+    public override void ReceiveAttack(Character attacker, float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
     {
         if(onKB) return;
         bool matchedTraits = AreCorrespondingTraits(enemyTraits, atkTypes);
@@ -116,11 +119,10 @@ public class EnemyCharacter : AnimatorCachedCharacter
         }
         if (matchedTraits) DMG_DREeffects(ref DMG, dre);
         DMG_SubTraitsEffects(ref DMG, opponentSubtraits);
-        DMG_CarrerEffects(ref DMG, opponentAC);
+        DMG_CarrerEffects(attacker, ref DMG, opponentAC);
         Passive_OnBeforeTakeDamage(ref DMG, atkTypes);
         // 效果先挂、伤害后落，理由见 CatCharacter.ReceiveAttack。
-        if (matchedTraits && DMG>0) TakeEffects(enemyEffect, subtraits.Sage, atkTypes);
-        TakeDMG(DMG);
+        ApplyOnHitEffectsThenTakeDamage(DMG, enemyEffect, subtraits.Sage, atkTypes, matchedTraits && DMG > 0);
         HitEffect(atkTypes);
         Passive_OnAfterTakeDamage();
     }

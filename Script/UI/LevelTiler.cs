@@ -23,6 +23,14 @@ public class LevelTiler : UICanvasMain
     /// 的 transition，预制体上如果是 None 就完全看不出禁用，所以颜色在代码里显式压下去。</summary>
     [SerializeField] private Color clearTeamDisabledColor = new Color(0.22f, 0.22f, 0.24f);
 
+    [Header("Props")]
+    /// <summary>「工作狂猫」（Prop_max）：带进关卡后开局就是满级钱包。普通 Button，选中态只靠 alpha 表示。</summary>
+    [SerializeField] private Button WorkerCatBtn;
+    [SerializeField] private TMP_Text workerCatCount_txt;
+    /// <summary>「狙击手猫」（Prop_Sniper）：带进关卡后开局生成一个狙击手，关卡内可随时开关。</summary>
+    [SerializeField] private Button SniperBtn;
+    [SerializeField] private TMP_Text sniperCount_txt;
+
     [Header("Battle Controls")]
     [SerializeField] private Button CombatBtn;
 
@@ -60,6 +68,17 @@ public class LevelTiler : UICanvasMain
     private const string DailyTextId = "id:daily";
     private static readonly Vector2 DailyRemarkAnchoredPosition = new Vector2(150f, 120f);
     private const float DailyRemarkScale = 1.6f;
+    /// <summary>
+    /// 节名 → 限定奖励印章图号（Resources/Reward/{id}）。要加印章只改这张表。
+    /// </summary>
+    private static readonly Dictionary<string, int> SectionRewardMarks = new Dictionary<string, int>
+    {
+        { "0_worldi", RewardingSystem.RewardNumMap[RewardName.WorldTreasures] },
+        { "0_worldii", RewardingSystem.RewardNumMap[RewardName.WorldTreasures] },
+        { "0_worldiii", RewardingSystem.RewardNumMap[RewardName.WorldTreasures] },
+        { "0_futureii", RewardingSystem.RewardNumMap[RewardName.Base_Health] },
+        { "1_futureii", RewardingSystem.RewardNumMap[RewardName.Base_Health] },
+    };
     private const string ClearTeamUseTextId = "id:clear_team_use";
     private const string ClearTeamConfirmTextId = "id:clear_team_confirm";
     private readonly List<GameObject> spawnedMapPoints = new List<GameObject>();
@@ -84,6 +103,12 @@ public class LevelTiler : UICanvasMain
     /// 所以按钮的外观刷新一律等到 Start（所有 Awake 都跑完了）之后才开始。
     /// </summary>
     private bool clearTeamBtnReady;
+    /// <summary>两个道具是否选中，以及进页面时读到的库存。库存为 0 时按钮不可点。</summary>
+    private bool useWorkerCat;
+    private bool useSniper;
+    private int workerCatStock;
+    private int sniperStock;
+    private const float PropUnselectedAlpha = 0.5f;
 
     public GameProgressSave.SectionClearList secClearList;
 
@@ -96,6 +121,8 @@ public class LevelTiler : UICanvasMain
         ShowteamBtn.onClick.AddListener(ToggleSelectionsPanel);
         CombatBtn.onClick.AddListener(LaunchAttack);
         if (ClearTeamBtn != null) ClearTeamBtn.onClick.AddListener(OnClearTeamBtnClicked);
+        if (WorkerCatBtn != null) WorkerCatBtn.onClick.AddListener(() => TogglePropSelection(true));
+        if (SniperBtn != null) SniperBtn.onClick.AddListener(() => TogglePropSelection(false));
         clearTeamBtnReady = true;
         RefreshClearTeamButton();
         CacheClearTeamTexts();
@@ -107,6 +134,8 @@ public class LevelTiler : UICanvasMain
     {
         // 每次回到选关页都回到「不选通关队伍」。
         ResetClearTeamSelection();
+        // 道具同理：回页面一律取消选择，并按当前库存重算能不能选。
+        RefreshProps();
         // 装备页可能换了队伍或改了队名，队名标签和格子都要重读存档。
         // 这里必须无条件刷：ResetClearTeamSelection 只在原本是选定态时才刷标签。
         RefreshTeamLabel();
@@ -208,6 +237,54 @@ public class LevelTiler : UICanvasMain
         SetUseClearedTeam(!useClearedTeam);
     }
 
+    /// <summary>
+    /// 读一次道具库存，写数量文本，两个按钮都回到未选中态。
+    /// 只在 OnEnable 调：RewardingSystem.GetAmount 每次都要读一遍存档文件，
+    /// 不能挂进 ChangeCurrentLevelNum 那条拖动选关的热路径（道具库存也跟关卡号无关）。
+    /// </summary>
+    private void RefreshProps()
+    {
+        workerCatStock = RewardingSystem.GetAmount(RewardName.Prop_max);
+        sniperStock = RewardingSystem.GetAmount(RewardName.Prop_Sniper);
+        useWorkerCat = false;
+        useSniper = false;
+        if (workerCatCount_txt != null) workerCatCount_txt.text = $"x {workerCatStock}";
+        if (sniperCount_txt != null) sniperCount_txt.text = $"x {sniperStock}";
+        ApplyPropVisual(WorkerCatBtn, false, workerCatStock > 0);
+        ApplyPropVisual(SniperBtn, false, sniperStock > 0);
+    }
+
+    private void TogglePropSelection(bool workerCat)
+    {
+        if (workerCat)
+        {
+            if (workerCatStock <= 0) return;
+            useWorkerCat = !useWorkerCat;
+            ApplyPropVisual(WorkerCatBtn, useWorkerCat, true);
+        }
+        else
+        {
+            if (sniperStock <= 0) return;
+            useSniper = !useSniper;
+            ApplyPropVisual(SniperBtn, useSniper, true);
+        }
+    }
+
+    /// <summary>
+    /// 选中态只用 alpha 表示（同关卡里的加速键）。按钮的 Transition 必须是 None，
+    /// 否则 Button 自己的 Color Tint 会在抬手时把这里写的 alpha 覆盖回去。
+    /// </summary>
+    private void ApplyPropVisual(Button btn, bool selected, bool available)
+    {
+        if (btn == null) return;
+        btn.interactable = available;
+        Image img = btn.GetComponent<Image>();
+        if (img == null) return;
+        Color c = img.color;
+        c.a = selected ? 1f : PropUnselectedAlpha;
+        img.color = c;
+    }
+
     private void SetUseClearedTeam(bool use)
     {
         useClearedTeam = use && clearedTeamAvailable;
@@ -279,10 +356,7 @@ public class LevelTiler : UICanvasMain
         int sectionNum= PlayerPrefs.GetInt(UXPref.SectionNum, 0);
         int diff= PlayerPrefs.GetInt(UXPref.Difficulty, 0);
         mapSectionDifficulty = diff;
-        //
-        int mark_label = 0;
-        if(sectionName=="0_worldi"|| sectionName == "0_worldii" || sectionName == "0_worldiii") mark_label = 60;
-        //
+        int mark_label = GetSectionRewardMark(sectionName);
         string levelLoadPath = $"LevelData/LevelEnemyData/{chapter}/{sectionName}/dif{diff}/";
         secClearList = GameProgressSave.LoadSectionProgress(chapter, sectionName);
         enemyAppears = new string[MI.levelsOnMap.Length,20];
@@ -294,7 +368,7 @@ public class LevelTiler : UICanvasMain
             lp.transform.SetParent(mapt);
             spawnedMapPoints.Add(lp.gameObject);
             if (i > 0) lp.SetPathLine(MI.levelsOnMap[i - 1].levelPosition);
-            if (secClearList.clear_times[diff, i] > 0) lp.UnlockPoint();
+            if (GenericSaveSystem.test_ShowAllLevels || secClearList.clear_times[diff, i] > 0) lp.UnlockPoint();
         }
         if (buildLevelTilesRoutine != null) StopCoroutine(buildLevelTilesRoutine);
         buildLevelTilesRoutine = StartCoroutine(BuildLevelTilesRoutine(exact_maplength, diff, mark_label, levelLoadPath));
@@ -304,6 +378,8 @@ public class LevelTiler : UICanvasMain
         const int buildBatchSize = 8;
         int directMark = PlayerPrefs.GetInt(UXPref.DirectMark, 0);
         int directLevel = PlayerPrefs.GetInt(UXPref.LevelNum);
+        bool showAll = GenericSaveSystem.test_ShowAllLevels;
+        int firstUncleared = -1;
         for (int i = 0; i < mapLength; i++)
         {
             RectTransform lvl = Instantiate(LevelPrefab, Vector3.zero, Quaternion.identity).GetComponent<RectTransform>();
@@ -314,10 +390,6 @@ public class LevelTiler : UICanvasMain
             levelComponent.SetLevelInfo(MI.levelsOnMap[i]);
             levelComponent.SetLT(this);
             levelComponent.SetClearedInfo(secClearList.clear_times[diff, i], secClearList.level_score[diff, i]);
-            if (markLabel > 0 && secClearList.reward_gained[i])
-            {
-                levelComponent.SetMark(markLabel);
-            }
 
             LevelData levelData = GetCachedLevelData(levelLoadPath + i);
             if (levelData == null)
@@ -325,12 +397,19 @@ public class LevelTiler : UICanvasMain
                 Debug.LogError($"Error Loading level {i}.");
                 int validLastIndex = Mathf.Max(0, i - 1);
                 SetLevelMapSize(validLastIndex);
-                MoveToLevel(directMark == 1 ? directLevel : validLastIndex);
+                int fallback = firstUncleared >= 0 ? firstUncleared : validLastIndex;
+                MoveToLevel(directMark == 1 ? directLevel : fallback);
                 break;
+            }
+            if (ShouldMarkLimitedReward(markLabel, i, levelData))
+            {
+                levelComponent.SetMark(markLabel);
             }
             SetEnemyAppears(i, levelData);
             AttachRestrictionWarningMarkIfNeeded(lvl, levelData);
-            if (secClearList.clear_times[diff, i] <= 0)
+            bool uncleared = secClearList.clear_times[diff, i] <= 0;
+            if (uncleared && firstUncleared < 0) firstUncleared = i;
+            if (uncleared && !showAll)
             {
                 SetLevelMapSize(i);
                 MoveToLevel(directMark == 1 ? directLevel : i);
@@ -339,7 +418,8 @@ public class LevelTiler : UICanvasMain
             if (i == mapLength - 1)
             {
                 SetLevelMapSize(mapLength - 1);
-                MoveToLevel(directMark == 1 ? directLevel : mapLength - 1);
+                int fallback = firstUncleared >= 0 ? firstUncleared : mapLength - 1;
+                MoveToLevel(directMark == 1 ? directLevel : fallback);
             }
             if ((i + 1) % buildBatchSize == 0)
             {
@@ -351,6 +431,32 @@ public class LevelTiler : UICanvasMain
         // 列表建完（含中途 break）才知道最终停在哪一关，这时重算一次按钮可用性。
         ResetClearTeamSelection();
     }
+    /// <summary>节关卡的限定奖励印章图号。没有对应标记的节返回 0。</summary>
+    private static int GetSectionRewardMark(string sectionName)
+    {
+        if (string.IsNullOrEmpty(sectionName)) return 0;
+        return SectionRewardMarks.TryGetValue(sectionName, out int mark) ? mark : 0;
+    }
+
+    private bool ShouldMarkLimitedReward(int markLabel, int levelIndex, LevelData levelData)
+    {
+        if (markLabel <= 0 || levelData == null) return false;
+        if (secClearList.reward_gained == null || levelIndex < 0 || levelIndex >= secClearList.reward_gained.Length)
+            return false;
+        if (!secClearList.reward_gained[levelIndex]) return false;
+        return RewardListContains(levelData.rewardlist, markLabel);
+    }
+
+    private static bool RewardListContains(Reward[] rewards, int rewardId)
+    {
+        if (rewards == null) return false;
+        for (int i = 0; i < rewards.Length; i++)
+        {
+            if (rewards[i] != null && rewards[i].id == rewardId) return true;
+        }
+        return false;
+    }
+
     private LevelData GetCachedLevelData(string path)
     {
         if (levelDataCache.TryGetValue(path, out LevelData cached) && cached != null)
@@ -423,6 +529,12 @@ public class LevelTiler : UICanvasMain
         // 打开之前就全部落定。
         if (useClearedTeam && HasClearedTeamForCurrentLevel()) PlayerPrefs.SetInt(UXPref.UseClearedTeam, 1);
         else PlayerPrefs.DeleteKey(UXPref.UseClearedTeam);
+        // 道具标记同样每次出击都显式写或删。这里不扣库存：使用数量在关卡胜利时才结算，
+        // 失败不结算，所以带着道具反复重打同一关只会在通关那一次扣。
+        if (useWorkerCat && workerCatStock > 0) PlayerPrefs.SetInt(UXPref.UseWorkerCat, 1);
+        else PlayerPrefs.DeleteKey(UXPref.UseWorkerCat);
+        if (useSniper && sniperStock > 0) PlayerPrefs.SetInt(UXPref.UseSniper, 1);
+        else PlayerPrefs.DeleteKey(UXPref.UseSniper);
         this.enabled = false;
 
         Image bc = Instantiate(Resources.Load<GameObject>("UI/ZDKS")).transform.GetChild(1).GetComponent<Image>();

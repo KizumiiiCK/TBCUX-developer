@@ -43,6 +43,7 @@ public class LevelRestrictionBoard : MonoBehaviour
             { "s+", HandleSurgeDisplay },
             { "s-", HandleSurgeDisplay },
             { "zr", HandleZombieReviveDisplay },
+            { "PU", HandleProtectUnitDisplay },
         };
 
     #endregion
@@ -121,6 +122,13 @@ public class LevelRestrictionBoard : MonoBehaviour
                 continue;
             }
 
+            if (key == "PU" &&
+                !LevelRestrictionHelper.TryParseProtectUnitValue(value, out _, out _, out _))
+            {
+                RecycleLatestRow(row);
+                continue;
+            }
+
             TMP_Text capturedText = lineText;
             LocalizationHelper.GetLocalizedText(UXPref.Localized_Descriptions, key, formatLoc =>
             {
@@ -182,19 +190,7 @@ public class LevelRestrictionBoard : MonoBehaviour
     /// </summary>
     private static void HandleUnitDisplay(string value, string format, TMP_Text text, Func<bool> isStillValid)
     {
-        if (value.Length != 4 || !IsAllDigits(value))
-        {
-            ApplyFormatSafe(text, format, value);
-            return;
-        }
-
-        string unitKey = $"{value}0";
-        LocalizationHelper.GetLocalizedText(UXPref.Localized_UnitNames, unitKey, nameLoc =>
-        {
-            if (!isStillValid() || text == null) return;
-            string detail = string.IsNullOrEmpty(nameLoc) ? unitKey : nameLoc;
-            ApplyFormatSafe(text, format, detail);
-        });
+        ApplyUnitNameFormat(value, format, text, isStillValid, value);
     }
 
     /// <summary>
@@ -237,6 +233,37 @@ public class LevelRestrictionBoard : MonoBehaviour
     }
 
     /// <summary>
+    /// PU 文案只有单位名占位（{0}）。查名与 U+ / U- 同一条 UnitNames 规则。
+    /// </summary>
+    private static void HandleProtectUnitDisplay(string value, string format, TMP_Text text, Func<bool> isStillValid)
+    {
+        if (!isStillValid() || text == null) return;
+        if (!LevelRestrictionHelper.TryParseProtectUnitValue(value, out string code, out _, out _))
+        {
+            ApplyFormatSafe(text, format, value);
+            return;
+        }
+
+        ApplyUnitNameFormat(code, format, text, isStillValid, code);
+    }
+
+    private static void ApplyUnitNameFormat(string rawCode, string format, TMP_Text text, Func<bool> isStillValid, string fallback)
+    {
+        if (!LevelRestrictionHelper.TryGetUnitNameLookupKey(rawCode, out string unitKey))
+        {
+            ApplyFormatSafe(text, format, fallback);
+            return;
+        }
+
+        LocalizationHelper.GetLocalizedText(UXPref.Localized_UnitNames, unitKey, nameLoc =>
+        {
+            if (!isStillValid() || text == null) return;
+            string detail = string.IsNullOrEmpty(nameLoc) ? fallback : nameLoc;
+            ApplyFormatSafe(text, format, detail);
+        });
+    }
+
+    /// <summary>
     /// Default handler for numeric restrictions that only need a single placeholder.
     /// </summary>
     private static void HandleDirectValueDisplay(string value, string format, TMP_Text text, Func<bool> isStillValid)
@@ -248,15 +275,6 @@ public class LevelRestrictionBoard : MonoBehaviour
     #endregion
 
     #region Utilities
-
-    private static bool IsAllDigits(string str)
-    {
-        for (int i = 0; i < str.Length; i++)
-        {
-            if (!char.IsDigit(str[i])) return false;
-        }
-        return true;
-    }
 
     private static void ApplyFormatSafe(TMP_Text lineText, string format, object arg0)
     {

@@ -202,7 +202,8 @@ public class ChangePhase : PassiveSkill
 
         // 本能挂在角色根目录，不随阶段和 -pN 变，所以变身只要沿用「上一形态叠过本能」这个结论重新叠一次即可。
         // 战斗中不去碰存档：解锁与否在出击时就已经定下来了。
-        bool inheritTalent = source.HasTalent;
+        // 后继者若是一、二阶段，即使源单位叠过本能也不传——本能从三阶段才生效。
+        bool inheritTalent = source.HasTalent && TalentData.CanApplyToForm(nextIdentity.CharacterCode);
         if (inheritTalent)
         {
             TalentData talent = TalentData.Load(nextIdentity.CharacterCode);
@@ -241,6 +242,8 @@ public class ChangePhase : PassiveSkill
             dstEnemy.strengthenRate = srcEnemy.strengthenRate;
 
         Aux_BossWave.TransferFrom(source, successor);
+        // PU 保护目标变身不算死：把「不许死」这条被动接到后继者身上。
+        Aux_ProtectUnitRule.TransferFrom(source, successor);
 
         successor.RefreshStartPos();
         return successor;
@@ -395,8 +398,6 @@ public class ZombieReviveAddon : PassiveSkill
 public class BaseCharacter : PassiveSkill
 {
     private const int IdleAnimIndex = 3;
-    private const int FixedSortingOrder = 2000;
-    private const float FixedSortingYOffset = FixedSortingOrder / 10000f;
     private Coroutine monitorBaseRoutine;
     private Coroutine breakdownRoutine;
     private bool baseDefeatHandled;
@@ -404,14 +405,12 @@ public class BaseCharacter : PassiveSkill
     public override void OnAddingAbility(Character character)
     {
         if (character == null) return;
-        if (character.IsCat()) return; // 我方先预留空逻辑
         character.SetSkipTargetRegistration(true);
     }
 
     public override void OnDeployUnit(Character character)
     {
         if (character == null) return;
-        if (character.IsCat()) return; // 我方先预留空逻辑
 
         character.SetSkipTargetRegistration(true);
         character.Speed = 0;
@@ -420,19 +419,21 @@ public class BaseCharacter : PassiveSkill
         CharacterTargetManager manager = CharacterTargetManager.Instance;
         manager.UnregisterCharacter(character);
 
-        DogeBase dogeBase = UnityEngine.Object.FindObjectOfType<DogeBase>();
-        if (dogeBase == null) return;
+        Character hostBase = FindHostBase(character);
+        if (hostBase == null) return;
 
-        SnapToBaseWithFixedSorting(character, dogeBase.transform.position);
-        ApplyFixedSortingLayer(character);
-        if (dogeBase.transform.childCount > 0)
-        {
-            dogeBase.transform.GetChild(0).gameObject.SetActive(false);
-        }
+        SnapToBaseWithFixedSorting(character, hostBase.transform.position);
+        int sortOrder = character.levelController != null
+            ? character.levelController.NextBaseCharacterSortOrder()
+            : 0;
+        ApplyFixedSortingLayer(character, sortOrder);
+        // 敌塔把本体外观藏掉，改由替身当塔；猫塔本体继续显示，替身只挂在塔下。
+        if (!character.IsCat() && hostBase.transform.childCount > 0)
+            hostBase.transform.GetChild(0).gameObject.SetActive(false);
         manager.RefreshTargetsForCharacter(character);
 
         if (monitorBaseRoutine != null) character.StopCoroutine(monitorBaseRoutine);
-        monitorBaseRoutine = character.StartCoroutine(MonitorBaseDefeat(character, dogeBase, manager));
+        monitorBaseRoutine = character.StartCoroutine(MonitorBaseDefeat(character, hostBase, manager));
     }
 
     public override void OnDead(Character character)
@@ -450,11 +451,18 @@ public class BaseCharacter : PassiveSkill
         }
     }
 
-    private IEnumerator MonitorBaseDefeat(Character character, DogeBase dogeBase, CharacterTargetManager manager)
+    private static Character FindHostBase(Character character)
     {
-        while (character != null && dogeBase != null && dogeBase.GetHealthPercentage() > 0f)
+        if (character == null) return null;
+        if (character.IsCat()) return UnityEngine.Object.FindObjectOfType<CatBase>();
+        return UnityEngine.Object.FindObjectOfType<DogeBase>();
+    }
+
+    private IEnumerator MonitorBaseDefeat(Character character, Character hostBase, CharacterTargetManager manager)
+    {
+        while (character != null && hostBase != null && hostBase.GetHealth() > 0f)
         {
-            SnapToBaseWithFixedSorting(character, dogeBase.transform.position, refreshStartPos: false);
+            SnapToBaseWithFixedSorting(character, hostBase.transform.position, refreshStartPos: false);
             manager?.RefreshTargetsForCharacter(character);
             yield return new WaitForFixedUpdate();
         }
@@ -479,7 +487,8 @@ public class BaseCharacter : PassiveSkill
         const float height = 6f;
         while (character != null && character.EM != null)
         {
-            float dx = -UnityEngine.Random.Range(0f, width);
+            float outward = character.IsCat() ? 1f : -1f;
+            float dx = outward * UnityEngine.Random.Range(0f, width);
             float dy = UnityEngine.Random.Range(0f, height);
             character.EM.InstantiateBattleObject(SEnums.bite, character.transform.position.x + dx, character.transform.position.y + dy, false);
             yield return new WaitForFixedUpdate();
@@ -488,23 +497,23 @@ public class BaseCharacter : PassiveSkill
 
     private static void SnapToBaseWithFixedSorting(Character character, Vector3 basePos, bool refreshStartPos = true)
     {
-        character.transform.position = new Vector3(basePos.x, basePos.y - FixedSortingYOffset, basePos.z);
+        character.transform.position = new Vector3(basePos.x, basePos.y, basePos.z);
         if (refreshStartPos) character.RefreshStartPos();
     }
 
-    private static void ApplyFixedSortingLayer(Character character)
+    private static void ApplyFixedSortingLayer(Character character, int sortOrder)
     {
         if (character == null) return;
         if (character.UNITYAnimated)
         {
             if (character.SPINEAnimated)
-                CharacterVisualLoader.ResetSpineOrderLayer(character.gameObject, "Units", FixedSortingOrder);
+                CharacterVisualLoader.ResetSpineOrderLayer(character.gameObject, "Units", sortOrder);
             else
-                CharacterVisualLoader.ResetAnimationOrderLayer(character.gameObject, "Units", FixedSortingOrder);
+                CharacterVisualLoader.ResetAnimationOrderLayer(character.gameObject, "Units", sortOrder);
             return;
         }
 
         AnimationDisplayer ad = character.GetComponent<AnimationDisplayer>();
-        if (ad != null) CharacterVisualLoader.ResetAnimationOrderLayer(ad, FixedSortingOrder);
+        if (ad != null) CharacterVisualLoader.ResetAnimationOrderLayer(ad, sortOrder);
     }
 }

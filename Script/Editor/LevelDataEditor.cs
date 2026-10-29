@@ -67,15 +67,8 @@ public class LevelDataEditor : Editor
         EditorGUILayout.LabelField("背景资料", labelBold);
         EditorGUILayout.Space(4);
         EditorGUILayout.BeginHorizontal();
-        if (backgroundSprite != null)
-            GUILayout.Label(backgroundSprite.texture, GUILayout.Width(160), GUILayout.Height(90));
-        else
-            GUILayout.Box("(无背景)", GUILayout.Width(160), GUILayout.Height(90));
-
-        if (baseImageSprite != null)
-            GUILayout.Label(baseImageSprite.texture, GUILayout.Width(160), GUILayout.Height(90));
-        else
-            GUILayout.Box("(无基地图)", GUILayout.Width(160), GUILayout.Height(90));
+        DrawFixedPreview(backgroundSprite, 160, 90, "(无背景)");
+        DrawFixedPreview(baseImageSprite, 160, 90, "(无基地图)");
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.Space(8);
@@ -158,8 +151,14 @@ public class LevelDataEditor : Editor
         if (!LevelRestrictionHelper.TrySplitRestriction(raw, out string key, out string value))
             return InvalidRestrictionHint;
 
+        // 合法性只看 parser 是否注册，不看本地化表。以前拿「有没有写文案」当判据，
+        // 两边条目对不齐时会把能生效的 key 报成无效，也会把有文案但没 parser 的 key 当真。
+        if (!LevelRestrictionHelper.IsKnownRestrictionKey(key))
+            return $"{InvalidRestrictionHint}（未注册的 key：{key}）";
+
         string format = GetLocalizedTextCached(UXPref.Localized_Descriptions, key);
-        if (!HasLocalizedField(format, key)) return InvalidRestrictionHint;
+        // 能生效但缺文案：和「无效限制」分开说，免得把「该补翻译」误当成「写错了」。
+        if (!HasLocalizedField(format, key)) return $"{key}：缺本地化文案";
 
         if (NoneValueRestrictionKeys.Contains(key))
             return format.Contains("{0}") ? format.Replace("{0}", string.Empty).Trim() : format;
@@ -178,9 +177,8 @@ public class LevelDataEditor : Editor
         if (key == "U+" || key == "U-")
         {
             string detail = value;
-            if (value.Length == 4 && IsAllDigits(value))
+            if (LevelRestrictionHelper.TryGetUnitNameLookupKey(value, out string unitKey))
             {
-                string unitKey = value + "0";
                 string unitName = GetLocalizedTextCached(UXPref.Localized_UnitNames, unitKey);
                 if (HasLocalizedField(unitName, unitKey)) detail = unitName;
             }
@@ -199,22 +197,26 @@ public class LevelDataEditor : Editor
             return FormatSafe(format, times, hpPercent, intervalFrames);
         }
 
+        if (key == "PU")
+        {
+            if (!LevelRestrictionHelper.TryParseProtectUnitValue(value, out string puCode, out _, out _))
+                return InvalidRestrictionHint;
+
+            string puName = puCode;
+            if (LevelRestrictionHelper.TryGetUnitNameLookupKey(puCode, out string puKey))
+            {
+                string localizedName = GetLocalizedTextCached(UXPref.Localized_UnitNames, puKey);
+                if (HasLocalizedField(localizedName, puKey)) puName = localizedName;
+            }
+            return FormatSafe(format, puName);
+        }
+
         return FormatSafe(format, value);
     }
 
     private static bool HasLocalizedField(string localized, string key)
     {
         return !string.IsNullOrEmpty(localized) && localized != key;
-    }
-
-    private static bool IsAllDigits(string value)
-    {
-        if (string.IsNullOrEmpty(value)) return false;
-        for (int i = 0; i < value.Length; i++)
-        {
-            if (!char.IsDigit(value[i])) return false;
-        }
-        return true;
     }
 
     private static string FormatSafe(string format, object arg0)
@@ -412,10 +414,7 @@ public class LevelDataEditor : Editor
         EditorGUILayout.Space(2);
 
         EditorGUILayout.BeginHorizontal();
-        if (icon != null)
-            GUILayout.Label(icon.texture, GUILayout.Width(72), GUILayout.Height(72));
-        else
-            GUILayout.Box("(无图像)", GUILayout.Width(72), GUILayout.Height(72));
+        DrawFixedPreview(icon, 72, 72, "(无图像)");
 
         EditorGUILayout.BeginVertical();
         EditorGUILayout.PropertyField(typeProp, new GUIContent("类型"));
@@ -548,7 +547,7 @@ public class LevelDataEditor : Editor
         SerializedProperty repeatMaxProp = infoProp.FindPropertyRelative("repeatMax");
         CharacterData enemyData = GetEnemyData(enemyIdProp.stringValue);
         int ratio = Mathf.Max(0, ratioProp.intValue);
-        int scaledHealth = enemyData != null ? Mathf.RoundToInt(enemyData.Health * ratio / 100f) : 0;
+        int scaledHealth = enemyData != null ? Mathf.RoundToInt(enemyData.Health * (ratio / 100f)) : 0;
         string scaledAtkText = BuildScaledAtkText(enemyData, ratio);
 
         EditorGUILayout.BeginVertical(boxStyle);
@@ -591,14 +590,12 @@ public class LevelDataEditor : Editor
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.BeginHorizontal();
-        Sprite icon = GetEnemyIcon(enemyIdProp.stringValue);
-        if (icon != null)
-            GUILayout.Label(icon.texture, GUILayout.Width(64), GUILayout.Height(64));
-        else
-            GUILayout.Box("(无头像)", GUILayout.Width(64), GUILayout.Height(64));
+        DrawFixedPreview(GetEnemyIcon(enemyIdProp.stringValue), 64, 64, "(无头像)");
 
         EditorGUILayout.BeginVertical();
-        EditorGUILayout.PropertyField(enemyIdProp, new GUIContent("单位 ID"));
+        EditorGUI.BeginChangeCheck();
+        string editedId = EditorGUILayout.DelayedTextField(new GUIContent("单位 ID"), enemyIdProp.stringValue);
+        if (EditorGUI.EndChangeCheck()) enemyIdProp.stringValue = editedId;
         EditorGUILayout.PropertyField(ratioProp, new GUIContent("倍率(%)"));
         EditorGUILayout.LabelField($"HP: {scaledHealth}", labelSmall);
         EditorGUILayout.LabelField($"ATK: {scaledAtkText}", labelSmall);
@@ -728,6 +725,21 @@ public class LevelDataEditor : Editor
         return sprite;
     }
 
+    /// <summary>
+    /// 头像有无都会走同一个 GUILayout.Box。若有图用 Label、没图用 Box，
+    /// 后面「单位 ID」的控件 ID 会变，正在输入的光标就被 Unity 清掉。
+    /// </summary>
+    private static void DrawFixedPreview(Sprite sprite, float width, float height, string emptyText)
+    {
+        Rect rect = EditorGUILayout.GetControlRect(false, height, GUILayout.Width(width), GUILayout.Height(height));
+        if (Event.current.type != EventType.Repaint) return;
+        GUI.skin.box.Draw(rect, false, false, false, false);
+        if (sprite != null && sprite.texture != null)
+            GUI.DrawTexture(rect, sprite.texture, ScaleMode.ScaleToFit);
+        else
+            EditorStyles.centeredGreyMiniLabel.Draw(rect, emptyText, false, false, false, false);
+    }
+
     private void InitStyles()
     {
         if (boxStyle == null)
@@ -787,7 +799,7 @@ public class LevelDataEditor : Editor
         for (int i = 0; i < data.atkInfos.Length; i++)
         {
             if (i > 0) sb.Append(" / ");
-            int scaledAtk = Mathf.RoundToInt(data.atkInfos[i].ATK * ratio / 100f);
+            int scaledAtk = Mathf.RoundToInt(data.atkInfos[i].ATK * (ratio / 100f));
             sb.Append(scaledAtk);
         }
         return sb.ToString();

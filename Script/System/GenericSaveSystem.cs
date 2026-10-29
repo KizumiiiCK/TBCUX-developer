@@ -21,6 +21,10 @@ public static class UXPref
     public const string DirectMark = "DR";
     /// <summary>选关页勾了「使用通关的队伍」。由 LevelTiler 独占写入，进关卡时读。</summary>
     public const string UseClearedTeam = "UCT";
+    /// <summary>选关页带了「工作狂猫」道具（Prop_max）。写法同 UseClearedTeam：由选关页独占写或删。</summary>
+    public const string UseWorkerCat = "UWC";
+    /// <summary>选关页带了「狙击手猫」道具（Prop_Sniper）。</summary>
+    public const string UseSniper = "USP";
     public const string DefaultChapterName = "World_I";
     public const string LANG = "Lang";
     public const string TIREUPUNLOCKMARK = "TireUp_{0}";
@@ -31,6 +35,12 @@ public static class UXPref
     public const string BASE_DecorationNum = "BDN";
     public const string BASE_BaseNum = "BBN";
     public const string Login_Date= "LDate";
+    // 设置页的开关，0/1。只影响表现与手感，不进存档，所以留在 PlayerPrefs。
+    public const string OptSkipRepeatPlot = "OptSkipPlot";
+    public const string OptNoBattleEffects = "OptNoFX";
+    public const string OptNoBattleEmotion = "OptNoEmo";
+    public const string OptNoPauseInspect = "OptNoInspect";
+    public const string OptDefaultDoubleSpeed = "OptX2";
     //Localization Table
     public const string Localized_LevelNames = "LevelNames";
     public const string Localized_UI = "UI Elements";
@@ -38,6 +48,7 @@ public static class UXPref
     public const string Localized_DialogueNames = "DialogueNames";
     public const string Localized_Descriptions = "Descriptions";
     public const string Localized_UnitNames = "UnitNames";
+    public const string Localized_ItemNames = "ItemNames";
     public const string Localized_Bontiques = "BontiqueItems";
     public const string Localized_CS = "ChapterSections";
     public const string Localized_BM = "BaseMessages";
@@ -110,6 +121,11 @@ public static class FirstAnniversarySchedule
 
 public static class GenericSaveSystem
 {
+    /// <summary>
+    /// 测试用：打开后节列表无视 unlockRestriction，选关页建出读到的全部关卡（不写通关存档）。
+    /// </summary>
+    public static readonly bool test_ShowAllLevels = false;
+
     // 保存数据
     public static readonly string FirmFilePath = Application.persistentDataPath;
     public static readonly string FirmEnding = ".datux";
@@ -705,8 +721,8 @@ public enum RewardName
     Ticket_Normal=6, Ticket_Gold=7, Ticket_Platinum=8, Ticket_PlatinumShard=9, Ticket_Legend=10,
     XP=11, CANs=12, NP=13,
     //Catamin_A=14, Catamin_B=15, Catamin_C=16,
-    //Prop_Treasure=17, Prop_max=18, Prop_Sniper=19,
-    //Base_Atk=20, Base_Charge=21, Base_Worker=22, Base_Health=23, Base_Cooldown=24, Base_Accounting=25,
+    Prop_Treasure=17, Prop_max=18, Prop_Sniper=19,
+    Base_Atk=20, Base_Charge=21, Base_Worker=22, Base_Health=23, Base_Cooldown=24, Base_Accounting=25,
     Base_Study=26,
     CatfruitSeed_Purple=27, CatfruitSeed_Red=28, CatfruitSeed_Blue=29, CatfruitSeed_Green=30, CatfruitSeed_Yellow=31, CatfruitSeed_Rainbow=32, CatfruitSeed_Relic=33, CatfruitSeed_Gold=34, CatfruitSeed_Aku=35,
     Catfruit_Purple=36, Catfruit_Red=37, Catfruit_Blue=38, Catfruit_Green=39, Catfruit_Yellow=40, Catfruit_Rainbow=41, Catfruit_Relic=42, Catfruit_Gold=43, Catfruit_Aku=44,
@@ -755,12 +771,12 @@ public static class RewardingSystem
         //{RewardName.Catamin_B,14 },
         //{RewardName.Catamin_C,15 },
         //{RewardName.Prop_Treasure,16},
-        //{RewardName.Prop_max,17},
-        //{RewardName.Prop_Sniper,18},
+        {RewardName.Prop_max,17},
+        {RewardName.Prop_Sniper,18},
         //{RewardName.Base_Atk,19},
         //{RewardName.Base_Charge,20},
         //{RewardName.Base_Worker,21},
-        //{RewardName.Base_Health,22},
+        {RewardName.Base_Health,22},
         //{RewardName.Base_Cooldown,23},
         //{RewardName.Base_Accounting,24},
         {RewardName.Base_Study,25},

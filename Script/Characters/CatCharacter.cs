@@ -45,7 +45,7 @@ public class CatCharacter : AnimatorCachedCharacter
             return;
         }
         if (onKB) return;
-        if (Targets.Count > 0 || BaseTarget != null)
+        if (HasAttackStancePresence())
         {
             if (realReload >= Reload) {
                 SwitchAnimation(2);
@@ -75,8 +75,13 @@ public class CatCharacter : AnimatorCachedCharacter
     public override void DMG_DREeffects(ref float DMG, DamageRelatedEffect dre)
     {
         if (dre == null) return;
-        if (DRE.tough) DMG = DMG / 4;
-        if (DRE.aegis) DMG = DMG / 6;
+        // 这一支读的是「自己的」DRE（tough/aegis 是守方减伤），所以诅咒要在这里拦：
+        // 被诅咒期间自己的属性减伤一律失效。攻方 DRE 由 Attack() 的 effectiveDre 清空，
+        // 不能在 EnemyCharacter 那一支加同样的判断——那支读的是参数 dre（攻方的超伤），
+        // 加了会变成「被诅咒的敌人免疫超伤」，正好反了。
+        if (onCurse) return;
+        if (DRE.tough) DMG = DMG / 5;
+        if (DRE.aegis) DMG = DMG / 7;
         if (DRE.strongAgainst) DMG = DMG / 2;
     }
     private const int BehemothSlayerDodgeChance = 5;
@@ -128,7 +133,7 @@ public class CatCharacter : AnimatorCachedCharacter
         //else lc.RemoveAnEnemy();
         levelController.RemoveACat();
     }
-    public override void ReceiveAttack(float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
+    public override void ReceiveAttack(Character attacker, float DMG, Traits enemyTraits, SubTraits opponentSubtraits, AgainstCareer opponentAC, DamageRelatedEffect dre, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
     {
         if(onKB) return;
         bool matchedTraits = AreCorrespondingTraits(enemyTraits, atkTypes);
@@ -147,16 +152,15 @@ public class CatCharacter : AnimatorCachedCharacter
         }
         if (matchedTraits) DMG_DREeffects(ref DMG, dre);
         DMG_SubTraitsEffects(ref DMG, opponentSubtraits);
-        DMG_CarrerEffects(ref DMG, opponentAC);
+        DMG_CarrerEffects(attacker, ref DMG, opponentAC);
         Passive_OnBeforeTakeDamage(ref DMG, atkTypes);
         // 效果先挂、伤害后落。毒伤是 Toxic 组件挂载时递归调 ReceiveAttack 打出来的，
         // 而 TakeDMG 可能就地把自己打进 KB（PerformKB 里的 onKB=true 是同步生效的），
         // 那之后再进来的毒伤会被本方法开头的 onKB 早退整份吞掉。
-        // 挪到 TakeDMG 之前即可，且与 DMG_CarrerEffects 里 knockback 效果的时序一致。
+        // 硬度 none 优先：克制击退延后到这里才 Flush，本击自带的 knockback/wrap 一并跳过。
         // 注意不能再往前挪：DodgePassive 要在 Passive_OnBeforeTakeDamage 里读
         // incomingTraitCorresponding，而嵌套进来的毒伤会把这个标志覆写成 false。
-        if(DMG>0)TakeEffects(enemyEffect, subtraits.Sage, atkTypes);
-        TakeDMG(DMG);
+        ApplyOnHitEffectsThenTakeDamage(DMG, enemyEffect, subtraits.Sage, atkTypes, DMG > 0);
         HitEffect(atkTypes);
         Passive_OnAfterTakeDamage();
     }

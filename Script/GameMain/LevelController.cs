@@ -36,6 +36,9 @@ public class LevelController : MonoBehaviour
     private const float SPEED_UP_TIME_SCALE = 2f;
     private const float PAUSED_TIME_SCALE = 0f;
     private const int INITIAL_LEVEL_SCORE = 10000;
+    private const int MIN_LEVEL_SCORE = 1;
+    private const float SCORE_HALF_LIFE_SECONDS = 180f;
+    private static readonly float ScoreDecayTau = SCORE_HALF_LIFE_SECONDS / Mathf.Log(2f);
 
     // Deployers count
     protected const int MAIN_DEPLOYER_COUNT = 10;
@@ -47,9 +50,20 @@ public class LevelController : MonoBehaviour
     private const float BASE_POSITION_DIVISOR = 200f;
     private const float BASE_Y_POSITION = 1f;
 
-    // Sound Voluume Settings
-    private const float MIN_VOLUME_DB = -80f;
-    private const float VOLUME_LOG_MULTIPLIER = 20f;
+    // 角色渲染分层：11 条深度线，每条 1000 个席位。
+    // 部署器抽线、本控制器发席位号，order = line * VisualLayerStride + slot。
+    // 必须和两个部署器的 Random.Range(0, VisualLayerCount) 保持一致。
+    public const int VisualLayerCount = 11;
+    public const int VisualLayerStride = 1000;
+
+    // Option page
+    private const string OptionPagePath = "UI/Pages/Options";
+
+    // Props
+    /// <summary>狙击手猫的单位编号。单位尚未导入，填上之后道具才会真的放人。</summary>
+    private const string SniperUnitCode = "";
+    /// <summary>狙击手的出场位置：同部署器放猫一样，落在猫咪基地右侧半格。</summary>
+    private const float SNIPER_SPAWN_X_OFFSET = 0.5f;
 
     // Accounter
     private const float XP_TREASURE_MULTIPLIER = 1.5f;
@@ -64,6 +78,8 @@ public class LevelController : MonoBehaviour
     // Cat Base Max Health
     private const int CAT_BASE_BASE_HEALTH = 1000;
     private const int CAT_BASE_TREASURE_MULTIPLIER = 235000;
+    private const int CAT_BASE_HEALTH_UPGRADE_MAX = 30;
+    private const int CAT_BASE_HEALTH_UPGRADE_PER = 6000;
 
     // Skip Game Damage
     private const int SKIP_GAME_DAMAGE = 99999999;
@@ -128,6 +144,7 @@ public class LevelController : MonoBehaviour
     [Header("Game Control UI")]
     [SerializeField] protected Button Pause_btn;
     [SerializeField] protected Button GiveUp_btn;
+    [SerializeField] protected Button Option_btn;
     [SerializeField] protected Button Speed_btn;
     [SerializeField] protected Button Skip_btn;
     [SerializeField] protected GameObject pause_black_shade;
@@ -138,14 +155,16 @@ public class LevelController : MonoBehaviour
     [Header("Level Info UI")]
     [SerializeField] protected TMP_Text levelName_txt;
 
+    [Header("Props UI")]
+    /// <summary>狙击手道具的开关键：随时把场上那只狙击手 SetActive 开关掉。没带道具时整个隐藏。</summary>
+    [SerializeField] protected Button Sniper_btn;
+    /// <summary>工作狂猫的纯展示图标，没带道具时隐藏。</summary>
+    [SerializeField] protected GameObject WorkerCat_icon;
+
     [Header("Deployment UI")]
     [SerializeField] protected Transform Deployers;
     [SerializeField] protected Transform GuestDeployers;
     [SerializeField] protected GameObject MaxDeployed;
-
-    [Header("UI Sliders")]
-    [SerializeField] protected Slider bgmSlider;
-    [SerializeField] protected Slider seSlider;
 
     #endregion
 
@@ -157,6 +176,7 @@ public class LevelController : MonoBehaviour
     protected bool levelAborted = false;
     public bool isPloting = false;
     protected int level_score = INITIAL_LEVEL_SCORE;
+    private float levelScoreElapsed;
     protected int gain_XP = 0;
     private int cachedDisplayedMoney = -1;
     private int cachedDisplayedMoneyMax = -1;
@@ -164,6 +184,19 @@ public class LevelController : MonoBehaviour
     private int cachedUpgradeLevel = -1;
     private bool cachedUpgradeButtonState = true;
     private bool upgradeUiDirty = true;
+    private GameObject optionInstance;
+    /// <summary>本关实际带上的道具（标记 + 库存双重确认后的结果），胜利时按这两个值结算。</summary>
+    private bool workerCatActive;
+    private bool sniperActive;
+    private GameObject sniperUnit;
+    private bool sniperDeployed = true;
+    /// <summary>胜负已定（Victory / Failed 走过）。PU 的死亡监视靠它停手：
+    /// 猫咪基地被打爆时会顺手杀光所有猫，那一下不能再倒过来触发一次基地死亡。
+    /// 不复用 disable_controll：它在剧情期间也是 true。</summary>
+    private bool battleConcluded;
+    public bool IsBattleConcluded => battleConcluded;
+    /// <summary>狙击手键是否该出现：没带道具、单位没导入、单位已阵亡都为 false。</summary>
+    private bool sniperBtnAvailable;
     public Character PausedSelectedCharacter => pauseInspector != null ? pauseInspector.SelectedCharacter : null;
 
     #endregion
@@ -174,6 +207,15 @@ public class LevelController : MonoBehaviour
     public int maxCatDeploy = 50;
     protected int enemyDeployed = 0;
     protected int catDeployed = 0;
+    /// <summary>
+    /// 每条视觉深度线上已发出的席位号。下标就是部署器抽到的 so（0..10，即 Random.Range(0, 11)），
+    /// 敌我共用一套：两边的 y 都是 base.y - so/10f 且两个基地同为 BASE_Y_POSITION，
+    /// 所以同一个 so 在两队是同一条深度线，各自独立随机会让一猫一敌有 1/6 概率同序。
+    /// 跟着 LevelController 实例走，所以每场战斗自动从 0 开始，不需要额外归零。
+    /// </summary>
+    private readonly int[] visualLayerSlots = new int[VisualLayerCount];
+    /// <summary>BaseCharacter 替身的 Units 层序号，每场从 0 起，后出场的盖住先出场的。</summary>
+    private int baseCharacterSortOrder;
 
     #endregion
 
@@ -205,6 +247,7 @@ public class LevelController : MonoBehaviour
     private void Start()
     {
         Application.targetFrameRate = DEFAULT_TARGET_FPS;
+        GameOptions.Refresh();
 
         // 加载入场UI
         try
@@ -218,6 +261,8 @@ public class LevelController : MonoBehaviour
         InitializeLevelData();
         // 关卡数据缺失时 InitializeLevelData 会中止关卡，此时不能继续初始化
         if (levelAborted) return;
+        // 必须在 ApplyInitialMoneyRestrictions 之前：工作狂猫要改的就是开局钱包等级。
+        ResolveProps();
         ApplyInitialMoneyRestrictions();
         BindCannonToBase();
         LoadPlot();
@@ -227,6 +272,9 @@ public class LevelController : MonoBehaviour
         {
             SetupCatDeployers();
             SetupEnemySummoner();
+            SetupProtectUnits();
+            TrySpawnSniper();
+            ApplyDefaultSpeed();
         }
     }
 
@@ -258,8 +306,9 @@ public class LevelController : MonoBehaviour
             * LevelRestrictionHelper.GetMoneyProductionMultiplier(levelRestrictions);
         AddMoney(moneyGain);
 
-        // 更新分数
-        level_score--;
+        // 更新分数：指数衰减，3 分钟常规通关约 5000，永远落在 1–10000。
+        levelScoreElapsed += Time.deltaTime;
+        level_score = ComputeLevelScore(levelScoreElapsed);
 
         // 检查升级条�?
         if (current_money_level < MAX_MONEY_LEVEL)
@@ -288,13 +337,16 @@ public class LevelController : MonoBehaviour
 
         GiveUp_btn.onClick.AddListener(() =>
         {
-            Pause(false);
+            // 这里必须用 SpeedUp(false) 而不是 Pause(false)：Time.timeScale 是跨场景保留的，
+            // 而 Pause(false) 现在会按「默认二倍速」恢复，放弃关卡就会把 2 倍速带进 BaseScene。
+            SpeedUp(false);
             Pause_btn.interactable = false;
             Speed_btn.interactable = false;
             GetComponent<SceneSwitcher>().TagOutToDirectly("BaseScene");
         });
 
         Speed_btn.onClick.AddListener(() => SpeedUp(!speed_up));
+        if (Sniper_btn != null) Sniper_btn.onClick.AddListener(ToggleSniper);
         Upgrade_btn.onClick.AddListener(UpgradeMoney);
 #if UNITY_EDITOR
         Skip_btn.gameObject.SetActive(true);
@@ -304,13 +356,7 @@ public class LevelController : MonoBehaviour
             Skip_btn.gameObject.SetActive(false);
 #endif
 
-#if UNITY_WEBGL && !UNITY_EDITOR
-        if (bgmSlider != null) bgmSlider.gameObject.SetActive(false);
-        if (seSlider != null) seSlider.gameObject.SetActive(false);
-#else
-        bgmSlider.onValueChanged.AddListener(SetBGMVolume);
-        seSlider.onValueChanged.AddListener(SetSEVolume);
-#endif
+        if (Option_btn != null) Option_btn.onClick.AddListener(ShowOption);
 
         pause_table.SetActive(false);
     }
@@ -427,6 +473,14 @@ public class LevelController : MonoBehaviour
         SetupCombatAura();
     }
 
+    private int ComputeCatBaseHealth()
+    {
+        int health = CAT_BASE_BASE_HEALTH + CAT_BASE_TREASURE_MULTIPLIER * treasureCount / MAX_TREASURE_COUNT;
+        if (treasureCount < MAX_TREASURE_COUNT) return health;
+        int n = Mathf.Clamp(RewardingSystem.GetAmount(RewardName.Base_Health), 0, CAT_BASE_HEALTH_UPGRADE_MAX);
+        return health + n * CAT_BASE_HEALTH_UPGRADE_PER;
+    }
+
     /// <summary>
     /// 计算金钱倍率
     /// </summary>
@@ -463,8 +517,7 @@ public class LevelController : MonoBehaviour
 
         // 设置基地生命值（同步到当前真实血量，避免Start执行顺序导致沿用预制体默认值）
         dogeBase.GetComponent<DogeBase>().ApplyLevelBaseHealth(LD.BaseHealth);
-        catBaseComponent?.ApplyLevelBaseHealth(
-            CAT_BASE_BASE_HEALTH + CAT_BASE_TREASURE_MULTIPLIER * treasureCount / MAX_TREASURE_COUNT);
+        catBaseComponent?.ApplyLevelBaseHealth(ComputeCatBaseHealth());
 
         // 设置狗基地外�?
         Sprite baseSprite = BundledAddressables.LoadSync<Sprite>($"Units/DogeBases/{LD.BaseImageID}");
@@ -555,6 +608,8 @@ public class LevelController : MonoBehaviour
     /// </summary>
     private void LoadPlot()
     {
+        if (ShouldSkipRepeatPlot()) return;
+
         string plotLoadPath = $"LevelData/LevelEnemyData/{chapterName}/{sectionName}/dif{diff}/plots/{levelNum}";
         GamePlot gamePlot = Resources.Load<GamePlot>(plotLoadPath);
 
@@ -569,6 +624,23 @@ public class LevelController : MonoBehaviour
     }
 
     /// <summary>
+    /// 设置页勾了「重复挑战直接跳过剧情」且本关已通关过时为 true。
+    /// </summary>
+    private bool ShouldSkipRepeatPlot()
+    {
+        if (!GameOptions.SkipRepeatPlot) return false;
+        if (string.IsNullOrEmpty(chapterName) || string.IsNullOrEmpty(sectionName)) return false;
+
+        GameProgressSave.SectionClearList sec = GameProgressSave.LoadSectionProgress(chapterName, sectionName);
+        int[,] times = sec?.clear_times;
+        // 章节改过关卡数时旧存档会比现在短，越界就当没通关过，照常播剧情。
+        if (times == null) return false;
+        if (diff < 0 || diff >= times.GetLength(0)) return false;
+        if (levelNum < 0 || levelNum >= times.GetLength(1)) return false;
+        return times[diff, levelNum] > 0;
+    }
+
+    /// <summary>
     /// 退出剧�?    /// </summary>
         public void ExitPlot()
     {
@@ -576,6 +648,9 @@ public class LevelController : MonoBehaviour
         disable_controll = false;
         SetupCatDeployers();
         SetupEnemySummoner();
+        SetupProtectUnits();
+        TrySpawnSniper();
+        ApplyDefaultSpeed();
     }
 
     #endregion
@@ -715,13 +790,9 @@ public class LevelController : MonoBehaviour
         }
         else
         {
-            ShowPauseTable(false);
-            Time.timeScale = NORMAL_TIME_SCALE;
-            Application.targetFrameRate = DEFAULT_TARGET_FPS;
-            Pause_btn.GetComponent<Image>().color = Color.white;
-            Speed_btn.GetComponent<Image>().color = new Color(1, 1, 1, 0.5f);
-            speed_up = false;
-            pauseInspector?.ClearSelection();
+            // 恢复时的倍速、按钮高亮、表情面板清理全交给 SpeedUp，它两种分支都写全了。
+            // 设置页勾了「关卡默认二倍速」就直接回到二倍速，否则照旧一倍速。
+            SpeedUp(GameOptions.DefaultDoubleSpeed);
         }
 
         game_paused = pause;
@@ -757,13 +828,138 @@ public class LevelController : MonoBehaviour
     }
 
     /// <summary>
+    /// 开局（或剧情结束真正开打）时按设置页的「关卡默认二倍速」定一次倍速。
+    /// 不勾也要走一遍 SpeedUp(false)：Speed_btn 的高亮要初始化，而且 Time.timeScale
+    /// 是跨场景保留的，上一关留下的二倍速必须在这里被压回来。
+    /// </summary>
+    private void ApplyDefaultSpeed()
+    {
+        SpeedUp(GameOptions.DefaultDoubleSpeed);
+    }
+
+    /// <summary>
     /// 跳过游戏（仅编辑器测试；导出包不会绑定按钮也不会生效）
     /// </summary>
     public void SkipGame()
     {
 #if UNITY_EDITOR
-        dogeBase.GetComponent<DogeBase>().ReceiveAttack(SKIP_GAME_DAMAGE, null, null, null, null, null, null);
+        dogeBase.GetComponent<DogeBase>().ReceiveAttack(null, SKIP_GAME_DAMAGE, null, null, null, null, null, null);
 #endif
+    }
+
+    #endregion
+
+    #region Props System - 道具系统
+
+    /// <summary>
+    /// 把选关页写下的道具标记落实成本关的实际状态。
+    /// 标记本身不由关卡删除（同 UseClearedTeam：删了重开本关就带不上道具了），
+    /// 所以这里必须拿库存复核一遍 —— 胜利时已经结算过、玩家又从结算页重开本关的话，
+    /// 标记还在但库存可能已经是 0，不复核就等于白送一次。
+    /// </summary>
+    private void ResolveProps()
+    {
+        workerCatActive = PlayerPrefs.GetInt(UXPref.UseWorkerCat, 0) == 1
+            && RewardingSystem.GetAmount(RewardName.Prop_max) > 0;
+        sniperActive = PlayerPrefs.GetInt(UXPref.UseSniper, 0) == 1
+            && RewardingSystem.GetAmount(RewardName.Prop_Sniper) > 0;
+
+        if (WorkerCat_icon != null) WorkerCat_icon.SetActive(workerCatActive);
+        sniperBtnAvailable = sniperActive;
+        sniperDeployed = true;
+        RefreshSniperButton();
+    }
+
+    /// <summary>
+    /// 开局生成狙击手。单位还没导入，SniperUnitCode 留空，这条路径现在只会走到「隐掉按钮」那一步；
+    /// 等编号填上就按部署器那套管线放人（TryParse → LoadData → Decrypt → Place）。
+    /// 计入 catDeployed 但不受上限阻挡：它不是常规部署，不该被 CC 挡下；
+    /// 但 CatCharacter.OnDestroy 是无条件 RemoveACat 的，不记这一笔它一死就会把别人的名额凭空多让出一个。
+    /// 按钮来回 SetActive 不销毁对象，不影响计数。
+    /// </summary>
+    private void TrySpawnSniper()
+    {
+        if (!sniperActive || sniperUnit != null) return;
+
+        CharacterData data = null;
+        UnitIdentity identity = default;
+        if (!string.IsNullOrEmpty(SniperUnitCode)
+            && CharacterPlacer.TryParse(SniperUnitCode, true, out identity)
+            && identity.IsValid)
+        {
+            data = CharacterPlacer.LoadData(identity);
+        }
+
+        if (data == null)
+        {
+            // 单位缺失就降级成「道具不生效」：隐掉按钮，别留一个点了没反应的键。
+            // 这里连 sniperActive 一起清掉，于是胜利时也不会结算 —— 道具实际上什么都没给。
+            Debug.LogWarning($"[LevelController] Sniper unit not available: '{SniperUnitCode}'");
+            sniperActive = false;
+            sniperBtnAvailable = false;
+            RefreshSniperButton();
+            return;
+        }
+
+        int visualLayer = Random.Range(0, VisualLayerCount);
+        int visualOrder = visualLayer * VisualLayerStride + NextVisualSlot(visualLayer);
+        sniperUnit = CharacterPlacer.Place(
+            identity,
+            data,
+            CharacterPlacer.Decrypt(identity, data),
+            catBase.transform.position + new Vector3(SNIPER_SPAWN_X_OFFSET, -visualLayer / 10f, 0),
+            this,
+            1,
+            treasureCount,
+            1f,
+            visualOrder,
+            visualOrder);
+        sniperDeployed = sniperUnit != null;
+        sniperBtnAvailable = sniperUnit != null;
+        if (sniperUnit != null) ForceCountCatDeploy();
+        RefreshSniperButton();
+    }
+
+    /// <summary>
+    /// 狙击手开关。SetActive(false) 足够让它从战场上消失：CharacterTargetManager 的每条查询
+    /// 都过滤 activeInHierarchy，所以关掉之后既不会被索敌也不会参战。
+    /// 单位被打死后对象就销毁了，这时按钮自隐；道具的这一次使用照样算在头上（胜利仍结算）。
+    /// </summary>
+    private void ToggleSniper()
+    {
+        if (!sniperBtnAvailable) return;
+        if (sniperUnit == null)
+        {
+            sniperBtnAvailable = false;
+            RefreshSniperButton();
+            return;
+        }
+        sniperDeployed = !sniperDeployed;
+        sniperUnit.SetActive(sniperDeployed);
+        RefreshSniperButton();
+    }
+
+    /// <summary>
+    /// 没带道具（或单位已阵亡）就整个隐掉；带了就按「在场/收起」给 alpha，同加速键那套约定。
+    /// 按钮的 Transition 必须是 None，否则 Button 自己的 Color Tint 会把这里的 alpha 覆盖回去。
+    /// </summary>
+    private void RefreshSniperButton()
+    {
+        if (Sniper_btn == null) return;
+        Sniper_btn.gameObject.SetActive(sniperBtnAvailable);
+        if (!sniperBtnAvailable) return;
+        Image img = Sniper_btn.GetComponent<Image>();
+        if (img != null) img.color = new Color(1, 1, 1, sniperDeployed ? 1f : 0.5f);
+    }
+
+    /// <summary>
+    /// 道具使用数量只在胜利时结算一次，失败和放弃都不扣。
+    /// ConsumeItem 库存不足会原样返回 false 不扣，所以这里不用再判一次。
+    /// </summary>
+    private void ConsumeProps()
+    {
+        if (workerCatActive) RewardingSystem.ConsumeItem(RewardName.Prop_max, 1);
+        if (sniperActive) RewardingSystem.ConsumeItem(RewardName.Prop_Sniper, 1);
     }
 
     #endregion
@@ -771,40 +967,21 @@ public class LevelController : MonoBehaviour
     #region Audio Methods - 音频方法
 
     /// <summary>
-    /// 设置BGM音量
+    /// 暂停菜单里的设置入口。音量调节已经整体搬到 MMOption，这里只负责把那个页面生成出来；
+    /// 战斗中不允许上传/删除账号，所以生成后立刻禁掉账号操作。
     /// </summary>
-    public void SetBGMVolume(float linear)
+    private void ShowOption()
     {
-        float dB = linear <= 0 ? MIN_VOLUME_DB : VOLUME_LOG_MULTIPLIER * Mathf.Log10(linear);
-        Debug.Log(dB);
-        GameAudioMixer.SetVolumeDb(UXPref.BGM_PARAM, dB);
-        PlayerPrefs.SetFloat(UXPref.BGM_PARAM, linear);
-    }
-
-    /// <summary>
-    /// 设置SE音量
-    /// </summary>
-    public void SetSEVolume(float linear)
-    {
-        float dB = linear <= 0 ? MIN_VOLUME_DB : VOLUME_LOG_MULTIPLIER * Mathf.Log10(linear);
-        Debug.Log(dB);
-        GameAudioMixer.SetVolumeDb(UXPref.SE_PARAM, dB);
-        PlayerPrefs.SetFloat(UXPref.SE_PARAM, linear);
-    }
-
-    /// <summary>
-    /// 刷新暂停菜单
-    /// </summary>
-    private void RefreshPauseTable()
-    {
-#if UNITY_WEBGL && !UNITY_EDITOR
-        return;
-#else
-        bgmSlider.value = PlayerPrefs.GetFloat(UXPref.BGM_PARAM, 1);
-        seSlider.value = PlayerPrefs.GetFloat(UXPref.SE_PARAM, 1);
-        SetBGMVolume(bgmSlider.value);
-        SetSEVolume(seSlider.value);
-#endif
+        if (optionInstance != null) return;
+        GameObject prefab = Resources.Load<GameObject>(OptionPagePath);
+        if (prefab == null)
+        {
+            Debug.LogError($"[LevelController] Missing page prefab: {OptionPagePath}");
+            return;
+        }
+        optionInstance = Instantiate(prefab);
+        MMOption option = optionInstance.GetComponent<MMOption>();
+        if (option != null) option.DisableAccountActions();
     }
 
     /// <summary>
@@ -814,16 +991,18 @@ public class LevelController : MonoBehaviour
     {
         if (show)
         {
-            RefreshPauseTable();
             pause_black_shade.SetActive(true);
             pause_table.SetActive(true);
             Speed_btn.gameObject.SetActive(false);
+            // 狙击手键跟加速键并排，暂停面板盖上来时一起收掉；没带道具就一直是隐藏的。
+            if (Sniper_btn != null) Sniper_btn.gameObject.SetActive(false);
         }
         else
         {
             pause_black_shade.SetActive(false);
             pause_table.SetActive(false);
             Speed_btn.gameObject.SetActive(true);
+            if (Sniper_btn != null) Sniper_btn.gameObject.SetActive(sniperBtnAvailable);
         }
     }
 
@@ -843,15 +1022,23 @@ public class LevelController : MonoBehaviour
     #endregion
 
     #region Victory and Failure - 胜利与失�?
+    private static int ComputeLevelScore(float elapsedSeconds)
+    {
+        float score = INITIAL_LEVEL_SCORE * Mathf.Exp(-Mathf.Max(0f, elapsedSeconds) / ScoreDecayTau);
+        return Mathf.Clamp(Mathf.RoundToInt(score), MIN_LEVEL_SCORE, INITIAL_LEVEL_SCORE);
+    }
+
     /// <summary>
     /// 关卡胜利
     /// </summary>
     public virtual void Victory()
     {
+        battleConcluded = true;
         disable_controll = true;
         SpeedUp(false);
         Pause_btn.gameObject.SetActive(false);
         Speed_btn.gameObject.SetActive(false);
+        if (Sniper_btn != null) Sniper_btn.gameObject.SetActive(false);
 
         if (testificateMode) return;
 
@@ -865,6 +1052,9 @@ public class LevelController : MonoBehaviour
 
         // 处理奖励
         bool gainreward = ProcessRewards(clearCanvasComponent);
+
+        // 带进来的道具在这里结算，只扣这一次
+        ConsumeProps();
 
         // 处理经验�?        
         ProcessExperience(clearCanvas);
@@ -885,10 +1075,12 @@ public class LevelController : MonoBehaviour
     /// </summary>
     public virtual void Failed()
     {
+        battleConcluded = true;
         disable_controll = true;
         SpeedUp(false);
         Pause_btn.gameObject.SetActive(false);
         Speed_btn.gameObject.SetActive(false);
+        if (Sniper_btn != null) Sniper_btn.gameObject.SetActive(false);
 
         if (testificateMode) return;
 
@@ -1157,9 +1349,95 @@ public class LevelController : MonoBehaviour
         enemySummoner.SetupEnemyDeployer(healthPercentage, enemySummonInfos);
     }
 
+    /// <summary>
+    /// PU：一条规则一个 <see cref="LevelProtectUnitSummoner"/>，和敌方召唤器一样挂在本物体上。
+    /// 规则文本未经解析地存在 rawValuesByKey["PU"] 里（这条玩法不进 RestrictionRules 的字段），
+    /// 非法条目在这里跳过。调用点必须跟 SetupEnemySummoner 一致（开局 + 剧情结束），
+    /// 否则计时起点会和敌方错开。
+    /// </summary>
+    private void SetupProtectUnits()
+    {
+        var rawRules = LevelRestrictionHelper.GetProtectUnitValues(levelRestrictions);
+        if (rawRules.Count == 0) return;
+        if (catBaseComponent == null)
+        {
+            Debug.LogError("[LevelController] CatBase not found. Protect unit setup skipped.");
+            return;
+        }
+        for (int i = 0; i < rawRules.Count; i++)
+        {
+            if (!LevelRestrictionHelper.TryParseProtectUnitValue(rawRules[i], out string code, out int level, out int frames))
+                continue;
+            LevelProtectUnitSummoner summoner = gameObject.AddComponent<LevelProtectUnitSummoner>();
+            if (!summoner.Configure(this, catBaseComponent, code, level, frames, treasureCount)) Destroy(summoner);
+        }
+    }
+
     public bool CanDeployACat()
     {
         return catDeployed < maxCatDeploy;
+    }
+
+    /// <summary>
+    /// 为一条深度线发一个席位号，供部署器算 order = line * VisualLayerStride + 返回值。
+    /// 取代原先敌我各自 Random.Range(0, 6) * 50 的随机占位：随机在同一条线上有 1/6 撞号率，
+    /// 累加则保证同线不重号，且后来的角色一定在先来的上层，符合直觉。
+    ///
+    /// 取模而不是放任累加：第 1001 个角色若拿到 1000，就会和下一条线的首席同序 ——
+    /// 下一条线 y 更低、看着更靠前，order 却被看着更靠后的角色追平，正是这次要消灭的那类错位。
+    /// 再往上还会越过 20000（盖住护盾和弹道，两者都写死 20000）和 31000
+    /// （OrderLayerStart 的 setter 钳死，该线此后全部同序且整场不可恢复）。
+    /// 回绕的代价只是第 1001 个角色排到本线最底，而那时本线先来的近千个几乎已全部阵亡。
+    /// </summary>
+    public int NextVisualSlot(int layer)
+    {
+        if (layer < 0) layer = 0;
+        else if (layer >= VisualLayerCount) layer = VisualLayerCount - 1;
+        int slot = visualLayerSlots[layer] % VisualLayerStride;
+        visualLayerSlots[layer] = slot + 1;
+        return slot;
+    }
+
+    public int NextBaseCharacterSortOrder()
+    {
+        int order = baseCharacterSortOrder;
+        baseCharacterSortOrder++;
+        return order;
+    }
+
+    public UnitDeployer FindCatDeployer(Character character)
+    {
+        if (character == null) return null;
+        return FindCatDeployer(character.SpawnIdentity);
+    }
+
+    public UnitDeployer FindCatDeployer(UnitIdentity spawn)
+    {
+        UnitDeployer found = FindCatDeployerIn(Deployers, spawn);
+        if (found != null) return found;
+        return FindCatDeployerIn(GuestDeployers, spawn);
+    }
+
+    private static UnitDeployer FindCatDeployerIn(Transform root, UnitIdentity spawn)
+    {
+        if (root == null || !spawn.IsValid) return null;
+        for (int i = 0; i < root.childCount; i++)
+        {
+            UnitDeployer deployer = root.GetChild(i).GetComponent<UnitDeployer>();
+            if (deployer != null && deployer.MatchesSpawn(spawn)) return deployer;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// 剧本强制出场的单位（PU 保护目标、狙击手道具）计数用：无视 maxCatDeploy 上限自增。
+    /// 必须计，因为 CatCharacter.OnDestroy 会无条件 RemoveACat，不增就是白赚一个名额。
+    /// </summary>
+    public void ForceCountCatDeploy()
+    {
+        catDeployed++;
+        MaxDeployed.SetActive(catDeployed >= maxCatDeploy);
+        Debug.Log($"Current Cats: {catDeployed} / {maxCatDeploy}");
     }
 
     /// <summary>
@@ -1360,8 +1638,11 @@ public class LevelController : MonoBehaviour
 
     private void ApplyInitialMoneyRestrictions()
     {
+        // 工作狂猫只是把「没有特别规定时的开局等级」顶到满级：关卡自己写了 initialMoneyLevel 就按关卡来，
+        // 限制关是围着它那个钱包等级设计的，不能被一个可购买的道具破掉。
+        int baseLevel = workerCatActive ? MAX_MONEY_LEVEL : current_money_level;
         current_money_level = Mathf.Clamp(
-            LevelRestrictionHelper.GetInitialMoneyLevel(levelRestrictions, current_money_level),
+            LevelRestrictionHelper.GetInitialMoneyLevel(levelRestrictions, baseLevel),
             1,
             MAX_MONEY_LEVEL);
 
@@ -1374,11 +1655,15 @@ public class LevelController : MonoBehaviour
 
         bool canUpgrade = current_money_level < MAX_MONEY_LEVEL &&
             currentMoney > money_upgrade_cost * current_money_level * multiplier;
-        SetUpgradeActive(canUpgrade);
+        // 置脏要在刷 UI 之前：顺序反了的话这一帧写进去的缓存会被接着清掉。
         upgradeUiDirty = true;
         cachedUpgradeCost = -1;
         cachedUpgradeLevel = -1;
         cachedUpgradeButtonState = !canUpgrade;
+        // 开局就满级时必须走 MAX 那条：SetUpgradeActive 会印出「Level. 8 / Lvl UP: 2800」，
+        // 而 FixedUpdate 在满级时根本不再刷升级 UI，那行错文本会挂整场。
+        if (current_money_level >= MAX_MONEY_LEVEL) SetUpgradeMaxUI();
+        else SetUpgradeActive(canUpgrade);
     }
 
     #endregion

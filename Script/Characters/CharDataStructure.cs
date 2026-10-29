@@ -250,10 +250,11 @@ public enum EffectName
 public enum AttackType
 {
     none=0, wave=1, surge=2, explosion=3,
-    [EditorBrowsable(EditorBrowsableState.Never)] 
+    [EditorBrowsable(EditorBrowsableState.Never)]
     // 新增项一律追加在末尾：这些值会随 atkTypeResis / ATKType 序列化进 data.asset，
     // 插在中间会静默平移已填好的数据。
-    critical, savage, zombieKiller, barrierBreaker, shieldPiercing, wave_invalid, invalid, effectBlocked, heal, baseCannon, friendly, toxic
+    baseCannon = 4,
+    critical, savage, zombieKiller, barrierBreaker, shieldPiercing, wave_invalid, invalid, effectBlocked, heal, friendly, toxic,
 }
 public enum AbilityName
 {
@@ -265,12 +266,14 @@ public enum AbilityName
     ChangePhase=43,
     practician=30, oneoff=31, ATK_Buffer=32, XP_PUNCH=33, sacrifice=34, projectile=35, ZombieDive=36, ZombieRevive=37, dodge=38, clearDebuffs=39, 
     barrier=40, akuShield=41, barrierProvider = 42,
-    impatience=50, pressureLearn=51, targetHighestHp=52, deadSoul=53,
+    impatience=50, pressureLearn=51, targetHighestHp=52, deadSoul=53, ghost=54, mirror=55,
+    TimeWraper_Enemy=56, TimeWrapper_Cat=57,
     selfSlow =100, selfWeaken=101, selfLacerate=102, selfDeathmark=103,
     BaseCharacter = 500,
     [EditorBrowsable(EditorBrowsableState.Never)]
     buff_defence = 23, buff_attack = 24, buff_speed = 25, buff_kb = 26, buff_costdown = 27, buff_recover = 28, buff_atkFreq = 29,
     Aux_MaxDMGBlock = 900, Aux_MinDMGBlock = 901, Aux_OneHit = 902, Aux_SelfDamage = 903, Aux_HealDamage = 904, Aux_BossWave = 905,
+    Aux_ProtectUnit = 906,
     invisible =999,
 }
 public enum KB_Type

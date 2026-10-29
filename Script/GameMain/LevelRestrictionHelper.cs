@@ -10,11 +10,13 @@ public static class LevelRestrictionHelper
     public const int ForcedSlotCount = 13;
     public const int GuestSlotStart = 10;
     public const int GuestSlotCount = 3;
-    private static readonly HashSet<string> CaseSensitiveRestrictionKeys =
-        new HashSet<string>(StringComparer.Ordinal)
-        {
-            "s+", "s-", "mm", "oh", "hd", "hD", "ht", "sd", "sD", "zr", "fs", "ap", "Ap", "tl"
-        };
+    /// <summary>
+    /// 限制 key 全部大小写敏感：字典用 Ordinal，key 不再做任何折叠。
+    /// 之前那套 ToUpperInvariant + 白名单的做法，唯一的作用是让「只存在大写形态」的 key
+    /// 写成小写时也能认（r+、cc、iv 之类）；代价是拼写手误会被静默洗成合法规则
+    /// （最危险的是 oh 与 OH 语义相反），而且每加一个带大小写变体的 key 都得记得同步白名单。
+    /// 现在写错就是写错，交给下面的未知 key 告警。
+    /// </summary>
     private static readonly Dictionary<string, RestrictionParser> ParserMap =
         new Dictionary<string, RestrictionParser>(StringComparer.Ordinal)
         {
@@ -48,7 +50,8 @@ public static class LevelRestrictionHelper
             { "fs", ParseForcedGuestSlots },
             { "ap", ParseMoneyProductionPercent },
             { "Ap", ParseKillMoneyPercent },
-            { "tl", ParseForcedTreasureCount }
+            { "tl", ParseForcedTreasureCount },
+            { "PU", ParseProtectUnitValue }
         };
 
     public class RestrictionRules
@@ -89,7 +92,7 @@ public static class LevelRestrictionHelper
     public static void RegisterParser(string key, RestrictionParser parser)
     {
         if (string.IsNullOrWhiteSpace(key) || parser == null) return;
-        ParserMap[NormalizeRestrictionKey(key)] = parser;
+        ParserMap[key.Trim()] = parser;
     }
 
     public static RestrictionRules Parse(string[] restrictions)
@@ -106,9 +109,24 @@ public static class LevelRestrictionHelper
             {
                 parser(rules, value);
             }
+            else
+            {
+                // 没注册过 parser 的 key 从前是静默的：既不生效也不报错，规则安安静静躺在 rawValuesByKey 里。
+                // 关卡的错字必须能看见，否则只能等到实测才发现少了一条限制。
+                Debug.LogWarning($"[LevelRestrictionHelper] Unknown restriction key '{key}' in \"{restrictions[i]}\".");
+            }
         }
 
         return rules;
+    }
+
+    /// <summary>
+    /// key 是否注册过 parser，即「这条限制会不会真的生效」。
+    /// 本地化表只负责文案，不能拿来当合法性判据 —— 两边条目对不齐时会把能生效的 key 报成无效。
+    /// </summary>
+    public static bool IsKnownRestrictionKey(string key)
+    {
+        return !string.IsNullOrEmpty(key) && ParserMap.ContainsKey(key);
     }
 
     /// <summary>Returns true when the stage contains an IV restriction.</summary>
@@ -706,7 +724,7 @@ public static class LevelRestrictionHelper
         string[] parts = rule.Split(new[] { ':' }, 2);
         if (parts.Length != 2) return false;
 
-        key = NormalizeRestrictionKey(parts[0]);
+        key = parts[0].Trim();
         value = parts[1].Trim();
         return !string.IsNullOrEmpty(key) && !string.IsNullOrEmpty(value);
     }
@@ -808,6 +826,113 @@ public static class LevelRestrictionHelper
         rules.forcedTreasureCount = count;
         rules.hasForcedTreasureCount = true;
     }
+
+    /// <summary>
+    /// PU:{角色码}/{等级}/{出场帧}。比如 PU:00000/30/450：第 450 帧（FixedUpdate 帧，起点同
+    /// 敌方 firstAppear）从猫咪基地放出 30 级的 00000，该单位整局不得死亡。
+    /// 多条 PU 各自生效，任一死亡即判负。等级按填写值走，不受 LC（maxCatLevel）压制
+    /// —— 和 FS 强制槽的等级一个口径。
+    /// <para>
+    /// 这条规则不是游戏的基本规则，所以<b>不在 RestrictionRules 里另占字段</b>：原文本照旧
+    /// 落在 rawValuesByKey["PU"]，要用的人自己调 <see cref="TryParseProtectUnitValue"/>。
+    /// 解析成功后把猫的 4 位族码写入 denyUnits（和 U- 同一条禁用路径），系统已代选就不能再编进队。
+    /// </para>
+    /// </summary>
+    public static void ParseProtectUnitValue(RestrictionRules rules, string value)
+    {
+        if (!TryParseProtectUnitValue(value, out string code, out _, out _))
+        {
+            Debug.LogWarning($"[LevelRestrictionHelper] Invalid PU rule: {value}");
+            return;
+        }
+        if (rules == null) return;
+        if (!TryGetUnitNameLookupKey(code, out string nameKey) || nameKey.Length < 4) return;
+        string code4 = nameKey.Substring(0, 4);
+        if (!IsAllDigits(code4)) return;
+        rules.denyUnits.Add(code4);
+    }
+
+    /// <summary>
+    /// 把限制里的角色码收成 UnitNames 表的 key，给展示板 / 编辑器查名字，不读角色包。
+    /// U+ / U- 是 4 位族码，查 `{code}0`；PU 带形态位（5 位）或敌方码（e002 / -e002）。
+    /// </summary>
+    public static bool TryGetUnitNameLookupKey(string rawCode, out string unitKey)
+    {
+        unitKey = string.Empty;
+        if (string.IsNullOrWhiteSpace(rawCode)) return false;
+
+        string code = rawCode.Trim();
+        if (code[0] == CharacterPlacer.OppositePrefix)
+        {
+            if (code.Length < 2) return false;
+            code = code.Substring(1).Trim();
+            if (string.IsNullOrEmpty(code)) return false;
+        }
+
+        CharacterVisualLoader.SplitPhaseSuffix(code, out string baseCode, out _);
+        if (string.IsNullOrEmpty(baseCode)) return false;
+
+        if (IsAllDigits(baseCode))
+        {
+            if (baseCode.Length == 4)
+            {
+                unitKey = baseCode + "0";
+                return true;
+            }
+            if (baseCode.Length >= 5)
+            {
+                unitKey = baseCode.Substring(0, 5);
+                return true;
+            }
+            return false;
+        }
+
+        unitKey = baseCode;
+        return true;
+    }
+
+    private static bool IsAllDigits(string value)
+    {
+        if (string.IsNullOrEmpty(value)) return false;
+        for (int i = 0; i < value.Length; i++)
+        {
+            if (!char.IsDigit(value[i])) return false;
+        }
+        return true;
+    }
+
+    /// <summary>
+    /// 只做格式校验，不加载任何资源 —— 限制展示板和编辑器拿它做文案，那两处不该去读角色包；
+    /// 角色是不是真的存在由局内的 <see cref="LevelProtectUnitSummoner"/> 自己去碰。
+    /// </summary>
+    public static bool TryParseProtectUnitValue(string value, out string code, out int level, out int deployFrames)
+    {
+        code = string.Empty;
+        level = 0;
+        deployFrames = 0;
+        if (string.IsNullOrWhiteSpace(value)) return false;
+
+        string[] parts = value.Split('/');
+        if (parts.Length != 3) return false;
+
+        string rawCode = parts[0].Trim();
+        if (string.IsNullOrEmpty(rawCode)) return false;
+        if (!int.TryParse(parts[1].Trim(), out level) || level < 1) return false;
+        if (!int.TryParse(parts[2].Trim(), out deployFrames) || deployFrames < 0) return false;
+
+        code = rawCode;
+        return true;
+    }
+
+    /// <summary>本关写下的 PU 原文本（未解析）；没有则返回空表而不是 null。</summary>
+    public static IReadOnlyList<string> GetProtectUnitValues(RestrictionRules rules)
+    {
+        if (rules == null) return EmptyRawValues;
+        if (!rules.rawValuesByKey.TryGetValue("PU", out List<string> values) || values == null) return EmptyRawValues;
+        return values;
+    }
+
+    private static readonly string[] EmptyRawValues = new string[0];
 
     //private static void ParseUnitCostMultiplier(RestrictionRules rules, string value)
     //{
@@ -1092,13 +1217,5 @@ public static class LevelRestrictionHelper
         {
             currentLimit = candidate;
         }
-    }
-
-    public static string NormalizeRestrictionKey(string rawKey)
-    {
-        if (string.IsNullOrWhiteSpace(rawKey)) return string.Empty;
-        string trimmed = rawKey.Trim();
-        if (CaseSensitiveRestrictionKeys.Contains(trimmed)) return trimmed;
-        return trimmed.ToUpperInvariant();
     }
 }
