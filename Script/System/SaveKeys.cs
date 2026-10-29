@@ -13,11 +13,11 @@ using System.Collections.Generic;
 ///
 /// Key budget (platform limit is 100 live keys per player per game):
 /// <list type="bullet">
-/// <item>7 chapter progress shards - one per playable chapter under Resources/LevelData/Chapters</item>
+/// <item>9 chapter progress shards - one per playable chapter under Resources/LevelData/Chapters</item>
 /// <item>7 character-upgrade shards - one per rarity digit 0..6</item>
 /// <item>12 single-value payloads</item>
 /// </list>
-/// 26 keys total, which also fits in one 32-key <c>getMany</c>, so the boot pull is a single
+/// 28 keys total, which also fits in one 32-key <c>getMany</c>, so the boot pull is a single
 /// round-trip.
 /// </summary>
 public static class SaveKeys
@@ -33,8 +33,9 @@ public static class SaveKeys
     /// <c>Resources/LevelData/Chapters/</c>; <c>CPImages</c> and <c>tobeupdated</c> are excluded
     /// because they hold artwork and unfinished content, not playable sections.
     ///
-    /// A chapter missing from this list still works (its key is simply not prefetched at boot),
-    /// but it costs an extra round-trip, so new chapters should be added here.
+    /// A chapter missing from this list is not fetched at boot. The next
+    /// <c>LoadChapterProgress</c> then treats it as empty and writes a blank shard, which
+    /// overwrites the player's real cloud progress. New playable chapters must be added here.
     /// </summary>
     public static readonly string[] Chapters =
     {
@@ -45,6 +46,8 @@ public static class SaveKeys
         "LEGEND",
         "Dream_Pre",
         "Dungeon",
+        "Challenge",
+        "Anniversary",
     };
 
     public static string Progress(string chapterName) => ProgressPrefix + Sanitize(chapterName);

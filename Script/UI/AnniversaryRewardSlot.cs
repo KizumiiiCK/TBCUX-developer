@@ -34,6 +34,7 @@ public class AnniversaryRewardSlot : MonoBehaviour
     private bool listenerBound;
     private Vector2 iconBaseSize;
     private bool iconBaseSizeCached;
+    private string boundPortraitAddress;
 
     private const float CharacterPortraitAspect = 85f / 110f;
 
@@ -57,11 +58,33 @@ public class AnniversaryRewardSlot : MonoBehaviour
         if (icon != null)
         {
             bool isCharacterPortrait = kind != RewardType.item;
-            icon.sprite = isCharacterPortrait
-                ? BundledAddressables.LoadSync<Sprite>(RewardIconHelper.GetCatDeployIconPath(gainId.ToString("0000"), 0))
-                : StorageImageHelper.GetItemImageByOrder(gainId);
-            icon.enabled = icon.sprite != null;
             ApplyIconFrame(isCharacterPortrait);
+            if (!isCharacterPortrait)
+            {
+                boundPortraitAddress = null;
+                AsyncIconLoader.Instance.Cancel(this);
+                icon.sprite = StorageImageHelper.GetItemImageByOrder(gainId);
+                icon.enabled = icon.sprite != null;
+            }
+            else
+            {
+                // WebGL LoadSync returns null unless the sprite was already prewarmed. The board
+                // is not in the battle prewarm, so fetch the portrait the same way other menus do.
+                string address = kind == RewardType.UnlockTire
+                    ? RewardIconHelper.GetUnlockTireIconPath(gainId)
+                    : RewardIconHelper.GetCatDeployIconPath(gainId.ToString("0000"), 0);
+                if (boundPortraitAddress != address)
+                {
+                    boundPortraitAddress = address;
+                    icon.enabled = false;
+                    AsyncIconLoader.Instance.Load(this, address, sprite =>
+                    {
+                        if (icon == null) return;
+                        icon.sprite = sprite;
+                        icon.enabled = sprite != null;
+                    });
+                }
+            }
         }
         if (colorTarget != null)
         {
