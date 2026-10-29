@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -68,6 +69,7 @@ public class TalentUnlockBoard : MonoBehaviour
     /// <summary>
     /// 打开面板。owner 只用来在面板开着时占住「页面进行中」（挡住返回键），
     /// onUnlocked 在真正解锁成功后回调一次，用于刷新调用方的货币条与图鉴显示。
+    /// 三阶 data / 头像 / 本能资源在 WebGL 上必须先预热，ShowCharacter 才能 LoadSync。
     /// </summary>
     public void Initialize(int rarity, string code, CatIndexCanvas owner = null, Action onUnlocked = null)
     {
@@ -77,18 +79,30 @@ public class TalentUnlockBoard : MonoBehaviour
         this.onUnlocked = onUnlocked;
         id4 = $"{rarity}{code}";
 
+        if (owner != null && !pageLocked)
+        {
+            owner.SetPageInProgress(true);
+            pageLocked = true;
+        }
+
+        StartCoroutine(InitializeRoutine());
+    }
+
+    private IEnumerator InitializeRoutine()
+    {
+        var list = new BundledAddressables.PrewarmList();
+        list.Add<TotalUpgradeCost>($"Units/Cat Units/{rarity}/{code}/upgrade");
+        BattlePrewarm.AddUnit(list, true, $"{id4}{TalentPreviewTire}");
+        TalentData.AddToPrewarm(list, id4);
+        yield return BundledAddressables.PrewarmRoutine(list);
+        if (this == null) yield break;
+
         upgradeCost = BundledAddressables.LoadSync<TotalUpgradeCost>($"Units/Cat Units/{rarity}/{code}/upgrade");
         requiredLevel = upgradeCost != null && upgradeCost.talent_required_level > 0
             ? upgradeCost.talent_required_level
             : DefaultRequiredLevel;
         if (upgradeCost == null)
             Debug.LogWarning($"[TalentUnlockBoard] Missing upgrade asset for {id4}, talent unlock disabled.");
-
-        if (owner != null && !pageLocked)
-        {
-            owner.SetPageInProgress(true);
-            pageLocked = true;
-        }
 
         initialized = true;
         ShowCharacter();

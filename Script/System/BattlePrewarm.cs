@@ -79,8 +79,9 @@ public static class BattlePrewarm
         yield return BundledAddressables.PrewarmRoutine(stage2,
             (p, label) => onProgress?.Invoke(0.02f + p * 0.95f, label));
 
-        // Stage 3 - prefabs spawned by UnitSpawningPassive (ProjectileLauncher, future Summoner).
-        // CharacterData is resident after stage 2, so ability payloads can be read.
+        // Stage 3 - prefabs / extra units spawned by UnitSpawningPassive
+        // (ProjectileLauncher, Summoner, ChangePhase). CharacterData (and talent) is resident
+        // after stage 2, so ability payloads can be read.
         var stage3 = new BundledAddressables.PrewarmList();
         CollectSpawnAssetsFromBattle(ld, teamCodes, stage3);
         if (stage3.Count > 0)
@@ -123,8 +124,8 @@ public static class BattlePrewarm
     }
 
     /// <summary>
-    /// Queues every address a battle reads synchronously: level scenery, the player's team and
-    /// every enemy in the summon table.
+    /// Queues every address a battle reads synchronously: level scenery, the player's team,
+    /// PU protect units, and every enemy in the summon table.
     /// </summary>
     public static BundledAddressables.PrewarmList BuildBattleList(LevelData ld, string[] teamCodes)
     {
@@ -132,6 +133,7 @@ public static class BattlePrewarm
         AddLevelScenery(list, ld);
         AddTeam(list, teamCodes);
         AddEnemies(list, ld);
+        AddProtectUnits(list, ld);
         AddSharedBattleAssets(list);
         return list;
     }
@@ -171,6 +173,27 @@ public static class BattlePrewarm
     {
         if (teamCodes == null) return;
         for (int i = 0; i < teamCodes.Length; i++) AddUnitByCode(list, teamCodes[i]);
+    }
+
+    /// <summary>
+    /// PU 保护目标不在编队里，但开局 <see cref="LevelProtectUnitSummoner.Configure"/> 会立刻
+    /// LoadData / Decrypt，所以必须进 stage 2。
+    /// </summary>
+    private static void AddProtectUnits(BundledAddressables.PrewarmList list, LevelData ld)
+    {
+        ForEachProtectUnitCode(ld, code => AddUnitByCode(list, code));
+    }
+
+    private static void ForEachProtectUnitCode(LevelData ld, System.Action<string> add)
+    {
+        if (ld == null || add == null) return;
+        LevelRestrictionHelper.RestrictionRules rules = LevelRestrictionHelper.Parse(ld.Restriction);
+        IReadOnlyList<string> values = LevelRestrictionHelper.GetProtectUnitValues(rules);
+        for (int i = 0; i < values.Count; i++)
+        {
+            if (!LevelRestrictionHelper.TryParseProtectUnitValue(values[i], out string code, out _, out _)) continue;
+            if (!string.IsNullOrEmpty(code)) add(code);
+        }
     }
 
     /// <summary>Every distinct enemy in the summon table, plus the shared enemy unit prefab.</summary>
@@ -217,8 +240,9 @@ public static class BattlePrewarm
     }
 
     /// <summary>
-    /// Queues assets spawned by <see cref="UnitSpawningPassive"/> on the team and enemy table.
+    /// Queues assets spawned by <see cref="UnitSpawningPassive"/> on the team, PU targets and enemy table.
     /// Call after their CharacterData has been prewarmed so LoadSync can read abilities.
+    /// 编队单位若已解锁本能，先叠到副本上再扫能力，否则本能追加的炮弹 / 召唤不会进预热。
     /// </summary>
     public static void CollectSpawnAssetsFromBattle(
         LevelData ld,
@@ -232,9 +256,15 @@ public static class BattlePrewarm
             for (int i = 0; i < teamCodes.Length; i++)
             {
                 if (!CharacterPlacer.TryParse(teamCodes[i], true, out UnitIdentity identity) || !identity.IsValid) continue;
-                CollectSpawnAssetsFromUnit(identity.AssetIsCat, identity.CharacterCode, list);
+                CollectSpawnAssetsFromUnit(identity.AssetIsCat, identity.CharacterCode, list, applyTalentIfUnlocked: true);
             }
         }
+
+        ForEachProtectUnitCode(ld, code =>
+        {
+            if (!CharacterPlacer.TryParse(code, true, out UnitIdentity identity) || !identity.IsValid) return;
+            CollectSpawnAssetsFromUnit(identity.AssetIsCat, identity.CharacterCode, list, applyTalentIfUnlocked: false);
+        });
 
         if (ld?.enemySummoners == null) return;
         var seenEnemies = new HashSet<string>();
@@ -247,18 +277,50 @@ public static class BattlePrewarm
             {
                 string id = infos[j]?.enemyID;
                 if (string.IsNullOrEmpty(id) || !seenEnemies.Add(id)) continue;
-                CollectSpawnAssetsFromUnit(false, id, list);
+                CollectSpawnAssetsFromUnit(false, id, list, applyTalentIfUnlocked: false);
             }
         }
     }
 
-    private static void CollectSpawnAssetsFromUnit(bool cat, string characterCode, BundledAddressables.PrewarmList list)
+    private static void CollectSpawnAssetsFromUnit(
+        bool cat,
+        string characterCode,
+        BundledAddressables.PrewarmList list,
+        bool applyTalentIfUnlocked)
     {
         if (string.IsNullOrEmpty(characterCode)) return;
 
         string root = CharacterVisualLoader.GetCharacterLoadPath(cat, characterCode);
         CharacterData data = BundledAddressables.LoadSync<CharacterData>(root + "data");
-        UnitSpawningPassive.CollectSpawnAssetsFromData(data, list);
+        CharacterData working = DataForSpawnCollect(cat, characterCode, data, applyTalentIfUnlocked);
+        UnitSpawningPassive.CollectSpawnAssetsFromData(working, list, cat, characterCode);
+    }
+
+    /// <summary>
+    /// 本能叠在 Addressables 缓存本体上会污染资源，所以只在副本上 ApplyTo。
+    /// 不调用 <see cref="CharacterUpgradeSave.GetDetails"/> 去探敌方 / PU：缺 id 会建档并写回。
+    /// </summary>
+    private static CharacterData DataForSpawnCollect(
+        bool cat,
+        string characterCode,
+        CharacterData data,
+        bool applyTalentIfUnlocked)
+    {
+        if (data == null) return null;
+        if (!applyTalentIfUnlocked || !cat || !TalentData.CanApplyToForm(characterCode)) return data;
+        if (characterCode.Length < 4) return data;
+
+        CharacterUpgradeSave.UpgradeDetails ud;
+        try { ud = CharacterUpgradeSave.GetDetails(characterCode.Substring(0, 4)); }
+        catch { return data; }
+        if (ud == null || !ud.talent_unlocked) return data;
+
+        TalentData talent = TalentData.Load(characterCode);
+        if (talent == null) return data;
+
+        CharacterData clone = data.Clone();
+        talent.ApplyTo(clone);
+        return clone;
     }
 
     /// <summary>
@@ -329,6 +391,7 @@ public static class BattlePrewarm
         string root = CharacterVisualLoader.GetCharacterLoadPath(cat, characterCode);
 
         list.Add<CharacterData>(root + "data");
+        if (cat) TalentData.AddToPrewarm(list, characterCode);
 
         // CharacterPlacer.LoadIcon probes icon_deploy then enemy_icon.
         list.Add<Sprite>(root + "icon_deploy");

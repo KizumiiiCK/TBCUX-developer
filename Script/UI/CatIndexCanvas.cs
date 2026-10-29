@@ -208,6 +208,7 @@ public class CatIndexCanvas : UICanvasMain
         var list = new BundledAddressables.PrewarmList();
         list.Add<TotalUpgradeCost>($"Units/Cat Units/{rality}/{current_code}/upgrade");
         for (int t = 0; t < 4; t++) list.Add<Sprite>(GetDeployIconAddress(rality, current_code, t));
+        TalentData.AddToPrewarm(list, $"{rality}{current_code}");
         yield return BundledAddressables.PrewarmRoutine(list);
 
         CharacterUpgradeSave.UpgradeDetails UD = CharacterUpgradeSave.GetDetails($"{rality}{current_code}");

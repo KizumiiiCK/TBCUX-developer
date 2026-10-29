@@ -500,8 +500,22 @@ public class ProjectileLauncher : UnitSpawningPassive
     }
 }
 
-public class Summoner : PassiveSkill
+public class Summoner : UnitSpawningPassive
 {
+    public override void CollectSpawnAddresses(IList<string> addresses) { }
+
+    public override void CollectSpawnAssets(BundledAddressables.PrewarmList list, bool cat, string characterCode)
+    {
+        if (list == null) return;
+        BattlePrewarm.AddUnit(list, cat, BuildSummonCode(cat, intensity));
+    }
+
+    protected override string CollectGateSuffix(Character host)
+    {
+        if (host == null) return string.Empty;
+        return BuildSummonCode(host.IsCat(), intensity);
+    }
+
     public override void OnAttacking(Character character, ref float dmg, ref List<AttackType> types)
     {
         if (character == null || character.levelController == null) return;
@@ -529,7 +543,8 @@ public class Summoner : PassiveSkill
         CharacterData data = CharacterPlacer.LoadData(identity);
         if (data == null)
         {
-            Debug.LogWarning($"[Summoner] Missing unit data for {code}");
+            RequestPrewarm(source);
+            Debug.LogWarning($"[Summoner] Missing unit data for {code}; prewarm started.");
             return null;
         }
 
@@ -541,7 +556,17 @@ public class Summoner : PassiveSkill
                 LevelRestrictionHelper.ApplyEnemyCharacterDataRestrictions(source.levelController.LevelRestrictions, data);
         }
 
-        AnimDecryptPack pack = CharacterPlacer.Decrypt(identity, data);
+        AnimDecryptPack pack = null;
+        if (!data.UNITYAnimated)
+        {
+            pack = CharacterPlacer.Decrypt(identity, data);
+            if (pack == null)
+            {
+                RequestPrewarm(source);
+                Debug.LogWarning($"[Summoner] Decrypt failed for {code}; prewarm started.");
+                return null;
+            }
+        }
         int visualLayer = UnityEngine.Random.Range(0, LevelController.VisualLayerCount);
         int visualOrder = visualLayer * LevelController.VisualLayerStride + source.levelController.NextVisualSlot(visualLayer);
         float span = duration / 100f;

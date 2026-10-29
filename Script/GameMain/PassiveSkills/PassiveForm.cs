@@ -159,9 +159,26 @@ public class ZombieDiveAddon : AnimationDrivingPassive
     }
 }
 
-public class ChangePhase : PassiveSkill
+public class ChangePhase : UnitSpawningPassive
 {
     private bool changing;
+
+    public override void CollectSpawnAddresses(IList<string> addresses) { }
+
+    public override void CollectSpawnAssets(BundledAddressables.PrewarmList list, bool cat, string characterCode)
+    {
+        if (list == null || string.IsNullOrEmpty(characterCode)) return;
+        BattlePrewarm.AddUnit(list, cat, NextPhaseCode(characterCode));
+    }
+
+    protected override string CollectGateSuffix(Character host)
+        => NextPhaseCode(ResolveHostCode(host));
+
+    private string NextPhaseCode(string currentCode)
+    {
+        if (string.IsNullOrEmpty(currentCode)) return string.Empty;
+        return CharacterVisualLoader.BuildPhaseCharacterCode(currentCode, Mathf.Max(1, probability));
+    }
 
     public override void OnDead(Character character)
     {
@@ -185,8 +202,7 @@ public class ChangePhase : PassiveSkill
                 return null;
         }
 
-        int phase = Mathf.Max(1, probability);
-        string nextCode = CharacterVisualLoader.BuildPhaseCharacterCode(currentIdentity.CharacterCode, phase);
+        string nextCode = NextPhaseCode(currentIdentity.CharacterCode);
         UnitIdentity nextIdentity = new UnitIdentity(
             currentIdentity.HostIsCat,
             currentIdentity.AssetIsCat,

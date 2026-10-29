@@ -44,6 +44,18 @@ public class TalentData : ScriptableObject
         return address == null ? null : BundledAddressables.LoadSync<TalentData>(address);
     }
 
+    /// <summary>
+    /// 把本能资源排进预热列表。本能挂在角色根目录，不分阶段；没有做本能的角色地址会被
+    /// <see cref="BundledAddressables.PrewarmRoutine"/> 跳过。
+    /// </summary>
+    public static void AddToPrewarm(BundledAddressables.PrewarmList list, string characterCode)
+    {
+        if (list == null) return;
+        string address = ResolveAssetAddress(characterCode);
+        if (address == null) return;
+        list.Add<TalentData>(address);
+    }
+
     private static string ResolveAssetAddress(string characterCode)
     {
         if (string.IsNullOrEmpty(characterCode) || characterCode.Length < 4) return null;

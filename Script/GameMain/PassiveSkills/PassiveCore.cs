@@ -401,8 +401,8 @@ public abstract class AnimationDrivingPassive : StatusBarPassive
 }
 
 /// <summary>
-/// 会生成新单位的被动基类（炮弹、未来的 Summoner 等）。
-/// 安装时自动异步预热子类声明的资源，避免 WebGL 上首次生成命中 PREWARM MISS。
+/// WebGL 专用：会在战斗中途生成新单位的被动基类（炮弹、召唤、变身等）。
+/// 安装时自动异步预热子类声明的资源，避免首次生成命中 PREWARM MISS。
 /// 子类实现 <see cref="CollectSpawnAddresses"/>；若还要预热整套角色资源（data / 贴图 / 动画），再覆盖 <see cref="CollectSpawnAssets"/>。
 /// 覆盖 <see cref="OnAddingAbility"/> 时必须调用 base。
 /// </summary>
@@ -421,9 +421,14 @@ public abstract class UnitSpawningPassive : PassiveSkill
 
     /// <summary>
     /// 把本能力需要的全部 Addressables 加入预热列表。
-    /// 默认把 <see cref="CollectSpawnAddresses"/> 的 prefab 入列；Summoner 可在此调用 <see cref="BattlePrewarm.AddUnit"/>。
+    /// 默认把 <see cref="CollectSpawnAddresses"/> 的 prefab 入列；召唤 / 变身覆盖此方法并调用 <see cref="BattlePrewarm.AddUnit"/>。
     /// </summary>
     public virtual void CollectSpawnAssets(BundledAddressables.PrewarmList list)
+        => CollectSpawnAssets(list, false, null);
+
+    /// <param name="cat">宿主是否读猫资源。召唤 / 变身用它决定 AddUnit 的目录。</param>
+    /// <param name="characterCode">宿主角色编号。变身用它拼后继形态。</param>
+    public virtual void CollectSpawnAssets(BundledAddressables.PrewarmList list, bool cat, string characterCode)
     {
         if (list == null) return;
         var addresses = new List<string>(4);
@@ -443,13 +448,17 @@ public abstract class UnitSpawningPassive : PassiveSkill
     }
 
     /// <summary>战前预热：把 data 上所有生成型能力的资源加入 list。</summary>
-    public static void CollectSpawnAssetsFromData(CharacterData data, BundledAddressables.PrewarmList list)
+    public static void CollectSpawnAssetsFromData(
+        CharacterData data,
+        BundledAddressables.PrewarmList list,
+        bool cat = false,
+        string characterCode = null)
     {
         if (data?.abilities == null || list == null) return;
         for (int i = 0; i < data.abilities.Length; i++)
         {
             if (!(AbilityInstaller.Create(data.abilities[i]) is UnitSpawningPassive spawner)) continue;
-            spawner.CollectSpawnAssets(list);
+            spawner.CollectSpawnAssets(list, cat, characterCode);
         }
     }
 
@@ -457,11 +466,11 @@ public abstract class UnitSpawningPassive : PassiveSkill
     {
         if (host == null) return;
 
-        string gate = PrewarmGateKey();
+        string gate = PrewarmGateKey(host);
         if (!PrewarmInFlight.Add(gate)) return;
 
         var list = new BundledAddressables.PrewarmList();
-        CollectSpawnAssets(list);
+        CollectSpawnAssets(list, host.IsCat(), ResolveHostCode(host));
         if (list.Count == 0)
         {
             PrewarmInFlight.Remove(gate);
@@ -471,8 +480,18 @@ public abstract class UnitSpawningPassive : PassiveSkill
         host.StartCoroutine(PrewarmRoutine(list, gate));
     }
 
-    protected virtual string PrewarmGateKey()
-        => GetType().FullName + "|" + probability + "|" + duration + "|" + intensity;
+    protected virtual string PrewarmGateKey(Character host)
+        => GetType().FullName + "|" + probability + "|" + duration + "|" + intensity + "|" + CollectGateSuffix(host);
+
+    /// <summary>炮弹可以空着（同一发共享预热）；召唤 / 变身按目标编号区分，避免不同单位抢同一把锁。</summary>
+    protected virtual string CollectGateSuffix(Character host) => string.Empty;
+
+    protected static string ResolveHostCode(Character host)
+    {
+        if (host == null) return string.Empty;
+        if (host.SpawnIdentity.IsValid) return host.SpawnIdentity.CharacterCode;
+        return host.NameCode ?? string.Empty;
+    }
 
     protected static void AddPrefabAddress(BundledAddressables.PrewarmList list, string address)
     {
