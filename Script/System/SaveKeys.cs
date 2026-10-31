@@ -13,11 +13,11 @@ using System.Collections.Generic;
 ///
 /// Key budget (platform limit is 100 live keys per player per game):
 /// <list type="bullet">
-/// <item>9 chapter progress shards - one per playable chapter under Resources/LevelData/Chapters</item>
+/// <item>10 chapter progress shards - one per playable chapter under Resources/LevelData/Chapters</item>
 /// <item>7 character-upgrade shards - one per rarity digit 0..6</item>
 /// <item>12 single-value payloads</item>
 /// </list>
-/// 28 keys total, which also fits in one 32-key <c>getMany</c>, so the boot pull is a single
+/// 29 keys total, which also fits in one 32-key <c>getMany</c>, so the boot pull is a single
 /// round-trip.
 /// </summary>
 public static class SaveKeys
@@ -43,6 +43,7 @@ public static class SaveKeys
         "World_II",
         "World_III",
         "Future_I",
+        "Future_II",
         "LEGEND",
         "Dream_Pre",
         "Dungeon",
