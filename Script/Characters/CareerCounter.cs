@@ -317,7 +317,8 @@ public class CareerCounter
     private static int MinChunkFromAttackCycle(Character attacker)
     {
         if (attacker == null) return 0;
-        int cycle = attacker.atkDuration + attacker.Reload;
+        // 用 EffectiveReload：攻击者可能被战术档位压缩了充能，这里要的是它当下真实的攻击周期。
+        int cycle = attacker.atkDuration + attacker.EffectiveReload;
         if (cycle <= 0) return 0;
         return Mathf.Min(CareerCounterConfig.MinChunkCeilFrames,
             Mathf.RoundToInt(cycle * CareerCounterConfig.MinChunkCycleRatio));

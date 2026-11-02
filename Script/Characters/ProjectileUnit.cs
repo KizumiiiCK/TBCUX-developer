@@ -137,7 +137,7 @@ public class ProjectileUnit : AnimatorCachedCharacter
         }
 
         // Projectile can attack either normal targets or enemy base target.
-        if ((Targets.Count > 0 || BaseTarget != null) && realReload >= Reload)
+        if ((Targets.Count > 0 || BaseTarget != null) && realReload >= EffectiveReload)
         {
             SwitchAnimation(2);
             Passive_OnStartAttack();

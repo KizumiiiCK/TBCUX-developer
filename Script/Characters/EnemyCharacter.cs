@@ -43,7 +43,7 @@ public class EnemyCharacter : AnimatorCachedCharacter
         if (onKB) return;
         if (HasAttackStancePresence())
         {
-            if (realReload >= Reload) {
+            if (realReload >= EffectiveReload) {
                 Passive_OnStartAttack();
                 if (ConsumeAttackStartCancelRequest()) return;
                 SwitchAnimation(2);

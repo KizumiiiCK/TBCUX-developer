@@ -601,6 +601,24 @@ public abstract partial class Character
     public int GetRealReload() => realReload;
     public void SetRealReload(int reloadT) => realReload = reloadT < 0 ? 0 : reloadT;
 
+    /// <summary>
+    /// 充能倍率层。战术档位这类「临时改攻速」的来源一律走这里，不要去写 <see cref="Reload"/> 本身：
+    /// Reload 是绝对值，<c>Impatience</c> 每次攻击都在 <c>SetReload(GetReload() - duration)</c> 地累减它，
+    /// 若再有人按基础值重算就会把那份累减抹掉，按当前值连乘又会指数衰减到 0。
+    /// 倍率单独存一层之后，数据层（<c>BuffAtkFreq</c>）、运行时绝对值（<c>Impatience</c>）、
+    /// 运行时倍率（战术）三者互不干扰。
+    /// 形态变化后不重置：换形态时该角色仍处在同一个战术档位下。
+    /// </summary>
+    private float reloadScale = 1f;
+    public float GetReloadScale() => reloadScale;
+    public void SetReloadScale(float scale) => reloadScale = Mathf.Clamp(scale, 0.1f, 2f);
+
+    /// <summary>
+    /// 实际生效的充能帧数。所有「攒够充能了吗」的判定都必须用它，而不是裸 <see cref="Reload"/>。
+    /// 倍率为 1 时逐位等于 Reload，不引入任何舍入漂移。
+    /// </summary>
+    public int EffectiveReload => reloadScale == 1f ? Reload : Mathf.Max(0, Mathf.RoundToInt(Reload * reloadScale));
+
     private void TryRecordHitTarget(Character target)
     {
         if (target == null) return;

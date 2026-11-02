@@ -20,20 +20,24 @@ public class AffectByStrategy : PassiveSkill
     }
     private void GetStrategy(Character character)
     {
-        int strategy = PlayerPrefs.GetInt("Strategy", 0);
+        int strategy = StrategyConfig.Clamp(PlayerPrefs.GetInt(StrategyConfig.StrategyKey, StrategyConfig.Standard));
         switch (strategy)
         {
-            case 0:
+            case StrategyConfig.Standard:
                 character.SetSkillFactor(1);
                 character.ResetAttackRangeToDetection();
                 break;
-            case 1:
-                character.SetSkillFactor(1.2f);
+            case StrategyConfig.Defense:
+                character.SetSkillFactor(StrategyConfig.DefenseEffectFactor);
                 character.ResetAttackRangeToDetection();
                 if (character.IsExternalAnimControlled() || character.IsOnKB()) break;
                 if (character.Targets.Count > 0) StartRetreat(character);
                 break;
-            case 2:
+            case StrategyConfig.Offense:
+                // TODO(③)：此处仍是旧实现（索敌距离砍半 + 触发率 0.75），它对一半以上的精英是纯负面。
+                // 定稿方案：取消前压（满射程）、SetSkillFactor(StrategyConfig.OffenseEffectFactor)、
+                // SetReloadScale(StrategyConfig.OffenseReloadScale)、仅在 OnAfterKB 起追击并返还充能，
+                // 并在 Resolve() 里按 OffenseMinReload / 职业做降级。
                 character.SetSkillFactor(0.75f);
                 character.ResetAttackRangeToDetection(0.5f);
                 break;
@@ -79,9 +83,9 @@ public class AffectByStrategy : PassiveSkill
             character.SwitchAnimation(0);
 
             while (!ShouldAbortRetreat(character)
-                && (nearestpoint + character.DetectionRange / 100f * 0.9f) > character.transform.position.x)
+                && (nearestpoint + character.DetectionRange / 100f * StrategyConfig.RetreatStandoffRatio) > character.transform.position.x)
             {
-                character.transform.Translate(new Vector2(character.TBCspeedTranslator(2 * character.GetRealSpeed()) * Time.deltaTime, 0));
+                character.transform.Translate(new Vector2(character.TBCspeedTranslator(StrategyConfig.RetreatSpeedScale * character.GetRealSpeed()) * Time.deltaTime, 0));
                 yield return new WaitForFixedUpdate();
             }
         }

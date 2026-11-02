@@ -47,7 +47,7 @@ public class CatCharacter : AnimatorCachedCharacter
         if (onKB) return;
         if (HasAttackStancePresence())
         {
-            if (realReload >= Reload) {
+            if (realReload >= EffectiveReload) {
                 SwitchAnimation(2);
                 Passive_OnStartAttack(); 
                 if (ConsumeAttackStartCancelRequest()) return;
