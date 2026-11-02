@@ -8,7 +8,6 @@ public class StrategySelector : MonoBehaviour
     [SerializeField] private KiButton defenseButton;
     [SerializeField] private KiButton attackButton;
 
-    private const string StrategyKey = StrategyConfig.StrategyKey;
     private const float SelectedScaleMultiplier = 1.15f;
 
     private static readonly Color StandardColor = Color.yellow;
@@ -26,7 +25,12 @@ public class StrategySelector : MonoBehaviour
         CacheBaseScales();
         BindEvents();
         SetStrategy(StrategyConfig.Standard);
+        ApplyVisuals(StrategyState.Current);
     }
+
+    // static 事件必须成对订阅/退订，否则跨场景泄漏并持有已销毁的按钮。
+    private void OnEnable() => StrategyState.Changed += ApplyVisuals;
+    private void OnDisable() => StrategyState.Changed -= ApplyVisuals;
 
     private void CacheRefs()
     {
@@ -74,9 +78,10 @@ public class StrategySelector : MonoBehaviour
 
     private void SetStrategy(int strategy)
     {
-        int clamped = StrategyConfig.Clamp(strategy);
-        PlayerPrefs.SetInt(StrategyKey, clamped);
-        ApplyVisuals(clamped);
+        // 写入运行时状态：切档会在 StrategyState 里立刻推给场上所有猫方单位，
+        // 不再等各自的下一次 OnFinishAttack / OnAfterKB。
+        StrategyState.Set(strategy);
+        ApplyVisuals(StrategyState.Current);
     }
 
     private void ApplyVisuals(int selectedStrategy)

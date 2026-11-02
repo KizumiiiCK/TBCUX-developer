@@ -5,7 +5,7 @@ using UnityEngine;
 public class AffectByStrategy : PassiveSkill
 {
     /// <summary>触发源。追击只允许从「挨击退」进入，所以应用档位时必须知道是谁把它叫起来的。</summary>
-    private enum Trigger { Deploy, FinishAttack, AfterKB }
+    private enum Trigger { Deploy, FinishAttack, AfterKB, StanceSwitch }
 
     /// <summary>后撤和追击是互斥的移动行为，共用一个句柄，开新的之前一定先停旧的。</summary>
     private Coroutine moveRoutine;
@@ -16,21 +16,44 @@ public class AffectByStrategy : PassiveSkill
     public override void OnDead(Character character) => StopMove(character);
 
     /// <summary>
+    /// 玩家切档时由 <see cref="StrategyState"/> 推过来的即时重刷。
+    /// 不走 AfterKB，所以不会凭空起追击；但切到防御档会立刻开始后撤，这正是「实时」该有的样子。
+    /// </summary>
+    public void Reapply(Character character) => ApplyStrategy(character, Trigger.StanceSwitch);
+
+    /// <summary>
     /// 请求档位 → 实际生效档位。所有「这个单位不适合这档」的判断都收敛在这一处，
     /// 以后 UI 要显示生效档位与降级原因也读它，不要在别处再写一份。
     /// 注意防御档的「肉盾不后撤」不在这里降级：它仍然是防御档（保留 DefenseEffectFactor），
     /// 只是不执行后撤行为，见 <see cref="IsFrontline"/> 的使用点。
     /// </summary>
-    public static int Resolve(Character character, int requested)
+    public static int Resolve(Character character, int requested) => Resolve(character, requested, out _);
+
+    /// <inheritdoc cref="Resolve(Character,int)"/>
+    public static int Resolve(Character character, int requested, out StrategyDowngrade reason)
     {
+        reason = StrategyDowngrade.None;
         if (character == null) return StrategyConfig.Standard;
         if (requested == StrategyConfig.Offense)
         {
             // 辅助（奶妈/增益）不适合追击，也不应该靠压缩充能来放大治疗量。
-            if (IsSupport(character)) return StrategyConfig.Standard;
+            if (IsSupport(character))
+            {
+                reason = StrategyDowngrade.SupportRole;
+                return StrategyConfig.Standard;
+            }
             // 进攻档的收益全部来自压缩 Reload：Reload 太短就压不出东西，
             // 只会白吃 OffenseEffectFactor 的控场衰减。这类单位直接降级，不给玩家留陷阱选项。
-            if (character.GetReload() < StrategyConfig.OffenseMinReload) return StrategyConfig.Standard;
+            if (character.GetReload() < StrategyConfig.OffenseMinReload)
+            {
+                reason = StrategyDowngrade.ReloadTooShort;
+                return StrategyConfig.Standard;
+            }
+        }
+        else if (requested == StrategyConfig.Defense && IsFrontline(character))
+        {
+            // 档位不变（保留 DefenseEffectFactor），只是不执行后撤。
+            reason = StrategyDowngrade.FrontlineNoRetreat;
         }
         return requested;
     }
@@ -50,13 +73,12 @@ public class AffectByStrategy : PassiveSkill
     private void ApplyStrategy(Character character, Trigger trigger)
     {
         if (character == null) return;
-        int requested = StrategyConfig.Clamp(PlayerPrefs.GetInt(StrategyConfig.StrategyKey, StrategyConfig.Standard));
-        switch (Resolve(character, requested))
+        switch (Resolve(character, StrategyState.Current))
         {
             case StrategyConfig.Defense:
                 character.SetSkillFactor(StrategyConfig.DefenseEffectFactor);
                 character.SetReloadScale(1f);
-                character.ResetAttackRangeToDetection();
+                ResetStanceRange(character);
                 if (character.IsExternalAnimControlled() || character.IsOnKB()) break;
                 if (IsFrontline(character)) { StopMove(character); break; }
                 if (character.Targets.Count > 0) StartMove(character, Retreat(character));
@@ -67,7 +89,7 @@ public class AffectByStrategy : PassiveSkill
                 character.SetReloadScale(StrategyConfig.OffenseReloadScale);
                 // 不再前压：按比例砍索敌距离对慢速长射程单位是巨额时间成本（940/速4 要多走 11.8 秒），
                 // 对高速近战又几乎无感，收益和代价正好给反了。
-                character.ResetAttackRangeToDetection();
+                ResetStanceRange(character);
                 if (trigger != Trigger.AfterKB) { StopMove(character); break; }
                 if (character.IsExternalAnimControlled() || character.IsOnKB()) break;
                 StartMove(character, Pursue(character));
@@ -76,10 +98,21 @@ public class AffectByStrategy : PassiveSkill
             default:
                 character.SetSkillFactor(1f);
                 character.SetReloadScale(1f);
-                character.ResetAttackRangeToDetection();
+                ResetStanceRange(character);
                 StopMove(character);
                 break;
         }
+    }
+
+    /// <summary>
+    /// 切档重刷有可能落在攻击动画中间，而攻击段用的是 atkInfos[step].ATKRange；
+    /// 这时候复位索敌范围会改掉这一击的命中范围。攻击结束时 FinishAttack 本来就会复位，
+    /// 所以直接跳过即可。（旧的三个触发点都不在攻击中，ExitAttack 是先置 onATK=false 再发钩子的。）
+    /// </summary>
+    private static void ResetStanceRange(Character character)
+    {
+        if (character.IsOnAttack()) return;
+        character.ResetAttackRangeToDetection();
     }
 
     /// <summary>

@@ -1,6 +1,22 @@
 using UnityEngine;
 
 /// <summary>
+/// 单位实际生效档位与玩家所选档位不一致的原因。给 UI 用：
+/// 静默的降级会被当成 bug（「我点了防御它怎么不退」），必须能显示出来。
+/// </summary>
+public enum StrategyDowngrade
+{
+    /// <summary>按玩家所选档位正常生效。</summary>
+    None = 0,
+    /// <summary>辅助型不进进攻档，已降为标准。</summary>
+    SupportRole = 1,
+    /// <summary>Reload 过短，进攻档压不出收益，已降为标准。</summary>
+    ReloadTooShort = 2,
+    /// <summary>防御型仍处在防御档（保留触发率加成），但不执行后撤。</summary>
+    FrontlineNoRetreat = 3,
+}
+
+/// <summary>
 /// 战术系统（精英单位的「标准 / 防御 / 进攻」实时切换）的全部可调数值。
 /// 规矩和 <see cref="CareerCounterConfig"/> 一样：要调手感只改这个类，别去各处翻字面量。
 ///
@@ -21,11 +37,8 @@ public static class StrategyConfig
     public const int Offense = 2;
 
     /// <summary>
-    /// 当前档位的存储键。
-    /// TODO(④)：这其实是「战斗内运行时状态」，不该放在 PlayerPrefs（落盘存储）里——
-    /// 每个精英每次攻击结束都要读它一次，而且切档不会即时生效（要等该单位下一次
-    /// OnFinishAttack / OnAfterKB 才真正换档，Reload 496 的单位要等 16 秒）。
-    /// 做「切战术弹特效提示」之前必须先换成内存态的 StrategyState + 切档即时重刷。
+    /// 当前档位的存储键。已不再用于运行时读写（见 <see cref="StrategyState"/>），
+    /// 保留常量只为了旧存档里可能还残留这个键，将来要清理时有个引用点。
     /// </summary>
     public const string StrategyKey = "Strategy";
 

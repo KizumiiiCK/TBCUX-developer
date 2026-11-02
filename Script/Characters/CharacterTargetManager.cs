@@ -9,6 +9,11 @@ public class CharacterTargetManager : MonoBehaviour
 {
 
     private static CharacterTargetManager _instance;
+    /// <summary>
+    /// 只读访问已存在的实例，不会像 <see cref="Instance"/> 那样顺手创建一个出来。
+    /// 非战斗场景（主菜单等）里的调用方请用它，否则会留下一个 DontDestroyOnLoad 的空管理器。
+    /// </summary>
+    public static CharacterTargetManager Existing => _instance;
     public static CharacterTargetManager Instance
     {
         get
