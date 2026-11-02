@@ -4,69 +4,102 @@ using UnityEngine;
 
 public class AffectByStrategy : PassiveSkill
 {
-    private Coroutine retreatRoutine;
+    /// <summary>触发源。追击只允许从「挨击退」进入，所以应用档位时必须知道是谁把它叫起来的。</summary>
+    private enum Trigger { Deploy, FinishAttack, AfterKB }
 
-    public override void OnDeployUnit(Character character)
+    /// <summary>后撤和追击是互斥的移动行为，共用一个句柄，开新的之前一定先停旧的。</summary>
+    private Coroutine moveRoutine;
+
+    public override void OnDeployUnit(Character character) => ApplyStrategy(character, Trigger.Deploy);
+    public override void OnFinishAttack(Character character) => ApplyStrategy(character, Trigger.FinishAttack);
+    public override void OnAfterKB(Character character) => ApplyStrategy(character, Trigger.AfterKB);
+    public override void OnDead(Character character) => StopMove(character);
+
+    /// <summary>
+    /// 请求档位 → 实际生效档位。所有「这个单位不适合这档」的判断都收敛在这一处，
+    /// 以后 UI 要显示生效档位与降级原因也读它，不要在别处再写一份。
+    /// 注意防御档的「肉盾不后撤」不在这里降级：它仍然是防御档（保留 DefenseEffectFactor），
+    /// 只是不执行后撤行为，见 <see cref="IsFrontline"/> 的使用点。
+    /// </summary>
+    public static int Resolve(Character character, int requested)
     {
-        GetStrategy(character);
-    }
-    public override void OnFinishAttack(Character character)
-    {
-        GetStrategy(character);
-    }
-    public override void OnAfterKB(Character character)
-    {
-        GetStrategy(character);
-    }
-    private void GetStrategy(Character character)
-    {
-        int strategy = StrategyConfig.Clamp(PlayerPrefs.GetInt(StrategyConfig.StrategyKey, StrategyConfig.Standard));
-        switch (strategy)
+        if (character == null) return StrategyConfig.Standard;
+        if (requested == StrategyConfig.Offense)
         {
-            case StrategyConfig.Standard:
-                character.SetSkillFactor(1);
-                character.ResetAttackRangeToDetection();
-                break;
+            // 辅助（奶妈/增益）不适合追击，也不应该靠压缩充能来放大治疗量。
+            if (IsSupport(character)) return StrategyConfig.Standard;
+            // 进攻档的收益全部来自压缩 Reload：Reload 太短就压不出东西，
+            // 只会白吃 OffenseEffectFactor 的控场衰减。这类单位直接降级，不给玩家留陷阱选项。
+            if (character.GetReload() < StrategyConfig.OffenseMinReload) return StrategyConfig.Standard;
+        }
+        return requested;
+    }
+
+    /// <summary>防御型：墙单位后撤一步就是放线，所以它们在防御档只吃数值、不执行后撤。</summary>
+    private static bool IsFrontline(Character character) =>
+        character != null && character.career != null && character.career.Deffender;
+
+    /// <summary>
+    /// 辅助型。注意 career 是克制矩阵的标签、不是角色定位标签，
+    /// 以后若出现误判（现有 2 只 Warrior|Practician 的治疗单位就漏在外面），
+    /// 应该在 CharacterData 加一个显式的 tacticPolicy 字段，把 career 降为默认推断。
+    /// </summary>
+    private static bool IsSupport(Character character) =>
+        character != null && character.career != null && character.career.Supporter;
+
+    private void ApplyStrategy(Character character, Trigger trigger)
+    {
+        if (character == null) return;
+        int requested = StrategyConfig.Clamp(PlayerPrefs.GetInt(StrategyConfig.StrategyKey, StrategyConfig.Standard));
+        switch (Resolve(character, requested))
+        {
             case StrategyConfig.Defense:
                 character.SetSkillFactor(StrategyConfig.DefenseEffectFactor);
+                character.SetReloadScale(1f);
                 character.ResetAttackRangeToDetection();
                 if (character.IsExternalAnimControlled() || character.IsOnKB()) break;
-                if (character.Targets.Count > 0) StartRetreat(character);
+                if (IsFrontline(character)) { StopMove(character); break; }
+                if (character.Targets.Count > 0) StartMove(character, Retreat(character));
                 break;
+
             case StrategyConfig.Offense:
-                // TODO(③)：此处仍是旧实现（索敌距离砍半 + 触发率 0.75），它对一半以上的精英是纯负面。
-                // 定稿方案：取消前压（满射程）、SetSkillFactor(StrategyConfig.OffenseEffectFactor)、
-                // SetReloadScale(StrategyConfig.OffenseReloadScale)、仅在 OnAfterKB 起追击并返还充能，
-                // 并在 Resolve() 里按 OffenseMinReload / 职业做降级。
-                character.SetSkillFactor(0.75f);
-                character.ResetAttackRangeToDetection(0.5f);
+                character.SetSkillFactor(StrategyConfig.OffenseEffectFactor);
+                character.SetReloadScale(StrategyConfig.OffenseReloadScale);
+                // 不再前压：按比例砍索敌距离对慢速长射程单位是巨额时间成本（940/速4 要多走 11.8 秒），
+                // 对高速近战又几乎无感，收益和代价正好给反了。
+                character.ResetAttackRangeToDetection();
+                if (trigger != Trigger.AfterKB) { StopMove(character); break; }
+                if (character.IsExternalAnimControlled() || character.IsOnKB()) break;
+                StartMove(character, Pursue(character));
                 break;
-            default: break;
+
+            default:
+                character.SetSkillFactor(1f);
+                character.SetReloadScale(1f);
+                character.ResetAttackRangeToDetection();
+                StopMove(character);
+                break;
         }
-    }
-    public override void OnDead(Character character)
-    {
-        StopRetreat(character);
     }
 
     /// <summary>
-    /// 撤退是「每帧 Translate 一次」的协程，同时跑两个就是双倍速度。
+    /// 后撤/追击都是「每帧 Translate 一次」的协程，同时跑两个就是双倍速度。
     /// 攻击结束（OnFinishAttack）和挨击退（OnAfterKB）在时间上很容易挨着，
     /// 所以起新的之前先停掉旧的——重启也比忽略合理，新一轮该按当下的目标重新算。
     /// </summary>
-    private void StartRetreat(Character character)
+    private void StartMove(Character character, IEnumerator routine)
     {
         if (character == null) return;
-        StopRetreat(character);
-        retreatRoutine = character.StartCoroutine(Retreat(character));
+        StopMove(character);
+        moveRoutine = character.StartCoroutine(routine);
     }
 
-    private void StopRetreat(Character character)
+    private void StopMove(Character character)
     {
-        if (retreatRoutine == null) return;
+        if (moveRoutine == null) return;
         // 角色已销毁时协程早就随对象停了，此时 StopCoroutine 会抛异常，只清句柄。
-        if (character != null) character.StopCoroutine(retreatRoutine);
-        retreatRoutine = null;
+        if (character != null) character.StopCoroutine(moveRoutine);
+        moveRoutine = null;
     }
 
     private IEnumerator Retreat(Character character)
@@ -74,15 +107,15 @@ public class AffectByStrategy : PassiveSkill
         // 多个出口，用 finally 统一清句柄（只带 finally 的 try 里允许 yield）。
         try
         {
-            if (ShouldAbortRetreat(character)) yield break;
+            if (ShouldAbortMove(character)) yield break;
             GameObject nearest = character.FindNearest();
             if (nearest == null) yield break;
             float nearestpoint = nearest.transform.position.x;
             yield return new WaitForFixedUpdate();
-            if (ShouldAbortRetreat(character)) yield break;
+            if (ShouldAbortMove(character)) yield break;
             character.SwitchAnimation(0);
 
-            while (!ShouldAbortRetreat(character)
+            while (!ShouldAbortMove(character)
                 && (nearestpoint + character.DetectionRange / 100f * StrategyConfig.RetreatStandoffRatio) > character.transform.position.x)
             {
                 character.transform.Translate(new Vector2(character.TBCspeedTranslator(StrategyConfig.RetreatSpeedScale * character.GetRealSpeed()) * Time.deltaTime, 0));
@@ -91,10 +124,60 @@ public class AffectByStrategy : PassiveSkill
         }
         finally
         {
-            retreatRoutine = null;
+            moveRoutine = null;
         }
     }
-    private static bool ShouldAbortRetreat(Character character)
+
+    /// <summary>
+    /// 追击：被击退后，用等充能的空档把被推掉的距离走回来，回位后补一笔充能。
+    /// 和后撤是镜像行为，但有四处不同：
+    /// 1) 追击期间角色本来就在以 1× 向前走（非站位状态下 UpdateAnimation 自己 Translate），
+    ///    所以这里只补 (PursuitSpeedScale - 1) 的差额；而后撤期间角色是站着等充能的，那边才是全额。
+    /// 2) 终止条件是「重新进入攻击站位」，不是后撤那种距离镜像——否则目标死了会一路追到底。
+    /// 3) Speed 0 的单位（数据里确实存在）永远走不到终点，必须直接返回，否则协程挂死。
+    /// 4) 只有真的追足 PursuitMinFrames 才返还充能，原因见 StrategyConfig.PursuitMinFrames。
+    /// 方向写死为 -x：战术能力只装在猫方精英身上（IsEliteUnit 要求 IsCat），和 Retreat 的 +x 对称。
+    /// </summary>
+    private IEnumerator Pursue(Character character)
+    {
+        try
+        {
+            if (ShouldAbortMove(character)) yield break;
+            if (character.GetRealSpeed() <= 0) yield break;
+            yield return new WaitForFixedUpdate();
+
+            int frames = 0;
+            while (!ShouldAbortMove(character)
+                && !character.IsInAttackStance()
+                && frames < StrategyConfig.PursuitMaxFrames)
+            {
+                float extraSpeed = character.TBCspeedTranslator(character.GetRealSpeed()) * (StrategyConfig.PursuitSpeedScale - 1f);
+                character.transform.Translate(new Vector2(-extraSpeed * Time.deltaTime, 0));
+                frames++;
+                yield return new WaitForFixedUpdate();
+            }
+            if (frames >= StrategyConfig.PursuitMinFrames && !ShouldAbortMove(character)) RefundReload(character);
+        }
+        finally
+        {
+            moveRoutine = null;
+        }
+    }
+
+    /// <summary>
+    /// 追击成功回位后的充能补偿。上限夹紧到 EffectiveReload（那才是「满充能」线，不是裸 Reload）：
+    /// 不夹紧的话，等充能期间连吃两次击退就能攒出满充能，
+    /// 「重度骚扰」反而会变成进攻档的最优场景，和设计意图恰好相反。
+    /// </summary>
+    private static void RefundReload(Character character)
+    {
+        int full = character.EffectiveReload;
+        if (full <= 0) return;
+        int refund = Mathf.RoundToInt(full * StrategyConfig.OffenseRefundRatio);
+        character.SetRealReload(Mathf.Min(full, character.GetRealReload() + refund));
+    }
+
+    private static bool ShouldAbortMove(Character character)
     {
         return character == null || character.IsExternalAnimControlled() || character.IsOnKB();
     }

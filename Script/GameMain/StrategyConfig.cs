@@ -75,11 +75,21 @@ public static class StrategyConfig
     /// </summary>
     public static float OffenseRefundRatio = 0.5f;
 
-    /// <summary>追击时的移动速度倍率。</summary>
+    /// <summary>追击时的移动速度倍率（合速度）。角色本身在非站位状态下已经以 1× 向前走，
+    /// 协程里只补 (PursuitSpeedScale - 1) 的差额。</summary>
     public static float PursuitSpeedScale = 1.5f;
 
     /// <summary>追击的最长帧数兜底：被 Slow 压到 realSpeed=1 时不至于挂死协程。</summary>
     public static int PursuitMaxFrames = 180;
+
+    /// <summary>
+    /// 追击至少要持续这么多帧才算「真被推出去过」，否则不给充能返还。
+    /// 必须有这条下限：<c>PerformKB</c> 结束时会 <c>Targets.Clear()</c>，
+    /// 而 <c>CharacterTargetManager</c> 每 2 帧才重建一次目标表，
+    /// 所以「原地被震一下」也会跑进追击协程几帧。不设下限的话，
+    /// 返还就变成了「只要被击退就白送半个周期」。
+    /// </summary>
+    public static int PursuitMinFrames = 15;
 
     /// <summary>档位合法性收敛，避免存储被写脏时 switch 落到 default 什么都不做。</summary>
     public static int Clamp(int strategy) => Mathf.Clamp(strategy, Standard, Offense);

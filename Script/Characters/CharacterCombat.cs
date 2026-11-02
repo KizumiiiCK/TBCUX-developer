@@ -246,6 +246,8 @@ public abstract partial class Character
         int count = Targets != null ? Targets.Count : 0;
         return count >= attackStartMinTargets;
     }
+    /// <summary>对外暴露「当前是否已经站在可攻击位」。被动里的移动行为（追击）靠它判停。</summary>
+    public bool IsInAttackStance() => HasAttackStancePresence();
     public GameObject FindNearest()
     {
         GameObject baseTarget = GetValidBaseTarget();
