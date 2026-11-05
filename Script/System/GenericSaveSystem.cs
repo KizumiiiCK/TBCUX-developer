@@ -1051,17 +1051,25 @@ public static class CharacterUpgradeSave
         }
         
         // 确保默认角色存在且正确初始化（只检查这一个角色，不遍历所有角色）
-        if (dict.ContainsKey("0000"))
+        if (dict.TryGetValue("0000", out var defaultUnit))
         {
-            if (!dict["0000"].tire_unlocked[0])
+            // tire_unlocked 在老存档里可能为 null 或长度不对（BinaryFormatter 不跑字段初始化器，
+            // 只还原当时序列化进去的值）。GetDetails 里已经防过这一手，说明这种存档真实出现过；
+            // 但 Load 会先于 GetDetails 碰到它，不在这里归一就会在读档阶段就 NRE。
+            if (defaultUnit.tire_unlocked == null || defaultUnit.tire_unlocked.Length != 4)
             {
                 needsUpdate = true;
-                dict["0000"].tire_unlocked[0] = true;
+                defaultUnit.tire_unlocked = new bool[4];
             }
-            if (dict["0000"].upgraded_level < 1)
+            if (!defaultUnit.tire_unlocked[0])
             {
                 needsUpdate = true;
-                dict["0000"].upgraded_level = 1;
+                defaultUnit.tire_unlocked[0] = true;
+            }
+            if (defaultUnit.upgraded_level < 1)
+            {
+                needsUpdate = true;
+                defaultUnit.upgraded_level = 1;
             }
         }
         else
@@ -1070,12 +1078,13 @@ public static class CharacterUpgradeSave
             if (BundledAddressables.Exists("Units/Cat Units/0/000/0/data", typeof(CharacterData)))
             {
                 needsUpdate = true;
-                dict["0000"] = new UpgradeDetails
+                var created = new UpgradeDetails
                 {
                     tire_unlocked = new bool[4],
                     upgraded_level = 1
                 };
-                dict["0000"].tire_unlocked[0] = true;
+                created.tire_unlocked[0] = true;
+                dict["0000"] = created;
             }
         }
 
@@ -1101,8 +1110,18 @@ public static class CharacterUpgradeSave
                 Debug.Log($"new ID: {id}");
             }
         }
-        newDict["0000"].tire_unlocked[0] = true;
-        if(newDict["0000"].upgraded_level<1) newDict["0000"].upgraded_level = 1;
+        // 不能直接 newDict["0000"] 索引：该键来自 EnumerateAllIds，而那里靠
+        // BundledAddressables.Exists 探测。catalog 没初始化好、或 0/000 资源缺失时键就不存在，
+        // 原写法会抛 KeyNotFoundException——而这条路径是「全新存档首启」，崩在这里等于进不了游戏。
+        if (!newDict.TryGetValue("0000", out var defaultUnit))
+        {
+            defaultUnit = new UpgradeDetails();
+            newDict["0000"] = defaultUnit;
+            Debug.LogWarning("[CharacterUpgradeSave] Default unit 0000 was not discovered while rebuilding; " +
+                             "created its entry anyway so the save stays usable.");
+        }
+        defaultUnit.tire_unlocked[0] = true;
+        if (defaultUnit.upgraded_level < 1) defaultUnit.upgraded_level = 1;
         GenericSaveSystem.SaveData(newDict, filename);
         migratedDict = newDict;   // Rebuild 建出来的本身就是规范结构，不必再走一遍迁移
         return newDict;
