@@ -125,10 +125,48 @@ public static class GenericSaveSystem
     public static readonly string FirmFilePath = Application.persistentDataPath;
     public static readonly string FirmEnding = ".datux";
     //public static readonly string debugEnding = "";
+
+    #region 存档内存缓存
+    /// <summary>
+    /// 已反序列化的存档对象，按 filename 索引。value 允许为 null，表示「已确认该文件不存在」。
+    ///
+    /// 为什么必须有这一层：BinaryFormatter + FileStream 的开销很大，而本项目的存档访问模式是
+    /// 「每个小字段单独走一次公开 API」—— CharacterUpgradeSave.GetDetails 被放在图鉴头像的绑定
+    /// 回调里（每个头像一次）、EnemyMeetSave.GetUnlocked 被放在敌人列表的构建循环里（每个敌人
+    /// 一次）、RewardingSystem.GetAmount 被放在顶栏货币刷新里（每个货币项一次）。没有缓存时，
+    /// 切一次稀有度就是上百次整档读盘 + 反序列化。
+    ///
+    /// 语义变化（重要）：LoadData 从此返回的是**缓存里的同一个实例**，不再是独立副本。
+    /// 这正好契合全项目既有的「Load → 改 → Save」写法（改动本来就要靠 Save 落盘，现在改动会
+    /// 立刻反映在内存上，Save 只负责持久化）。代价是：拿到对象后做的临时修改不会再被静默丢弃。
+    /// 已审计全部调用点，对外暴露的读取 API（GetRow / GetAll / GetData / TryGet 等）都在返回前
+    /// 做了拷贝，不会把缓存实例泄漏给调用方。
+    /// </summary>
+    private static readonly Dictionary<string, object> dataCache = new Dictionary<string, object>();
+
+    /// <summary>
+    /// 丢弃某个存档的内存缓存，强制下次 LoadData 重新读盘。
+    /// 只有「绕过 SaveData 直接改动存档文件」的路径才需要调用——走 SaveData 的写入会自动同步缓存。
+    /// </summary>
+    public static void InvalidateCache(string filename)
+    {
+        if (string.IsNullOrEmpty(filename)) return;
+        dataCache.Remove(filename);
+    }
+
+    /// <summary>丢弃全部存档缓存。账号继承 / 删档重开这类整体替换存档的流程用。</summary>
+    public static void InvalidateAllCaches() => dataCache.Clear();
+    #endregion
+
     public static void SaveData<T>(T data, string filename) where T : class
     {
         string fullpath = Path.Combine(FirmFilePath, filename+FirmEnding);
         //string debugpath = Path.Combine(FirmFilePath, filename+debugEnding);
+
+        // 先同步缓存再落盘：即使写盘失败，内存状态也应该是调用方刚刚交出来的那一份，
+        // 否则后续 LoadData 会拿到旧对象，和调用方手里的实例分叉。
+        dataCache[filename] = data;
+
         BinaryFormatter formatter = new BinaryFormatter();
         using (FileStream fileStream = new FileStream(fullpath, FileMode.Create))
         {
@@ -149,6 +187,17 @@ public static class GenericSaveSystem
     public static T LoadData<T>(string filename) where T : class
     {
         //Debug.Log($"{filename}.dat");
+        if (dataCache.TryGetValue(filename, out object cached))
+        {
+            if (cached == null) return null;              // 已确认文件不存在，不必反复读盘和刷警告
+            if (cached is T typedCache) return typedCache;
+            // 同一个 filename 被用两种类型读过：存档结构对不上，属于调用方 bug。
+            // 不能静默返回错类型，也不能让坏缓存卡住，所以丢缓存走一次真实读盘。
+            Debug.LogError($"[GenericSaveSystem] Cache type mismatch for '{filename}': " +
+                           $"cached {cached.GetType().Name}, requested {typeof(T).Name}. Falling back to disk.");
+            dataCache.Remove(filename);
+        }
+
         string fullpath = Path.Combine(FirmFilePath, filename+FirmEnding);
         if (File.Exists(fullpath))
         {
@@ -159,18 +208,23 @@ public static class GenericSaveSystem
                 {
                     T data = formatter.Deserialize(fileStream) as T;
                     //Debug.Log("Data Loaded.");
+                    // 只缓存真正读成功的结果。as T 失败（文件里是别的类型）时返回 null，
+                    // 这种情况不进缓存，否则会把一个「读不出来」的结论永久卡住，
+                    // 屏蔽掉后续按正确类型的读取。
+                    if (data != null) dataCache[filename] = data;
                     return data;
                 }
                 catch (Exception e)
                 {
                     Debug.LogError("Load Error: " + e.Message);
-                    return null;
+                    return null;   // 刻意不缓存失败结果：下次调用还应该再试一次
                 }
             }
         }
         else
         {
             Debug.LogWarning($"No such file named {filename}.");
+            dataCache[filename] = null;
             return null;
         }
         // return SupabaseSaveRemote.Load<T>(filename);
@@ -185,6 +239,7 @@ public static class GenericSaveSystem
     public static void DeleteData(string filename)
     {
         string fullpath = Path.Combine(FirmFilePath, filename + FirmEnding);
+        dataCache.Remove(filename);   // 文件删了，缓存必须跟着走
         if (!File.Exists(fullpath)) return;
 
         try
@@ -648,7 +703,8 @@ public enum RewardName
     Bottle_Water=75, Bottle_Soul=76,
     SecMed_Purple=77, SecMed_Red=78, SecMed_Blue=79, SecMed_Green=80,
     GF_Core=81,
-    Anniversary_Ticket=82, Anniversary_Select=83
+    Anniversary_Ticket=82, Anniversary_Select=83,
+    DewLifeTree=84,
 }
 [System.Serializable]
 public class Dialogue
@@ -742,6 +798,7 @@ public static class RewardingSystem
         {RewardName.DrawMax_G,74},
         {RewardName.Anniversary_Ticket,75},
         {RewardName.Anniversary_Select,76},
+        {RewardName.DewLifeTree,77},
         {RewardName.Bottle_Water,110},
         {RewardName.Bottle_Soul,111},
         {RewardName.SecMed_Purple,120},
@@ -896,6 +953,11 @@ public static class CharacterUpgradeSave
         var dict = GenericSaveSystem.LoadData<Dictionary<string, UpgradeDetails>>(filename);
         if (dict == null) return Rebuild();
 
+        // GenericSaveSystem 现在会缓存反序列化结果，Load() 可能被每个头像绑定各调一次。
+        // 下面那段迁移检查是 O(n) 的（还要跑 NormalizeProgress），没必要对同一个实例反复做。
+        // 用引用比对而不是 bool 标记：账号继承等流程会把缓存整体换成新实例，那时必须重做迁移。
+        if (ReferenceEquals(dict, migratedDict)) return dict;
+
         bool needsUpdate = false;
         
         // 检查并修复现有条目的 proficiency
@@ -945,8 +1007,12 @@ public static class CharacterUpgradeSave
         }
 
         if (needsUpdate) Save(dict);
+        migratedDict = dict;
         return dict;
     }
+
+    /// <summary>已经跑过结构迁移检查的那个字典实例。见 <see cref="Load"/> 里的引用比对。</summary>
+    private static Dictionary<string, UpgradeDetails> migratedDict;
     private static Dictionary<string, UpgradeDetails> Rebuild()
     {
         var oldDict = GenericSaveSystem.LoadData<Dictionary<string, UpgradeDetails>>(filename)
@@ -965,6 +1031,7 @@ public static class CharacterUpgradeSave
         newDict["0000"].tire_unlocked[0] = true;
         if(newDict["0000"].upgraded_level<1) newDict["0000"].upgraded_level = 1;
         GenericSaveSystem.SaveData(newDict, filename);
+        migratedDict = newDict;   // Rebuild 建出来的本身就是规范结构，不必再走一遍迁移
         return newDict;
     }
 
@@ -1141,11 +1208,15 @@ public static class CharacterUpgradeSave
         var dict = Load();
         if (!dict.TryGetValue(id, out var ud))
         {
-            // 保底创建：新角色资源已存在但旧存档未包含该 ID 时，避免调用方拿到 null
+            // 保底创建：新角色资源已存在但旧存档未包含该 ID 时，避免调用方拿到 null。
+            //
+            // 刻意只入内存、不落盘：这里建出来的是一份纯默认值，没有任何需要持久化的信息，
+            // 而本方法被放在图鉴头像的绑定回调里（每个头像一次），落盘会变成「翻一次图鉴写一次档」。
+            // 玩家真的升级 / 进化 / 解锁本能时，那些方法自己会 Save(dict)，这条新条目会随之一起
+            // 落盘——也就是「有真实数据时才进存档」，比原来的无条件写盘更准确。
             ud = new UpgradeDetails();
             dict[id] = ud;
-            Save(dict);
-            Debug.LogWarning($"[CharacterUpgradeSave] Missing save entry for {id}, created default UpgradeDetails.");
+            Debug.LogWarning($"[CharacterUpgradeSave] Missing save entry for {id}, created default UpgradeDetails (in-memory only).");
         }
 
         bool changed = false;
@@ -1366,19 +1437,19 @@ public static class EnemyMeetSave
     }
     public static bool GetUnlocked(int x)
     {
+        if (x < 0 || x >= SIZE) return false;
+        // 不再为了读一个 bool 而克隆 1000 长的数组：本方法被放在敌人图鉴的列表构建循环里
+        // （每个敌人一次）。data 是私有的、也不会泄露给调用方，直读元素是安全的。
         var data = LoadOrCreate();
-        var clone = new bool[SIZE];
-        Array.Copy(data, clone, data.Length);
-        return clone[x];
+        return data[x];
     }
     public static void SetMetEnemyCode(int x)
     {
         if (x < 0 || x >= SIZE) return;
         var data = LoadOrCreate();
-        var clone = new bool[SIZE];
-        Array.Copy(data, clone, data.Length);
-        clone[x] = true;
-        Save(clone);
+        if (data[x]) return;      // 已经遇到过，不必重复写盘
+        data[x] = true;
+        Save(data);
     }
 }
 
