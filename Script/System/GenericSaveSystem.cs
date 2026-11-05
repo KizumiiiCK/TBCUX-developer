@@ -367,6 +367,60 @@ public class GameProgressSave
     }
 
     // Reader and Writer
+
+    /// <summary>
+    /// 章节的 MapInfo 列表。运行期 Resources 内容不会变，但 Resources.LoadAll 每次都要扫目录
+    /// 并把整章的 MapInfo 都加载一遍，而 UpdateCCL 这条路径会被选关页 / 进关卡 / 结算
+    /// 反复踩到，所以做一层进程内缓存。
+    /// </summary>
+    private static readonly Dictionary<string, MapInfo[]> chapterMapInfoCache = new Dictionary<string, MapInfo[]>();
+
+    private static MapInfo[] LoadChapterMapInfos(string chapterName)
+    {
+        if (string.IsNullOrEmpty(chapterName)) return null;
+        if (chapterMapInfoCache.TryGetValue(chapterName, out MapInfo[] cached)) return cached;
+
+        MapInfo[] mapInfos = Resources.LoadAll<MapInfo>($"LevelData/Chapters/{chapterName}");
+        // 空结果也缓存：章节不存在是个稳定事实，不必每次重扫。
+        chapterMapInfoCache[chapterName] = mapInfos;
+        return mapInfos;
+    }
+
+    /// <summary>
+    /// 存档里的章节结构是否已经和当前资源一致。
+    ///
+    /// <see cref="BuildNewChapter"/> 建出来的数组维度只取决于 mi.hardness、
+    /// mi.levelsOnMap.Length 和 teamSize，因此这几项逐一相符、且 SectionName 顺序一致时，
+    /// <see cref="UpdateCCL"/> 的迁移就是一个恒等变换，可以整段跳过。
+    /// </summary>
+    private static bool StructureMatches(ChapterClearList old, MapInfo[] mapInfos)
+    {
+        if (old?.SectionList == null) return false;
+        if (old.SectionList.Length != mapInfos.Length) return false;
+
+        for (int i = 0; i < mapInfos.Length; i++)
+        {
+            MapInfo mi = mapInfos[i];
+            SectionClearList sec = old.SectionList[i];
+            if (mi == null || sec == null) return false;
+            if (sec.SectionName != mi.sectionName) return false;
+
+            int levels = mi.levelsOnMap?.Length ?? 0;
+            if (sec.clear_times == null
+                || sec.clear_times.GetLength(0) != mi.hardness
+                || sec.clear_times.GetLength(1) != levels) return false;
+            if (sec.level_score == null
+                || sec.level_score.GetLength(0) != mi.hardness
+                || sec.level_score.GetLength(1) != levels) return false;
+            if (sec.reward_gained == null || sec.reward_gained.Length != levels) return false;
+            if (sec.cleared_cannon == null || sec.cleared_cannon.Length != levels) return false;
+            if (sec.cleared_teams == null
+                || sec.cleared_teams.GetLength(0) != levels
+                || sec.cleared_teams.GetLength(1) != teamSize) return false;
+        }
+        return true;
+    }
+
     public static ChapterClearList LoadChapterProgress(string chapterName)
     {
         ChapterClearList[] CCL = GenericSaveSystem.LoadData<ChapterClearList[]>(filename) ?? Array.Empty<ChapterClearList>();
@@ -374,7 +428,15 @@ public class GameProgressSave
         if (exist != null) return UpdateCCL(exist);
 
         // First Save
-        MapInfo[] mapInfos = Resources.LoadAll<MapInfo>($"/Chapters/{chapterName}");
+        // 这里原本写的是 "/Chapters/{chapterName}"，缺了 LevelData 前缀还多了前导斜杠，
+        // 必然返回空数组 → 报 No Such Chapter 并返回 null。两个已知后果：
+        //   1) SectionButton 用本方法做跨章节解锁判定，玩家没进过前置章节时会抛 NRE
+        //      被 catch 吞掉——结果恰好是「锁住」所以一直没暴露，代价是每次刷节按钮
+        //      都刷一条 LogError 并抛接一次异常；
+        //   2) SaveProgress 开头就是 ccl == null 则 return，存档里没有当前章记录时通关记录
+        //      会被静默丢弃（现在靠「进关卡前必然先经过选关页」掩着，一旦有直通关卡的
+        //      入口就会丢通关）。
+        MapInfo[] mapInfos = LoadChapterMapInfos(chapterName);
         if (mapInfos == null || mapInfos.Length == 0)
         {
             Debug.LogError($"No Such Chapter: {chapterName}");
@@ -414,7 +476,7 @@ public class GameProgressSave
         }
 
         // First Save
-        MapInfo[] mapInfos = Resources.LoadAll<MapInfo>($"LevelData/Chapters/{chapterName}");
+        MapInfo[] mapInfos = LoadChapterMapInfos(chapterName);
         if (mapInfos == null || mapInfos.Length == 0)
         {
             Debug.LogError($"No Such Chapter: {chapterName}");
@@ -453,9 +515,20 @@ public class GameProgressSave
     /*========== 更新存档结构（资源新增 Section / 关卡） ==========*/
     public static ChapterClearList UpdateCCL(ChapterClearList old)
     {
-        MapInfo[] mapInfos = Resources.LoadAll<MapInfo>($"LevelData/Chapters/{old.ChapterName}");
+        MapInfo[] mapInfos = LoadChapterMapInfos(old.ChapterName);
         if (mapInfos == null) return old;
 
+        // 本方法是「资源结构变了就迁移存档」的迁移函数，却被 LoadChapterProgress /
+        // LoadSectionProgress 当成读取函数无条件调用。没有下面这道门的话，每次读进度都会
+        // 重建整章的所有数组 + 写盘整个存档；光 LevelController 就有 4 处调用，
+        // 等于进一次关卡写 4 次整档。
+        //
+        // 跳过迁移还顺带消掉了一个引用分叉风险：迁移会用 fresh 替换掉数组里的 old，
+        // 而 LevelTiler 这类调用方会把返回的 SectionClearList 持有很久；现在常态下返回的
+        // 就是存档里的那个活对象，不会被悉数换掉。
+        if (StructureMatches(old, mapInfos)) return old;
+
+        Debug.Log($"[GameProgressSave] Chapter structure changed, migrating save: {old.ChapterName}");
         var fresh = BuildNewChapter(old.ChapterName, mapInfos);
 
         for (int secIdx = 0; secIdx < fresh.SectionList.Length; secIdx++)
