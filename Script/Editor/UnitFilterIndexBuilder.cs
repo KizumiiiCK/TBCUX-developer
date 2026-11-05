@@ -15,16 +15,16 @@ using UnityEngine;
 /// （<see cref="IPreprocessBuildWithReport"/>）。后者保证正式包里的索引永远不会是过期的——
 /// 索引是派生数据，忘了重建就会得到和资源对不上的过滤结果，而这种错误在打包后很难发现。
 /// </para>
+///
+/// <para>
+/// 「哪些目录算数、哪一阶算完整」这些判据全部来自 <see cref="UnitAssetScan"/>，
+/// 和运行时的索引新鲜度校验共用同一套实现，防止两边分叉。
+/// </para>
 /// </summary>
 public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
 {
-    private const string CatUnitsRoot = "Assets/Bundled/Units/Cat Units";
-    private const string EnemyUnitsRoot = "Assets/Bundled/Units/Enemy Units";
     private const string OutputDir = "Assets/Resources/Data";
     private const string OutputPath = OutputDir + "/UnitFilterIndex.asset";
-
-    /// <summary>稀有度 9 是开发测试玩具单位，不进游戏也不进索引（决策 Y / AK）。</summary>
-    private static readonly int[] ScannedRarities = { 0, 1, 2, 3, 4, 5, 6 };
 
     public int callbackOrder => 0;
 
@@ -56,6 +56,8 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
         asset.formatVersion = UnitFilterIndexAsset.CurrentFormatVersion;
         asset.cats = cats.ToArray();
         asset.enemies = enemies.ToArray();
+        // 必须和 UnitAssetScan.CountCompleteUnits 用同一套判据数出来，否则运行时的新鲜度校验
+        // 会在索引其实没问题的时候误报，然后所有人都学会无视这条报错，校验也就废了。
         asset.sourceUnitCount = cats.Count + enemies.Count;
         asset.builtAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
@@ -70,7 +72,7 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
 
         if (warnings.Count > 0)
         {
-            // 用一条汇总而不是逐条刷屏：资源缺失通常是成批出现的（一个在做的单位缺好几阶）。
+            // 汇总成一条而不是逐条刷屏：资源缺失通常成批出现（一个在做的单位缺好几阶）。
             Debug.LogWarning($"[UnitFilterIndex] {warnings.Count} issue(s) while scanning:\n  "
                              + string.Join("\n  ", warnings));
         }
@@ -90,19 +92,15 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
     {
         var result = new List<UnitFilterIndexAsset.CatEntry>();
 
-        foreach (int rarity in ScannedRarities)
+        foreach (int rarity in UnitAssetScan.ScannedRarities)
         {
-            string rarityDir = $"{CatUnitsRoot}/{rarity}";
+            string rarityDir = $"{UnitAssetScan.CatUnitsRoot}/{rarity}";
             if (!Directory.Exists(rarityDir)) continue;
 
             foreach (string codeDir in Directory.GetDirectories(rarityDir).OrderBy(p => p, StringComparer.Ordinal))
             {
                 string code = Path.GetFileName(codeDir);
-
-                // 只认三位纯数字目录。像 4/004locked、1/rrh、4/1220 这类目录是开发中的备份 /
-                // 工作目录，全项目的扫描都用 i.ToString("000")，它们本来就进不了任何列表，
-                // 索引也必须跟着忽略，否则会凭空多出游戏里不存在的角色。
-                if (!IsThreeDigitCode(code)) continue;
+                if (!UnitAssetScan.IsCatCode(code)) continue;
 
                 UnitFilterIndexAsset.CatEntry entry = BuildCatEntry(rarity, code, warnings);
                 if (entry != null) result.Add(entry);
@@ -114,11 +112,11 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
 
     private static UnitFilterIndexAsset.CatEntry BuildCatEntry(int rarity, string code, List<string> warnings)
     {
-        string unitDir = $"{CatUnitsRoot}/{rarity}/{code}";
+        string unitDir = $"{UnitAssetScan.CatUnitsRoot}/{rarity}/{code}";
 
-        // 0 阶必须数据完整，否则这个角色根本不该出现在任何列表里（决策：严格判定）。
+        // 0 阶必须数据完整，否则这个角色根本不该出现在任何列表里。
         // 只有图标没有 data 的是开发中刻意留着的半成品，不进游戏。
-        if (!TierDataComplete(unitDir, 0)) return null;
+        if (!UnitAssetScan.CatTierComplete(unitDir, 0)) return null;
 
         var upgrade = AssetDatabase.LoadAssetAtPath<TotalUpgradeCost>($"{unitDir}/upgrade.asset");
         if (upgrade == null)
@@ -136,7 +134,7 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
 
         for (int tier = 0; tier < 4; tier++)
         {
-            bool exists = TierDataComplete(unitDir, tier) && TierUnlockable(upgrade, tier);
+            bool exists = UnitAssetScan.CatTierComplete(unitDir, tier) && TierUnlockable(upgrade, tier);
             entry.tierExists[tier] = exists;
 
             if (!exists)
@@ -146,6 +144,14 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
             }
 
             var cd = AssetDatabase.LoadAssetAtPath<CharacterData>($"{unitDir}/{tier}/data.asset");
+            if (cd == null)
+            {
+                warnings.Add($"{rarity}/{code}/{tier}: data.asset exists but failed to load as CharacterData.");
+                entry.tierExists[tier] = false;
+                entry.tierTags[tier] = new UnitFilterIndexAsset.TierTags();
+                continue;
+            }
+
             entry.tierTags[tier] = UnitTagExtractor.FromCharacter(cd);
         }
 
@@ -165,20 +171,6 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
         return entry;
     }
 
-    /// <summary>
-    /// 某一阶的数据是否完整。要求 data 和 icon_deploy 同时存在：
-    /// 缺 data 则展示不出角色，缺 icon_deploy 则图鉴的阶按钮会被隐藏（见 CatIndexCanvas
-    /// 的 head_icons[i] == null 分支）。两者缺一，这一阶对玩家就是不可用的，
-    /// 不能让过滤命中一个点不开的形态。
-    /// </summary>
-    private static bool TierDataComplete(string unitDir, int tier)
-    {
-        string tierDir = $"{unitDir}/{tier}";
-        if (!Directory.Exists(tierDir)) return false;
-        if (AssetDatabase.LoadAssetAtPath<CharacterData>($"{tierDir}/data.asset") == null) return false;
-        return HasAssetNamed(tierDir, "icon_deploy");
-    }
-
     /// <summary>0 阶恒可用；1-3 阶要求 upgrade 里对应的进化方式不是 unavailable。</summary>
     private static bool TierUnlockable(TotalUpgradeCost upgrade, int tier)
     {
@@ -195,20 +187,21 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
     private static List<UnitFilterIndexAsset.EnemyEntry> ScanEnemies(List<string> warnings)
     {
         var result = new List<UnitFilterIndexAsset.EnemyEntry>();
-        if (!Directory.Exists(EnemyUnitsRoot)) return result;
+        if (!Directory.Exists(UnitAssetScan.EnemyUnitsRoot)) return result;
 
-        foreach (string codeDir in Directory.GetDirectories(EnemyUnitsRoot).OrderBy(p => p, StringComparer.Ordinal))
+        foreach (string codeDir in Directory.GetDirectories(UnitAssetScan.EnemyUnitsRoot)
+                                            .OrderBy(p => p, StringComparer.Ordinal))
         {
             string code = Path.GetFileName(codeDir);
+            if (!UnitAssetScan.IsEnemyCode(code, out int number)) continue;
+            if (!UnitAssetScan.EnemyComplete(codeDir)) continue;
 
-            // 只认 e + 三位数字。b100 / c000 / f059 / noca / e101xxx 这些目录不在敌人图鉴的
-            // 扫描范围内（EnemyIndexCanvas 用的是 "e" + i.ToString("000")），索引保持一致。
-            if (!IsEnemyCode(code, out int number)) continue;
-
-            // 和猫一样严格：data 和 enemy_icon 都要有。
             var cd = AssetDatabase.LoadAssetAtPath<CharacterData>($"{codeDir}/data.asset");
-            if (cd == null) continue;
-            if (!HasAssetNamed(codeDir, "enemy_icon")) continue;
+            if (cd == null)
+            {
+                warnings.Add($"{code}: data.asset exists but failed to load as CharacterData.");
+                continue;
+            }
 
             result.Add(new UnitFilterIndexAsset.EnemyEntry
             {
@@ -220,40 +213,5 @@ public class UnitFilterIndexBuilder : IPreprocessBuildWithReport
         }
 
         return result;
-    }
-
-    // ── 工具 ───────────────────────────────────────────────────────────
-
-    private static bool IsThreeDigitCode(string name)
-    {
-        if (string.IsNullOrEmpty(name) || name.Length != 3) return false;
-        for (int i = 0; i < 3; i++)
-            if (name[i] < '0' || name[i] > '9') return false;
-        return true;
-    }
-
-    private static bool IsEnemyCode(string name, out int number)
-    {
-        number = 0;
-        if (string.IsNullOrEmpty(name) || name.Length != 4) return false;
-        if (name[0] != 'e') return false;
-        if (!IsThreeDigitCode(name.Substring(1))) return false;
-        number = int.Parse(name.Substring(1));
-        return true;
-    }
-
-    /// <summary>
-    /// 目录里是否有指定名字的资源（忽略扩展名和大小写）。
-    /// 不能写死 ".png"：icon_deploy 在工程里 .png 和 .PNG 都有，
-    /// AssetDatabase 的路径是大小写敏感的，写死一种会漏掉另一种。
-    /// </summary>
-    private static bool HasAssetNamed(string dir, string fileNameWithoutExtension)
-    {
-        foreach (string path in Directory.GetFiles(dir, fileNameWithoutExtension + ".*"))
-        {
-            if (path.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
-            return true;
-        }
-        return false;
     }
 }
