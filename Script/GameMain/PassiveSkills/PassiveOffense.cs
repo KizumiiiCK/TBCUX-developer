@@ -186,6 +186,25 @@ public class Impatience : StatusBarPassive
         RefreshStatusBar(character);
     }
 }
+
+/// <summary>
+/// 无缚。身上没有 <see cref="E"/> 负面效果，且本次概率命中时，
+/// 把当前充能计数向前推 Reload * duration%，缩短这一轮攻击恢复。
+/// duration 是百分比。不改 Reload 本身，以免和焦躁的累减叠在同一个绝对值上。
+/// </summary>
+public class Unfettered : PassiveSkill
+{
+    public override void OnFinishAttack(Character character)
+    {
+        if (character == null || duration <= 0) return;
+        if (character.HasDebuff()) return;
+        if (!Triggered()) return;
+
+        int skip = character.GetReload() * duration / 100;
+        if (skip <= 0) return;
+        character.SetRealReload(character.GetRealReload() + skip);
+    }
+}
 public class PressureLearn : StatusBarPassive
 {
     private const int MaxPressure = 1000;

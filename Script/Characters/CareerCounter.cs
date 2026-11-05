@@ -227,7 +227,7 @@ public class CareerCounter
 
             budget[slot] = Mathf.Min(budget[slot] + interval * duty * entry.DutyScale, entry.BudgetCapFrames);
 
-            // 上一块还在生效：继续攒，不要用新的时长去覆盖它（Inflict 是覆盖而不是取较大值）。
+            // 上一块还在生效：继续攒。Inflict 会留下更长的剩余时长，这里提前再挂一次会把这一块拉长。
             if (now < chunkEndFrame[slot]) continue;
 
             int minChunk = Mathf.Max(entry.MinChunkFrames, minChunkFromCycle);

@@ -603,6 +603,17 @@ public abstract partial class Character
     public int GetRealReload() => realReload;
     public void SetRealReload(int reloadT) => realReload = reloadT < 0 ? 0 : reloadT;
 
+    /// <summary>身上是否还有 <see cref="E"/> 挂着的负面效果。槽位只有 5 个，多出来的效果仍要算上，所以直接查组件。</summary>
+    public bool HasDebuff()
+    {
+        E[] effects = GetComponents<E>();
+        for (int i = 0; i < effects.Length; i++)
+        {
+            if (effects[i] != null) return true;
+        }
+        return false;
+    }
+
     /// <summary>
     /// 充能倍率层。战术档位这类「临时改攻速」的来源一律走这里，不要去写 <see cref="Reload"/> 本身：
     /// Reload 是绝对值，<c>Impatience</c> 每次攻击都在 <c>SetReload(GetReload() - duration)</c> 地累减它，

@@ -41,6 +41,7 @@ public static class AbilityInstaller
         { AbilityName.barrierBreaker, typeof(BarrierBreaker)},
         { AbilityName.shieldPiercing, typeof(ShieldPiercing)},
         { AbilityName.impatience, typeof(Impatience)},
+        { AbilityName.unfettered, typeof(Unfettered)},
         { AbilityName.pressureLearn, typeof(PressureLearn)},
         { AbilityName.targetHighestHp, typeof(TargetHighestHp)},
         { AbilityName.deadSoul, typeof(DeadSoul)},
