@@ -8,11 +8,26 @@ public class EquipCanvas : UICanvasMain
 {
     private struct EquipListEntry
     {
-        public string Code;
-        public int Rality;
+        /// <summary>索引里的条目，带 rarity / code / 每阶是否存在。</summary>
+        public UnitFilterIndexAsset.CatEntry Source;
+
+        /// <summary>存档已解锁 ∩ 该阶在资源里确实存在。</summary>
         public bool[] Unlocked;
-        public Sprite[] TireIcons;
-        public int[] TireCosts;
+
+        public string Code => Source.code;
+        public int Rality => Source.rarity;
+        public string SaveId => Source.SaveId;
+    }
+
+    /// <summary>
+    /// 一个角色四个阶的展示数据。EquipCatSetController 支持就地切阶，
+    /// 所以必须一次性把四阶的图和耗费都给它，没办法只给当前阶。
+    /// 但这份数据是在「绑定到屏幕上」时才凑的，没滚到的角色一字节不读。
+    /// </summary>
+    private sealed class TierVisuals
+    {
+        public Sprite[] Icons;
+        public int[] Costs;
     }
 
     private GameObject mainCamera;
@@ -33,6 +48,8 @@ public class EquipCanvas : UICanvasMain
     [SerializeField] private float headIconCellWidth = 270f;
     [SerializeField] private float headIconCellHeight = 200f;
     [SerializeField] private int headIconPreloadRows = 2;
+    [Tooltip("分帧绑定时每帧最多新绑几个条目。调小更顺但铺满更慢。")]
+    [SerializeField] private int headIconBindPerFrame = 6;
     //[SerializeField] private CustomScrollbar scrollbar_setting;
     [Header("Main Controllers")]
     private int current_modifying_slot = 0;
@@ -42,7 +59,13 @@ public class EquipCanvas : UICanvasMain
     private LevelRestrictionHelper.RestrictionRules activeRestrictionRules;
     private readonly List<EquipListEntry> equipListEntries = new List<EquipListEntry>();
     private readonly Dictionary<string, int> displayTireByCharacter = new Dictionary<string, int>();
+
+    /// <summary>按角色缓存的四阶图 + 耗费，第一次绑定到屏幕上时才凑。</summary>
+    private readonly Dictionary<string, TierVisuals> tierVisualsCache = new Dictionary<string, TierVisuals>();
+
     private VirtualizedScrollGrid<EquipListEntry> headIconGrid;
+    private bool isLoadingRarityCharacters = false;
+    private Coroutine loadRarityRoutine;
     private const string CatIndexCanvasPrefab = "UpgradeCanvas";
 
     // Start is called before the first frame update
@@ -79,41 +102,57 @@ public class EquipCanvas : UICanvasMain
     //}
     public void LoadCharatersFromRality(int R)
     {
+        if (isLoadingRarityCharacters) return;
+        if (loadRarityRoutine != null) StopCoroutine(loadRarityRoutine);
+        loadRarityRoutine = StartCoroutine(LoadCharatersFromRalityRoutine(R));
+    }
+
+    private IEnumerator LoadCharatersFromRalityRoutine(int R)
+    {
+        isLoadingRarityCharacters = true;
+        if (headIconScrollRect != null) headIconScrollRect.enabled = false;
+
         rality = R;
         displayTireByCharacter.Clear();
         BuildDisplayTireCacheFromTeam();
+        // 和 equipListEntries 同生同死：两者都是按当时的 tire_unlocked 算出来的，
+        // 只清一个会让新解锁的阶拿到空图。
+        tierVisualsCache.Clear();
+
+        // 第一次进页读一次索引资源（几毫秒），之后恒为空操作。
+        yield return UnitFilterIndex.EnsureBuilt();
+
         equipListEntries.Clear();
-        for(int i=0;i<1000;i++)
+        var allCats = UnitFilterIndex.Cats;
+        for (int i = 0; i < allCats.Count; i++)
         {
-            string ucformat = i.ToString("000");
-            Sprite ccd = BundledAddressables.LoadSync<Sprite>($"Units/Cat Units/{rality}/{ucformat}/0/icon_deploy");
-            if (ccd == null) { continue; }
-            bool[] unlocked = CharacterUpgradeSave.GetDetails($"{rality}{ucformat}").tire_unlocked;
-            if (!unlocked[0]) { continue; }
-            var entry = new EquipListEntry
-            {
-                Code = ucformat,
-                Rality = rality,
-                Unlocked = new bool[4],
-                TireIcons = new Sprite[4],
-                TireCosts = new int[4]
-            };
+            var source = allCats[i];
+            if (source == null || source.rarity != R) continue;
 
-            for (int j = 0; j < 4; j++)
-            {
-                entry.Unlocked[j] = unlocked[j];
-                if (!unlocked[j]) continue;
+            bool[] saveUnlocked = CharacterUpgradeSave.GetDetails(source.SaveId).tire_unlocked;
+            if (saveUnlocked == null || saveUnlocked.Length < 4 || !saveUnlocked[0]) continue;
 
-                Sprite otccd = BundledAddressables.LoadSync<Sprite>($"Units/Cat Units/{rality}/{ucformat}/{j}/icon_deploy");
-                CharacterData cdot = BundledAddressables.LoadSync<CharacterData>($"Units/Cat Units/{rality}/{ucformat}/{j}/data");
-                entry.TireIcons[j] = otccd;
-                entry.TireCosts[j] = cdot != null ? cdot.Cost : 0;
-                if (otccd == null || cdot == null) entry.Unlocked[j] = false;
+            var unlocked = new bool[4];
+            for (int t = 0; t < 4; t++)
+            {
+                // 存档说解锁了还不够，资源里这一阶也得真的存在。
+                unlocked[t] = saveUnlocked[t]
+                              && source.tierExists != null
+                              && t < source.tierExists.Length
+                              && source.tierExists[t];
             }
 
-            equipListEntries.Add(entry);
+            equipListEntries.Add(new EquipListEntry { Source = source, Unlocked = unlocked });
         }
-        if (headIconGrid != null) headIconGrid.SetData(equipListEntries, true);
+
+        if (headIconGrid != null)
+        {
+            yield return headIconGrid.SetDataStaggered(equipListEntries, headIconBindPerFrame, true);
+        }
+
+        loadRarityRoutine = null;
+        isLoadingRarityCharacters = false;
+        if (headIconScrollRect != null) headIconScrollRect.enabled = true;
         MarkCharacters();
     }
     public void InitializeButtons()
@@ -333,6 +372,7 @@ public class EquipCanvas : UICanvasMain
     }
     private void OnDestroy()
     {
+        if (loadRarityRoutine != null) StopCoroutine(loadRarityRoutine);
         SaveCurrentTeamState();
         Destroy(current_display_character);
         if (headIconGrid != null) headIconGrid.Dispose();
@@ -404,22 +444,57 @@ public class EquipCanvas : UICanvasMain
 
     private void BindEquipHeadIcon(GameObject iconGO, int _, EquipListEntry entry)
     {
-        if (iconGO == null) return;
+        if (iconGO == null || entry.Source == null) return;
         iconGO.name = entry.Code;
         var setController = iconGO.GetComponent<EquipCatSetController>();
         if (setController == null) setController = iconGO.AddComponent<EquipCatSetController>();
-        string key = $"{entry.Rality}{entry.Code}";
+        string key = entry.SaveId;
         int preferredTire = displayTireByCharacter.TryGetValue(key, out int cachedTire) ? cachedTire : -1;
+        TierVisuals visuals = GetTierVisuals(entry);
         setController.Configure(
             entry.Rality,
             entry.Code,
             entry.Unlocked,
-            entry.TireIcons,
-            entry.TireCosts,
+            visuals.Icons,
+            visuals.Costs,
             OnEquipSetRequestedSelection,
             preferredTire,
             IsCharacterSelected(entry.Rality, entry.Code)
         );
+    }
+
+    /// <summary>
+    /// 凑出一个角色四阶的图和部署耗费，第一次用到时才读。
+    ///
+    /// <para>
+    /// 原先是在 LoadCharatersFromRality 里把所有已拥有角色的四阶 icon + data 全读一遍，
+    /// 后期存档下这是上千次 LoadSync 卡在一帧里。现在只有真被滚到的角色才会读，
+    /// 读完缓起来——EquipCatSetController 支持就地切阶，所以必须四阶一起给它，
+    /// 不能只给当前阶。
+    /// </para>
+    ///
+    /// <para>
+    /// 部署耗费没存进索引：它是展示数值不是过滤条件，存进去只会多一份需要跟着
+    /// 角色数值一起维护的副本，忘了重建索引就会显示旧值。
+    /// </para>
+    /// </summary>
+    private TierVisuals GetTierVisuals(EquipListEntry entry)
+    {
+        string key = entry.SaveId;
+        if (tierVisualsCache.TryGetValue(key, out TierVisuals cached)) return cached;
+
+        var visuals = new TierVisuals { Icons = new Sprite[4], Costs = new int[4] };
+        for (int t = 0; t < 4; t++)
+        {
+            if (!entry.Unlocked[t]) continue;
+            visuals.Icons[t] = UnitIconCache.GetCatDeployIcon(entry.Rality, entry.Code, t);
+            var cd = BundledAddressables.LoadSync<CharacterData>(
+                $"Units/Cat Units/{entry.Rality}/{entry.Code}/{t}/data");
+            visuals.Costs[t] = cd != null ? cd.Cost : 0;
+        }
+
+        tierVisualsCache[key] = visuals;
+        return visuals;
     }
 
     private void OnEquipSetRequestedSelection(int rality, string code, int tire)
