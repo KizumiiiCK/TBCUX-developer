@@ -11,9 +11,11 @@ public class EnemyIndexCanvas : UICanvasMain
 {
     private struct EnemyListEntry
     {
-        public string Code;
-        public Sprite Icon;
+        /// <summary>索引里的条目，带 code 和 number。</summary>
+        public UnitFilterIndexAsset.EnemyEntry Source;
         public bool Unlocked;
+
+        public string Code => Source.code;
     }
 
     private GameObject mainCamera;
@@ -31,6 +33,8 @@ public class EnemyIndexCanvas : UICanvasMain
     private float headIconCellWidth = 128f;
     private float headIconCellHeight = 128f;
     private int headIconPreloadRows = 10;
+    /// <summary>分帧绑定时每帧最多新绑几个条目。</summary>
+    private int headIconBindPerFrame = 12;
     //[SerializeField] private CustomScrollbar scrollbar_setting;
     [SerializeField] private GameObject indexUnit;
     [SerializeField] private IndexViewer IV;
@@ -44,6 +48,7 @@ public class EnemyIndexCanvas : UICanvasMain
     private static bool indexShowAll = false;
     private readonly List<EnemyListEntry> enemyListEntries = new List<EnemyListEntry>();
     private VirtualizedScrollGrid<EnemyListEntry> headIconGrid;
+    private Coroutine loadEnemiesRoutine;
 
     // Start is called before the first frame update
     void Start()
@@ -58,28 +63,36 @@ public class EnemyIndexCanvas : UICanvasMain
     }
     public void LoadEnemies()
     {
-        enemyListEntries.Clear();
-        BundledAddressables.EnsureInitialized();
-        for (int i = 2; i < 1000; i++)
-        {
-            string ucformat = "e" + i.ToString("000");
-            string iconAddress = $"Units/Enemy Units/{ucformat}/enemy_icon";
-            if (!BundledAddressables.Exists(iconAddress, typeof(Sprite)))
-                continue;
+        if (loadEnemiesRoutine != null) StopCoroutine(loadEnemiesRoutine);
+        loadEnemiesRoutine = StartCoroutine(LoadEnemiesRoutine());
+    }
 
-            bool unlocked = indexShowAll ? true : EnemyMeetSave.GetUnlocked(i);
-            Sprite ccd = BundledAddressables.LoadSync<Sprite>(iconAddress);
-            if (ccd == null) continue;
-            if (!unlocked) ccd = UnknownImage;
+    private IEnumerator LoadEnemiesRoutine()
+    {
+        // 原先这里是 998 次 BundledAddressables.Exists 加上每个存在的敌人一次 LoadSync，
+        // 全部压在进页的那一帧里。现在直接读索引。
+        yield return UnitFilterIndex.EnsureBuilt();
+
+        enemyListEntries.Clear();
+        var allEnemies = UnitFilterIndex.Enemies;
+        for (int i = 0; i < allEnemies.Count; i++)
+        {
+            var source = allEnemies[i];
+            if (source == null) continue;
             enemyListEntries.Add(new EnemyListEntry
             {
-                Code = ucformat,
-                Icon = ccd,
-                Unlocked = unlocked
+                Source = source,
+                Unlocked = indexShowAll || EnemyMeetSave.GetUnlocked(source.number)
             });
         }
 
-        if (headIconGrid != null) headIconGrid.SetData(enemyListEntries, true);
+        if (headIconGrid != null)
+        {
+            // 4 列 × 预载 10 行，一次 SetData 要在单帧里绑 100 多个条目，所以分帧。
+            yield return headIconGrid.SetDataStaggered(enemyListEntries, headIconBindPerFrame, true);
+        }
+
+        loadEnemiesRoutine = null;
         ShowCertainCharacter("e002");
     }
     public void ShowCertainCharacter(string char_code, bool resetAnimation=true)
@@ -141,6 +154,7 @@ public class EnemyIndexCanvas : UICanvasMain
     }
     private void OnDestroy()
     {
+        if (loadEnemiesRoutine != null) StopCoroutine(loadEnemiesRoutine);
         Destroy(current_display_character);
         if (headIconGrid != null) headIconGrid.Dispose();
     }
@@ -170,15 +184,22 @@ public class EnemyIndexCanvas : UICanvasMain
 
     private void BindEnemyHeadIcon(GameObject iconGO, int _, EnemyListEntry data)
     {
-        if (iconGO == null) return;
+        if (iconGO == null || data.Source == null) return;
 
         var image = iconGO.GetComponent<Image>();
-        if (image != null) image.sprite = data.Icon;
+        if (image != null)
+        {
+            // 按需取图：未遇到的敌人显示问号，根本不用读它的图。
+            image.sprite = data.Unlocked
+                ? UnitIconCache.GetEnemyIcon(data.Code)
+                : UnknownImage;
+        }
 
         var button = iconGO.GetComponent<Button>();
         if (button != null)
         {
             button.interactable = data.Unlocked;
+            // 只清运行时注册的监听，预制体里 Inspector 配的点击音效（persistent call）不受影响。
             button.onClick.RemoveAllListeners();
             if (data.Unlocked) button.onClick.AddListener(() => ShowCertainCharacter(data.Code));
         }
