@@ -370,6 +370,54 @@ public class CharacterTargetManager : MonoBehaviour
         return buffer.Count;
     }
 
+    /// <summary>
+    /// 以 center 为圆心、对称±radius（世界单位）填充指定阵营的角色，给光环类能力用。
+    /// 和 GetTargetsInRange 不同：那个按 IsCat 做方向翻转、默认取敌对阵营，是攻击语义；
+    /// 光环是对称的，且阵营由调用方（AuraPassive）根据 owner.IsCat() 现场解析。
+    /// 不含基地塔（和 FillTeamCharacters 一致）。buffer 不清空，由调用方自己管，以便双阵营追加。
+    /// </summary>
+    public int AppendCharactersInRange(Character center, float radius, bool catTeam, List<Character> buffer,
+                                      Character exclude = null, bool includeUndetectable = true)
+    {
+        if (buffer == null || center == null || radius <= 0f) return 0;
+
+        List<Character> source = catTeam ? allCats : allEnemies;
+        float centerX = center.transform.position.x;
+        float worldMin = centerX - radius;
+        float worldMax = centerX + radius;
+
+        int added = 0;
+        int startIndex = FindFirstIndexByX(source, worldMin);
+        for (int i = startIndex; i < source.Count; i++)
+        {
+            Character character = source[i];
+            if (character == null) continue;
+            float x = character.transform.position.x;
+            if (x > worldMax) break;
+            if (x < worldMin) continue;
+            if (!IsValidTeamMember(character, catTeam, exclude)) continue;
+            if (!includeUndetectable && IsCharacterUndetectable(character)) continue;
+            buffer.Add(character);
+            added++;
+        }
+
+        // 隐身单位不一定在 allCats/allEnemies 里（和 FillTeamCharacters 同理），得单独并一遍。
+        if (includeUndetectable)
+        {
+            foreach (Character character in undetectableCharacters)
+            {
+                if (!IsValidTeamMember(character, catTeam, exclude)) continue;
+                float x = character.transform.position.x;
+                if (x < worldMin || x > worldMax) continue;
+                if (buffer.Contains(character)) continue;
+                buffer.Add(character);
+                added++;
+            }
+        }
+
+        return added;
+    }
+
     private bool IsValidTeamMember(Character character, bool catTeam, Character exclude)
     {
         if (character == null || character == exclude) return false;
@@ -475,6 +523,12 @@ public class CharacterTargetManager : MonoBehaviour
     private void FixedUpdate()
     {
         frameCounter++;
+        // 光环 tick 必须按物理帧 1:1 计数：它自己按 TickInterval 错峰，而租约时长（LeaseFrames）
+        // 是以物理帧为单位的。如果放到下面的整表 gate 之后，实际间隔会被 updateFrameInterval 再放大一倍，
+        // 和租约时长持平，效果就会在「过期」和「续租」之间抖动。
+        // 代价是这里读到的列表可能比整表 tick 晚一帧：位置只差一帧的位移（亚像素），
+        // 且 null / 失活目标在 AppendCharactersInRange 里本来就会跳过，可以接受。
+        AuraTicker.Tick();
         if (frameCounter < updateFrameInterval) return;
         frameCounter = 0;
 

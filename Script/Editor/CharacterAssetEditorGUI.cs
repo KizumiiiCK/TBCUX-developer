@@ -281,6 +281,8 @@ public static class CharacterAssetEditorGUI
         SerializedProperty probabilityProp = element.FindPropertyRelative("probability");
         SerializedProperty durationProp = element.FindPropertyRelative("duration");
         SerializedProperty intensityProp = element.FindPropertyRelative("intensity");
+        SerializedProperty radiusProp = element.FindPropertyRelative("radius");
+        SerializedProperty scopeProp = element.FindPropertyRelative("scope");
 
         int id = nameProp.intValue;
         string nameCode = $"N:a:{id}";
@@ -309,12 +311,21 @@ public static class CharacterAssetEditorGUI
         EditorGUILayout.PropertyField(probabilityProp, new GUIContent("Probability"));
         EditorGUILayout.PropertyField(durationProp, new GUIContent("Duration"));
         EditorGUILayout.PropertyField(intensityProp, new GUIContent("Intensity"));
+        // radius / scope 是光环类（AuraPassive）专用的扩展字段，其余能力不显示，免得满屏都是用不上的格子。
+        if (IsAuraAbility(id))
+        {
+            EditorGUILayout.PropertyField(radiusProp, new GUIContent("Radius (0=默认)"));
+            EditorGUILayout.PropertyField(scopeProp, new GUIContent("Scope (0=默认 1=友 2=敌 3=双)"));
+        }
         EditorGUILayout.EndVertical();
         EditorGUILayout.EndHorizontal();
         DrawRichLabel(description, descriptionStyle);
         EditorGUILayout.EndVertical();
         return false;
     }
+
+    /// <summary>光环系能力的号段（AbilityName.Aura_* = 950~998），只有这些才读 radius / scope。</summary>
+    private static bool IsAuraAbility(int abilityId) => abilityId >= 950 && abilityId < 999;
 
     private static bool DrawAtkResElement(SerializedProperty arrayProp, int index)
     {
@@ -374,6 +385,8 @@ public static class CharacterAssetEditorGUI
         element.FindPropertyRelative("probability").intValue = 0;
         element.FindPropertyRelative("duration").intValue = 0;
         element.FindPropertyRelative("intensity").intValue = 0;
+        element.FindPropertyRelative("radius").intValue = 0;
+        element.FindPropertyRelative("scope").intValue = 0;
     }
 
     private static void AddAtkResElement(SerializedProperty arrayProp)

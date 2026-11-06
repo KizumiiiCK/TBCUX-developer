@@ -76,6 +76,12 @@ public class EffectInstaller : MonoBehaviour
                 else crs = target.AddComponent<Curse>();
                 KeepLongerDuration(crs, _duration);
                 break;
+            case EffectName.dodge:
+                // 有意为之：授予型闪避（Dodge 组件）必须知道「按谁的针对属性闪避」，
+                // 而 Inflict 的签名里没有 Traits，所以走不通这条路。
+                // 光环统一调 Dodge.Grant(target, auraTraits, ...)。这里显式列出只为了防止
+                // 策划在 characterEffects 里挂上 dodge 后找不到为什么没反应。
+                break;
             case EffectName.lacerate:
                 Lacerate lac;
                 if (target.GetComponent<Lacerate>() != null) lac = target.GetComponent<Lacerate>();

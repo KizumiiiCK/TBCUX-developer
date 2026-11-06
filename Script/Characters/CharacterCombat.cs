@@ -555,6 +555,23 @@ public abstract partial class Character
     public void SetCurseStatus(bool curse) => onCurse = curse;
     public bool IsCursed() => onCurse;
     /// <summary>
+    /// 外部授予的闪避（<see cref="Dodge"/> 组件）的缓存引用，让 ReceiveAttack 热路径不用
+    /// 每次 GetComponent。组件被销毁时自己来 Clear，和 onCurse 一个套路。
+    /// </summary>
+    private Dodge grantedDodge;
+    public void SetDodgeEffect(Dodge dodge) => grantedDodge = dodge;
+    public void ClearDodgeEffect(Dodge dodge) { if (grantedDodge == dodge) grantedDodge = null; }
+    /// <summary>
+    /// 授予型闪避的统一入口。必须在 ReceiveAttack 里调（那里才有 enemyTraits），
+    /// 并且只对正伤害生效：负数 DMG 是治疗，绝不能被闪掉。
+    /// </summary>
+    protected bool TryGrantedDodge(float DMG, Traits enemyTraits, List<AttackType> atkTypes)
+    {
+        if (DMG <= 0f) return false;
+        if (grantedDodge == null) return false;
+        return grantedDodge.TryDodge(enemyTraits, atkTypes);
+    }
+    /// <summary>
     /// 诅咒封的是「对属性」和「对职业」两类能力：被诅咒期间这个单位打出去的攻击不带 DRE
     /// 和 againstCareer，挨打时自己的 tough/aegis 也不生效（见 CatCharacter.DMG_DREeffects）。
     /// <para>

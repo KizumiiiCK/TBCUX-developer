@@ -63,6 +63,7 @@ public static class AbilityInstaller
         { AbilityName.Aux_HealDamage, typeof(Aux_HealDamage)},
         { AbilityName.Aux_BossWave, typeof(Aux_BossWave)},
         { AbilityName.Aux_ProtectUnit, typeof(Aux_ProtectUnitRule)},
+        { AbilityName.Aura_Illusory, typeof(IllusoryAura)},
         { AbilityName.buff_defence, typeof(BuffDefence)},
         { AbilityName.buff_attack, typeof(BuffAttack)},
         { AbilityName.buff_speed, typeof(BuffSpeed)},
@@ -76,6 +77,8 @@ public static class AbilityInstaller
         if (!skillMap.TryGetValue(ca.name, out var skillType)) return;
         var passive = (PassiveSkill)Activator.CreateInstance(skillType);
         passive.SetPassiveValues(ca.name, ca.probability, ca.duration, ca.intensity);
+        // 光环类多吃两个扩展字段（半径 / 阵营），考虑到 SetPassiveValues 是全局签名，这里单独注入。
+        if (passive is AuraPassive aura) aura.SetAuraValues(ca.radius, ca.scope);
         C.AddPassiveEffect(passive);
         passive.OnAddingAbility(C);
     }
