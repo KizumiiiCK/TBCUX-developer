@@ -92,6 +92,12 @@ public class CatIndexCanvas : UICanvasMain
     private readonly List<int> lastPushedCurrencyIds = new List<int>();
 
     private bool virtualListReady = false;
+
+    /// <summary>
+    /// OnEnter 在「首次打开」和「从子页面返回」两种时机都会调，得自己区分。
+    /// </summary>
+    private bool hasEnteredOnce = false;
+
     private VirtualizedScrollGrid<UnitFilterIndexAsset.CatEntry> headIconGrid;
     private CatBackgroundSwitcher backgroundSwitcher;
     private static readonly Color CostEnoughColor = new Color(1f, 1f, 0.5f, 1f);
@@ -690,17 +696,64 @@ public class CatIndexCanvas : UICanvasMain
         Instantiate(ProficiencyTable).GetComponent<ProficientTable>().Initialize(current_prof);
     }
 
+    /// <summary>
+    /// 把当前展示的立绘重建一遍。立绘是 Instantiate 到场景根的，不跟着 Canvas 走，
+    /// 所以凡是为了避让其它面板把它销毁掉的地方，都要在面板关闭后调这个。
+    /// </summary>
+    public void RefreshDisplayCharacter()
+    {
+        if (isLoadingRarityCharacters || string.IsNullOrEmpty(current_code)) return;
+        ShowCertainCharInTire(current_tire, true);
+    }
+
+    /// <summary>
+    /// 页面进入。首次打开由 Start 负责初始化，这里只开门；
+    /// 从编队页返回时负责把被 OnExit 销毁的立绘重建回来。
+    /// </summary>
     public override IEnumerator OnEnter()
     {
+        // 必须在第一个 yield 之前读并置位：首次打开时 OnEnter 先跑了一步再轮到 Start。
+        bool isReturning = hasEnteredOnce;
+        hasEnteredOnce = true;
+
         if (FrameUI != null)
         {
             FrameUI.OpenDoor();
             yield return new WaitForSecondsRealtime(FrameUIAnimations.DoorDuration);
         }
+
+        // 编队页改不了角色的解锁/等级，所以列表和数值面板都不用重建，
+        // 只要把立绘召回来。resetAnimation: true 就是重建立绘的那条路。
+        if (!isReturning) yield break;
+
+        if (isLoadingRarityCharacters)
+        {
+            // Unity 在 SetActive(false) 时会杀掉协程。如果上次是在分帧铺列表的中途
+            // 被「打开编队页」打断的，isLoadingRarityCharacters 会永远停在 true，
+            // 而它是 ShowCertainCharacter / ShowCertainCharInTire / LoadCharatersFromRality
+            // 的总闸，整页就彻底点不动了。这里负责把它救回来。
+            SetRarityLoadingState(false);
+            loadRarityRoutine = null;
+            LoadCharatersFromRality(rality);
+            yield break;
+        }
+
+        if (!string.IsNullOrEmpty(current_code))
+        {
+            RefreshDisplayCharacter();
+        }
     }
 
     public override IEnumerator OnExit()
     {
+        // 立绘是 Instantiate 到场景根的，不跟着 Canvas 一起隐藏。
+        // 以前这里不管它，所以「图鉴 → 编队」时图鉴这只猫会留在场景里，
+        // 和编队页自己召的那只叠在一起。
+        if (current_display_character != null)
+        {
+            Destroy(current_display_character);
+            current_display_character = null;
+        }
         if (FrameUI != null)
         {
             FrameUI.CloseDoor();

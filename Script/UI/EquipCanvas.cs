@@ -66,6 +66,22 @@ public class EquipCanvas : UICanvasMain
     private VirtualizedScrollGrid<EquipListEntry> headIconGrid;
     private bool isLoadingRarityCharacters = false;
     private Coroutine loadRarityRoutine;
+
+    /// <summary>
+    /// OnEnter 在「首次打开」和「从子页面返回」两种时机都会调，得自己区分。
+    /// 标记在 OnEnter 开头、所有 yield 之前置位，这样就不依赖它和 Start 的先后顺序。
+    /// </summary>
+    private bool hasEnteredOnce = false;
+
+    /// <summary>
+    /// 当前稀有度下「谁解锁了哪几阶」的指纹。从图鉴返回时拿它和现状比一下，
+    /// 一样就什么都不做，避免白白重建列表。
+    /// </summary>
+    private int lastListSignature;
+
+    /// <summary>上一次展示的立绘，返回页面时用它原样恢复。</summary>
+    private string lastShownUnit;
+
     private const string CatIndexCanvasPrefab = "UpgradeCanvas";
 
     // Start is called before the first frame update
@@ -104,10 +120,10 @@ public class EquipCanvas : UICanvasMain
     {
         if (isLoadingRarityCharacters) return;
         if (loadRarityRoutine != null) StopCoroutine(loadRarityRoutine);
-        loadRarityRoutine = StartCoroutine(LoadCharatersFromRalityRoutine(R));
+        loadRarityRoutine = StartCoroutine(LoadCharatersFromRalityRoutine(R, true));
     }
 
-    private IEnumerator LoadCharatersFromRalityRoutine(int R)
+    private IEnumerator LoadCharatersFromRalityRoutine(int R, bool resetScrollPosition)
     {
         isLoadingRarityCharacters = true;
         if (headIconScrollRect != null) headIconScrollRect.enabled = false;
@@ -147,9 +163,11 @@ public class EquipCanvas : UICanvasMain
 
         if (headIconGrid != null)
         {
-            yield return headIconGrid.SetDataStaggered(equipListEntries, headIconBindPerFrame, true);
+            yield return headIconGrid.SetDataStaggered(
+                equipListEntries, headIconBindPerFrame, resetScrollPosition);
         }
 
+        lastListSignature = ComputeListSignature();
         loadRarityRoutine = null;
         isLoadingRarityCharacters = false;
         if (headIconScrollRect != null) headIconScrollRect.enabled = true;
@@ -350,7 +368,17 @@ public class EquipCanvas : UICanvasMain
         if (current_display_character != null) DestroyImmediate(current_display_character.gameObject);
         string loadPath = $"Units/Cat Units/{r}/{code}/{tire}/";
         CharacterData CD = BundledAddressables.LoadSync<CharacterData>(loadPath + "data");
-        current_display_character = CharacterSummoner.CreateACharacter(true, $"{r}{code}{tire}", true);
+        if (CD == null)
+        {
+            // 以前这里直接空引用崩掉。走到这里说明存档里的队伍引用了已经不存在的角色，
+            // 比如资源被重命名 / 删掉了。应该报警告后继续，而不是把整个编队页带倒。
+            Debug.LogWarning($"[EquipCanvas] Missing character data at {loadPath}data");
+            current_display_character = null;
+            return;
+        }
+        lastShownUnit = $"{r}{code}{tire}";
+        current_display_character = CharacterSummoner.CreateACharacter(true, lastShownUnit, true);
+        if (current_display_character == null) return;
         CharacterSummoner.SetCharacterPosition(current_display_character,
             mainCamera.transform.position + new Vector3(CD.UNITYAnimated ? -2 : 0, -4, 10));
         CharacterVisualLoader.ResetAnimationOrderLayer(current_display_character, "UI", 3);
@@ -396,13 +424,115 @@ public class EquipCanvas : UICanvasMain
         if (hasLines) levelRestrictionBoard.ShowRestrictions(restrictions);
     }
 
+    /// <summary>
+    /// 页面进入。首次打开由 Start 负责初始化，这里只开门；
+    /// 从子页面返回时负责把页面跟存档对齐。
+    ///
+    /// <para>
+    /// FrameUIDisplayer.ReturnToPrevious 是把上一页的实例直接 SetActive(true) 复活的，
+    /// Start 不会重跑。所以「编队 → 图鉴里进化或解锁了一只猫 → 返回编队」
+    /// 以前看不到新角色 / 新阶，必须手动切一次稀有度才刷新。
+    /// </para>
+    /// </summary>
     public override IEnumerator OnEnter()
     {
+        // 必须在第一个 yield 之前读并置位：首次打开时 OnEnter 先跑了一步再轮到 Start，
+        // 谁在前谁在后不能靠猜。
+        bool isReturning = hasEnteredOnce;
+        hasEnteredOnce = true;
+
         if (FrameUI != null)
         {
             FrameUI.OpenDoor();
             yield return new WaitForSecondsRealtime(FrameUIAnimations.DoorDuration);
         }
+
+        if (isReturning) yield return RefreshAfterReturn();
+    }
+
+    /// <summary>
+    /// 从子页面返回后的对齐。两件事：列表跟存档对齐、立绘重建。
+    /// </summary>
+    private IEnumerator RefreshAfterReturn()
+    {
+        // Unity 在 SetActive(false) 时会杀掉协程。如果上次是在分帧铺列表的中途
+        // 被「打开图鉴页」打断的，列表就停在铺了一半的状态，
+        // 而 isLoadingRarityCharacters 还停在 true——之后所有 LoadCharatersFromRality 都会被它挡掉。
+        bool wasInterrupted = isLoadingRarityCharacters;
+        if (wasInterrupted)
+        {
+            isLoadingRarityCharacters = false;
+            loadRarityRoutine = null;
+            if (headIconScrollRect != null) headIconScrollRect.enabled = true;
+        }
+
+        // 队伍在图鉴里改不了，但图鉴会改角色的解锁状态，所以得重算指纹。
+        // 指纹不变就跳过：绝大多数返回都是什么都没改，没必要重建列表把滚动位置丢了。
+        if (wasInterrupted || ComputeListSignature() != lastListSignature)
+        {
+            // 存档变了，按阶的图和耗费得重读。
+            tierVisualsCache.Clear();
+            if (loadRarityRoutine != null) StopCoroutine(loadRarityRoutine);
+            // 被打断过就重置滚动位置（列表本来就没铺完）；
+            // 正常返回则保留，玩家是从某个角色点进图鉴的，回来应该还在那里。
+            loadRarityRoutine = StartCoroutine(
+                LoadCharatersFromRalityRoutine(rality, wasInterrupted));
+            yield return loadRarityRoutine;
+        }
+        else
+        {
+            // 列表结构没变，但选中框和当前阶可能跟队伍不一致了，重绑一下就行。
+            MarkCharacters();
+        }
+
+        // 立绘是 Instantiate 到场景根的，不跟着 Canvas 一起隐藏，
+        // 所以 OnExit 里必须销毁它（否则会穿到子页面上），回来就得重建。
+        RestoreDisplayCharacter();
+    }
+
+    /// <summary>
+    /// 重建上一次展示的立绘。它已经不在队伍里了（在图鉴里被换掉等）也没关系，
+    /// 立绘只是展示，和队伍没强约束。还没展示过任何角色时回落到第一个槽位。
+    /// </summary>
+    private void RestoreDisplayCharacter()
+    {
+        if (string.IsNullOrEmpty(lastShownUnit) || lastShownUnit.Length < 5)
+        {
+            ShowFirstSlotCharacter();
+            return;
+        }
+        ShowCertainCharacter(lastShownUnit[0] - '0', lastShownUnit.Substring(1, 3), lastShownUnit[4] - '0');
+    }
+
+    /// <summary>
+    /// 当前稀有度下「列表该长什么样」的指纹：哪些角色在列表里 + 各自解锁了哪几阶。
+    ///
+    /// <para>
+    /// 注意这是哈希，理论上可能碰撑。碰撑的后果是这一次返回没刷列表（跟改动前
+    /// 的行为一样），玩家切一次稀有度就好了；为此去存一份完整快照做逐项比对不值得。
+    /// </para>
+    /// </summary>
+    private int ComputeListSignature()
+    {
+        var cats = UnitFilterIndex.Cats;
+        // 种子带上稀有度，否则不同稀有度的空列表指纹相同
+        int hash = 17 + rality * 31;
+        for (int i = 0; i < cats.Count; i++)
+        {
+            var source = cats[i];
+            if (source == null || source.rarity != rality) continue;
+
+            bool[] saveUnlocked = CharacterUpgradeSave.GetDetails(source.SaveId).tire_unlocked;
+            if (saveUnlocked == null || saveUnlocked.Length < 4 || !saveUnlocked[0]) continue;
+
+            int tierBits = 0;
+            for (int t = 0; t < 4; t++)
+            {
+                if (saveUnlocked[t]) tierBits |= 1 << t;
+            }
+            unchecked { hash = hash * 31 + source.code.GetHashCode() * 16 + tierBits; }
+        }
+        return hash;
     }
 
     public override IEnumerator OnExit()
