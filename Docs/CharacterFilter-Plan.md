@@ -1,6 +1,6 @@
 # 角色过滤器（Character Filter）改动计划
 
-> 状态：**已确认，PR1 进行中**
+> 状态：**PR1 已完成（Phase 1a–1j），待实机验收；PR2 未开始**
 > 影响页面：`Script/UI/CatIndexCanvas.cs`（猫图鉴）、`Script/UI/EnemyIndexCanvas.cs`（敌人图鉴）、`Script/UI/EquipCanvas.cs`（编队）
 > 文档位置：`Assets/Docs/CharacterFilter-Plan.md`
 
@@ -20,6 +20,7 @@
 - [10. 决策补充（已确认）](#10-决策补充已确认)
 - [11. 明确不在本次范围](#11-明确不在本次范围)
 - [12. 交付顺序](#12-交付顺序)
+- [13. PR1 实施记录](#13-pr1-实施记录)
 
 ---
 
@@ -601,3 +602,132 @@ PR2  CharacterFilter.cs → EAIconResolver 扩展 → CharacterFilterBoard
      → CharacterFilterTagStrip → 三页接入 → 删 ToggleUnowned
      → BaseCanvas 清空钩子 → 回归测试 §9.3
 ```
+
+---
+
+## 13. PR1 实施记录
+
+> 本章在 PR1 落地后补写，记录**实际做法与第 7 章计划的偏离**，以及实施过程中发现的新问题。
+> 计划章节保持原样不改，便于回看当初的判断。
+
+### 13.1 提交清单
+
+| Phase | 提交 | 内容 |
+| --- | --- | --- |
+| 1a | `38edccc6` | `UnitFilterIndexAsset` + `UnitTagExtractor` |
+| 1b | `49654826` | `UnitFilterIndexBuilder`（菜单 + 构建前钩子） |
+| 1c | `ca04de72` | `UnitFilterIndex` 运行时入口 + 过期回退；抽出 `UnitAssetScan` |
+| 1d | `8a261dbc` | `UnitIconCache` 按需加载 |
+| 1e | `79c35e0d` | `VirtualizedScrollGrid.SetDataStaggered` |
+| 1f | `1e0fa04f` | `CatIndexCanvas` 换源 + 删 195 行死代码 |
+| 1g | `b60590fe` | `EquipCanvas` 换源 + 每阶图/耗费按需读 |
+| 1h | `7e309225` | `EnemyIndexCanvas` 换源 |
+| 1i | `dbfe80c0` | `CharacterUpgradeSave.EnumerateAllIds` 走索引 |
+| 1j | `637cf959` | 页面返回状态修复（见 §13.4） |
+
+### 13.2 与计划的偏离
+
+**① 取消 LRU（原决策 AB 作废）。**
+计划里给 `UnitIconCache` 设计了 LRU 淘汰，实施时发现这是自我欺骗：
+
+- `BundledAddressables.LoadSync` 已按地址永久缓存 handle（`BundledAddressables.cs:63`/`:82`），
+  `handleCache` 只有读写、没有 `Remove` 也没有 `Clear`。上层淘汰自己的字典，下层 handle 照旧持有。
+- Addressables 的 Units 组是 `m_BundleMode: 0`（PackTogether），9244 个条目打进同一个 bundle。
+  战斗中必然引用这个 bundle，所以即使真的释放了单个 Sprite，bundle 也不会卸载，内存基本不回收。
+
+按需加载本身仍然有价值（消掉进页时的单帧突发、没浏览过的单位不占内存），但淘汰逻辑是纯粹的复杂度。
+要真正解决内存，得先把 Units 组拆包——那是独立的一件事，见 §13.5。
+
+**② 新增 `UnitAssetScan`（计划里没有这个文件）。**
+「什么算一个存在的单位 / 存在的阶」这组判据，生成器和运行时新鲜度校验都要用。
+如果各写一份，两边迟早分叉，结果是新鲜度校验天天误报，然后被所有人无视——
+那它就等于不存在。所以抽成唯一实现。
+
+放在**运行时程序集**并用 `#if UNITY_EDITOR` 包住，而不是放 Editor 程序集：
+依赖方向只能 Editor → Runtime，运行时的新鲜度校验没法引用 Editor 程序集里的类型。
+
+**③ 新鲜度校验只在编辑器做。**
+只有编辑器能便宜地数出「当前到底有多少个单位」（`AssetDatabase`）。
+其它环境靠构建前钩子保证索引是新的，运行时不再重复验证。
+
+**④ 索引「存在」判据取最严格的一组（用户裁决）。**
+
+- 角色存在：`0/data` ∧ `0/icon_deploy` 都在。
+- 阶存在：该阶 `data` ∧ `icon_deploy` 都在 ∧（`tier > 0` 时 `upgrade.cost[tier-1].method != unavailable`）。
+
+实扫结果：猫 **245** 个（0:9 / 1:39 / 2:34 / 3:27 / 4:115 / 5:13 / 6:8），敌 **202** 个，
+`sourceUnitCount = 447`。
+
+两处可见差异，都已确认可接受：
+
+- 敌人 `e022` 从列表消失（有 `enemy_icon` 无 `data`）。它本来就点不开——
+  `ShowCertainCharacter` 里 `LoadCharacterData` 返回 null，只打一条警告就 return。
+  消失比留一个点了没反应的格子好。
+- `EquipCanvas` 判断某阶是否可用，从「icon 和 data 读得到」变成索引的 `tierExists`，
+  多了 `method != unavailable` 一条。要三个条件同时成立才有差别（资源齐全 + 存档已解锁 + 标了 unavailable），
+  正常数据凑不出来；用户确认 unavailable 的阶玩家本来也拿不到。
+  好处是编队页和图鉴页口径一致了（图鉴页本来就隐藏 unavailable 的阶）。
+
+**⑤ 资源存在性用通配匹配，不写死扩展名。**
+工程里 `icon_deploy` 有 705 个 `.png` 和 29 个 `.PNG`，而 `AssetDatabase` 的路径是大小写敏感的。
+
+**⑥ 目录名过滤。**
+猫只认三位纯数字（忽略 `1/rrh`、`4/*locked`、`4/1220`），敌只认 `e` + 三位数字
+（忽略 `b100`、`c000~c009`、`f059`、`noca`、`e101xxx`）。
+
+### 13.3 清掉的死代码
+
+引入 `VirtualizedScrollGrid` 时，`CatIndexCanvas` 里留下了一整套旧的虚拟化实现没删，
+两套同名逻辑并存（共 195 行）。这次一并清掉：
+
+`RefreshVisibleHeadIcons` / `BindHeadIcon` / `GetOrCreateHeadIcon` / `RecycleHeadIcon` /
+`RecycleAllActiveHeadIcons` / `DestroyAllHeadIconPoolObjects` / `ResetVirtualizedIcons` /
+`RefreshVirtualizedContentSize` / `OnHeadIconScrolled` / `RebuildHeadIconsLegacy`，
+以及字段 `activeHeadIcons` / `pooledHeadIcons` / `lastVisibleStart` / `lastVisibleEnd` / `headIconViewport`。
+
+其中三处说明它们确实已经死了：
+
+- `headIconViewport` 从未被赋值，恒为 null。
+- `OnHeadIconScrolled` 没有注册到任何事件上。
+- `RebuildHeadIconsLegacy` 的唯一调用点在 `virtualListReady == false` 的分支里，
+  而它开头的空检查和 `virtualListReady` 的判断条件是同一组，所以必然立刻返回。
+
+还删掉了 `unlockedBaseTireCache`。它是为了避让「`GetDetails` 每次都读盘」建的旁路缓存，
+Phase 0b 给存档层加了内存缓存之后就没必要了；而且它需要在解锁时手动同步，漏一处就显示错误的锁图标。
+
+### 13.4 实施中发现的既有 bug（Phase 1j 一并修了）
+
+根因都在 `FrameUIDisplayer.ReturnToPrevious`：它把上一页的实例直接 `SetActive(true)` 复活，
+`Start` 不会重跑。所以页面自己必须负责「返回时重新对齐状态」，而三个页面原本都没做。
+
+1. **编队页返回后列表不刷新。**「编队 → 图鉴里进化/解锁 → 返回编队」看不到新角色或新阶，
+   必须手动切一次稀有度。现在 `OnEnter` 区分首次打开和返回，返回时先算一个
+   「谁解锁了哪几阶」的指纹跟上次比，变了才重建列表，没变只重绑可见项。
+   不无条件重建是为了不丢滚动位置——玩家是从某个角色点进图鉴的，回来应该还在那里。
+2. **图鉴页在自己之上打开编队页时两只猫叠在一起。** 立绘 `Instantiate` 到场景根，
+   不跟着 Canvas 隐藏。`EquipCanvas.OnExit` 一直都销毁它，`CatIndexCanvas.OnExit` 却不管。
+   现在两边口径统一：`OnExit` 销毁，返回时重建。
+3. **图鉴里关掉背景选择页后立绘消失。** `CatIndexCanvas.ShowChangeBGPage` 为了避让会销毁立绘，
+   但 `ChangeBGPage.OnDestroy` 里 `cic` 的分支是空转的（`ec` 和 `eic` 两个分支都有善后）。
+   补上 `cic.RefreshDisplayCharacter()`。
+
+另外两处加固：
+
+- **协程被打断后页面彻底卡死。** Unity 在 `SetActive(false)` 时会杀掉协程，
+  而 `isLoadingRarityCharacters` 是 `LoadCharatersFromRality` / `ShowCertainCharacter` /
+  `ShowCertainCharInTire` 三者的总闸。玩家在列表还在铺的时候点进子页面，
+  这个标志就永远停在 true，返回后整页点不动。
+  分帧绑定把这个窗口从一帧放大到几十帧，所以必须处理：返回时发现标志还举着就复位并重跑加载。
+- **`EquipCanvas.ShowCertainCharacter` 不检查 `CharacterData` 为 null**，直接读 `CD.UNITYAnimated`。
+  存档里的队伍引用了已被重命名或删除的角色时会当场崩，而编队页崩了等于进不了关。改成报警告后返回。
+
+### 13.5 待排期（本次范围外）
+
+- **Units 组拆包。** 9244 个条目打进一个 bundle，影响首次加载时长和热更新粒度，
+  也是 §13.2① 里 LRU 无意义的根本原因。
+- **`IndexEnemyButton` 要么接上要么删掉。** `Enemy_HeadIcon` 预制体上挂着它，
+  但 `EIC` 字段从来没被赋值，所以它注册的点击回调是空转的；
+  真正起作用的是 `EnemyIndexCanvas.BindEnemyHeadIcon` 里 `AddListener` 的闭包。
+- **`4/1220` 目录疑似误重命名。** `4/220/0` 的 Spine 资源（`Z52.*`）跑到了 `4/1220/0`，
+  导致 `4/220` 这只猫的 0 阶没有动画资源。
+- **`Script/GameMain/StrategyConfig.cs.meta` 和 `StrategyState.cs.meta` 未入库**，需要补一次提交。
