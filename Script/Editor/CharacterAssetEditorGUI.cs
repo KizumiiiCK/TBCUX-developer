@@ -324,8 +324,9 @@ public static class CharacterAssetEditorGUI
         return false;
     }
 
-    /// <summary>光环系能力的号段（AbilityName.Aura_* = 950~998），只有这些才读 radius / scope。</summary>
-    private static bool IsAuraAbility(int abilityId) => abilityId >= 950 && abilityId < 999;
+    /// <summary>光环本体的号段（AbilityName.Aura_* = 950~969），只有这些才读 radius / scope；
+    /// 970+ 是光环授予的普通被动，没有范围和阵营概念。</summary>
+    private static bool IsAuraAbility(int abilityId) => abilityId >= 950 && abilityId <= 969;
 
     private static bool DrawAtkResElement(SerializedProperty arrayProp, int index)
     {

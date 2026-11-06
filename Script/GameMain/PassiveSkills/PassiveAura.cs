@@ -217,3 +217,82 @@ public class IllusoryAura : AuraPassive
         Dodge.Grant(target, owner.traits, probability, duration, leaseFrames);
     }
 }
+
+/// <summary>
+/// 「授予能力」类光环的基类：把一个 <see cref="AbilityName"/> 续租给范围内的单位。
+///
+/// <para>为什么这类光环必须填 radius</para>
+/// intensity 已经被「授予强度」占用（例如 150 = 伤害 x1.5），所以不像 IllusoryAura 那样
+/// 能拿 intensity 当半径的退路。radius 留 0 的话 Radius 算出来是 0，Tick 直接早退。
+///
+/// <para>授予现有被动只需三行</para>
+/// 继承它并 override GrantedAbility 指向 skillMap 里已注册的任意能力（暴击、波动、破盾……），
+/// probability / duration / intensity 会原样透传给被授予的被动。
+/// </summary>
+public abstract class AuraGrantPassive : AuraPassive
+{
+    protected abstract AbilityName GrantedAbility { get; }
+
+    protected virtual int GrantedProbability => probability;
+    protected virtual int GrantedDuration => duration;
+    protected virtual int GrantedIntensity => intensity;
+
+    protected override void RenewLease(Character owner, Character target, int leaseFrames)
+    {
+        GrantedAbilities.Renew(target, GrantedAbility, GrantedProbability, GrantedDuration, GrantedIntensity, leaseFrames);
+    }
+}
+
+/// <summary>范围内友方打出的伤害 x intensity%。intensity=150 就是 1.5 倍。</summary>
+public class DamageUpAura : AuraGrantPassive
+{
+    protected override AbilityName GrantedAbility => AbilityName.damageUp;
+}
+
+/// <summary>范围内友方受到的伤害 x intensity%。intensity=50 就是减半。</summary>
+public class DamageReduceAura : AuraGrantPassive
+{
+    protected override AbilityName GrantedAbility => AbilityName.damageReduce;
+}
+
+/// <summary>
+/// 伤害提升：本单位打出的伤害 x intensity%。
+///
+/// <para>为什么是钩子乘法而不是改字段</para>
+/// 这个项目里没有「运行时可逆的数值修正」这条链路：SetMAXmuiltipier 是只增不减的累加
+/// （MAX_muiltipier += ratio-1），ChangeSpeed 是绝对赋值且 Slow/Stop 已经在互相避让，
+/// PassiveBuff 那一组全是出场前改 CharacterData。在钩子上就地乘一下则完全无状态——
+/// 不需要撤销、天然幂等、和 Weaken / ATK_Buffer 抢同一个标量的老问题也沾不上。
+///
+/// <para>Order = OrderMultiplier</para>
+/// 排在所有原有被动之后，于是 Aux_SelfDamage 之类「把 dmg 置 0」的被动先生效，
+/// 0 x 1.5 还是 0；而关卡限制的阈值判定（Aux_MaxDMGBlock / MinDMGBlock）留在 Order 0，
+/// 按原始伤害判，理由见 PassiveSkill.Order 的注释。
+/// </summary>
+public class DamageUp : PassiveSkill
+{
+    public override int Order => OrderMultiplier;
+
+    public override void OnAttacking(Character character, ref float dmg, ref List<AttackType> types)
+    {
+        // intensity<=0 当没配，绝不能让它变成「伤害 x0」。治疗（负数）也不参与放大。
+        if (intensity <= 0 || dmg <= 0f) return;
+        dmg *= intensity / 100f;
+    }
+}
+
+/// <summary>
+/// 减伤：本单位受到的伤害 x intensity%。intensity=50 即减半。
+/// 不覆写 CanModifyHealing，所以对治疗（负数 DMG）的改写会被分发器丢弃；
+/// 这里还额外早退一次，免得将来有人改了那个开关就把奶量也砍半。
+/// </summary>
+public class DamageReduce : PassiveSkill
+{
+    public override int Order => OrderMultiplier;
+
+    public override void OnBeforeTakeDamage(Character character, ref float DMG, List<AttackType> atkTypes)
+    {
+        if (intensity <= 0 || DMG <= 0f) return;
+        DMG *= intensity / 100f;
+    }
+}

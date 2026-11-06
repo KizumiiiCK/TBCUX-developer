@@ -281,7 +281,10 @@ public enum AbilityName
     Aux_ProtectUnit = 906,
     // 光环系（AuraPassive 子类）：对自身周围范围内的单位持续续租效果/能力。
     // 和 Aux_（关卡限制码注入）分开号段，避免两种语义混在一起。
-    Aura_Illusory = 950,
+    // 950~969 = 光环本体（只有这一段会读 CharacterAbility.radius / scope），
+    // 970~998 = 光环授予的被动，同时也能直接填进 data.asset 当常驻能力。
+    Aura_Illusory = 950, Aura_DamageUp = 951, Aura_DamageReduce = 952,
+    damageUp = 970, damageReduce = 971,
     invisible =999,
 }
 public enum KB_Type

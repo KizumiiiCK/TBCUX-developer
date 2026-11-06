@@ -39,11 +39,37 @@ public abstract partial class Character
         if (!passiveSnapshotDirty) return;
         List<PassiveNode> rebuilt = new List<PassiveNode>(passiveEffects.Count);
         PassiveHooks hooks = PassiveHooks.None;
+        bool needsSort = false;
         for (int i = 0; i < passiveEffects.Count; i++)
         {
             PassiveNode node = passiveEffects[i];
             rebuilt.Add(node);
-            if (node != null) hooks |= node.Hooks;
+            if (node != null)
+            {
+                hooks |= node.Hooks;
+                if (node.Order != 0) needsSort = true;
+            }
+        }
+        // 按 Order 稳定排序（插入排序）：List.Sort 是不稳定的，会打乱相同 Order 之间的安装顺序，
+        // 而大量现有被动的互动是隐含依赖安装顺序的。所有被动都是 Order=0 时直接跳过，
+        // 所以这条对存量内容是零成本、零行为变化的。只在被动列表真的变动时跑一次，不在热路径上。
+        if (needsSort)
+        {
+            for (int i = 1; i < rebuilt.Count; i++)
+            {
+                PassiveNode key = rebuilt[i];
+                int keyOrder = key != null ? key.Order : 0;
+                int j = i - 1;
+                while (j >= 0)
+                {
+                    PassiveNode other = rebuilt[j];
+                    int otherOrder = other != null ? other.Order : 0;
+                    if (otherOrder <= keyOrder) break;
+                    rebuilt[j + 1] = other;
+                    j--;
+                }
+                rebuilt[j + 1] = key;
+            }
         }
         passiveSnapshot = rebuilt;
         aggregateHooks = hooks;
