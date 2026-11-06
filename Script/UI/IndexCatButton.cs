@@ -5,6 +5,7 @@ using UnityEngine.UI;
 
 public class IndexCatButton : MonoBehaviour
 {
+    private int character_rarity = 0;
     private string character_code = "000";
     public CatIndexCanvas CIC;
     [SerializeField] private KiButton btn;
@@ -18,7 +19,9 @@ public class IndexCatButton : MonoBehaviour
 
     private void ShowCharacter()
     {
-        CIC.ShowCertainCharacter(character_code);
+        // 把稀有度一并回传：过滤结果里不同稀有度的角色会混在同一个列表里，
+        // 不能再靠页面的当前稀有度去推断点的是哪个角色。
+        CIC.ShowCertainCharacter(character_rarity, character_code);
         CIC.ShowCertainCharInTire(CIC.GetCurrentCharacterDefaultTire());
     }
 
@@ -31,6 +34,7 @@ public class IndexCatButton : MonoBehaviour
     {
         SetKiBtn();
         btn.SetOutfit(KiOutfit.Border, rality + 1);
+        character_rarity = rality;
         character_code = code;
     }
     private void SetKiBtn()

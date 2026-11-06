@@ -94,7 +94,6 @@ public class UnitFilterIndexAsset : ScriptableObject
 
         /// <summary>该角色做了 talent 资源（不代表玩家解锁了）。</summary>
         public bool talentExists;
-
         /// <summary>
         /// 本能自身的标签。**刻意不在编辑期并进 tierTags**：
         /// 本能是否解锁是存档状态，编辑期算不出来，只能运行时按
@@ -102,8 +101,13 @@ public class UnitFilterIndexAsset : ScriptableObject
         /// </summary>
         public TierTags talentTags = new TierTags();
 
-        /// <summary>存档里用的四位 id，稀有度 + 三位编号。</summary>
-        public string SaveId => $"{rarity}{code}";
+        [NonSerialized] private string cachedSaveId;
+
+        /// <summary>
+        /// 存档里用的四位 id，稀有度 + 三位编号。
+        /// 缓存住是因为列表绑定和过滤都会高频取它，每次拼字符串就是一地垃圾。
+        /// </summary>
+        public string SaveId => cachedSaveId ??= $"{rarity}{code}";
     }
 
     [Serializable]
