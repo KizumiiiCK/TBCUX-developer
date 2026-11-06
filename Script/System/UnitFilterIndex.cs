@@ -71,6 +71,28 @@ public static class UnitFilterIndex
     }
 
     /// <summary>
+    /// 同步取索引。只走「读 Resources 资源」这条路，<b>不做</b>回退扫描。
+    ///
+    /// <para>
+    /// 给那些跑在没有协程可用的时机的调用方用（比如存档重建）。
+    /// 返回 false 表示索引这条路不可用，调用方必须有自己的兜底——回退扫描要跨帧，
+    /// 在这里同步跑完会把主线程堵几秒。
+    /// </para>
+    /// </summary>
+    public static bool TryEnsureBuiltSync()
+    {
+        if (IsReady) return true;
+        // 正在跑分帧的回退扫描，数据还不完整，别让调用方读到一半。
+        if (building) return false;
+
+        building = true;
+        bool loaded = TryLoadAsset();
+        building = false;
+        if (loaded) IsReady = true;
+        return loaded;
+    }
+
+    /// <summary>
     /// 本能解锁后调用。本能标签是运行时按存档状态并进去的，解锁瞬间缓存就过期了。
     /// </summary>
     public static void InvalidateTalent(int rarity, string code)

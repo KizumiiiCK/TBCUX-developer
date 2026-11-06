@@ -1009,8 +1009,33 @@ public static class CharacterUpgradeSave
 
     #region Functions
     /// <summary>生成所有 Unit ID 列表（按 rality+000 规则）</summary>
+    /// <summary>
+    /// 枚举全部应该有存档条目的角色 id。
+    ///
+    /// <para>
+    /// 优先走离线索引：原先是 7000 次 BundledAddressables.Exists 探测，而这条路径是
+    /// 「全新存档首启」和「存档文件丢失」，正是最不该卡的时候。顺带去掉了
+    /// r &lt; 7 和 code &lt; 1000 这两个写死的上界。
+    /// </para>
+    ///
+    /// <para>
+    /// 索引不可用时回退到原来的探测循环。这里不能用 UnitFilterIndex 的分帧回退扫描：
+    /// 本方法跑在存档加载的同步路径上，没有协程可用。
+    /// </para>
+    /// </summary>
     private static IEnumerable<string> EnumerateAllIds()
     {
+        if (UnitFilterIndex.TryEnsureBuiltSync())
+        {
+            var cats = UnitFilterIndex.Cats;
+            for (int i = 0; i < cats.Count; i++)
+            {
+                var entry = cats[i];
+                if (entry != null) yield return entry.SaveId;
+            }
+            yield break;
+        }
+
         for (int r = 0; r < 7; r++)
         {
             for(int code=0;code<1000;code++)
