@@ -40,8 +40,10 @@ public enum CharacterFilterMode
 /// </summary>
 public class CharacterFilterCriteria
 {
-    /// <summary>默认选中的稀有度。与改动前「进页显示 Normal」的表现一致。</summary>
-    public const int DefaultRarity = 0;
+    /// <summary>
+    /// 全空时猫列表默认展示的稀有度。跟改动前「进页显示 Normal」的表现一致。
+    /// </summary>
+    public const int FallbackRarity = 0;
 
     public CharacterFilterMode Mode = CharacterFilterMode.And;
 
@@ -75,8 +77,18 @@ public class CharacterFilterCriteria
         Traits.Count > 0 || SubTraits.Count > 0 || Careers.Count > 0 || EACodes.Count > 0;
 
     /// <summary>
-    /// 全组皆空（含稀有度）。此时「确定」要禁用：
-    /// 允许提交空条件等于让玩家把 447 个单位一次性灌进列表，没有意义且很卡。
+    /// 全组皆空（含稀有度）。
+    ///
+    /// <para>
+    /// 这是个<b>合法且默认</b>的状态，不是错误：表示「玩家没选过条件」，
+    /// 猫列表此时回退到 <see cref="FallbackRarity"/>（见 <see cref="EffectiveForCat"/>）。
+    /// </para>
+    ///
+    /// <para>
+    /// 注意它和「显式只选了稀有度 0」结果相同但语义不同：前者在面板上
+    /// 一个稀有度都不高亮，后者高亮 Normal。所以回退逻辑必须放在判定时做，
+    /// 不能塞进 <see cref="Default"/>——否则一开面板 Normal 就是亮的。
+    /// </para>
     /// </summary>
     public bool IsEmpty => Rarities.Count == 0 && !HasAbilityCondition;
 
@@ -84,17 +96,45 @@ public class CharacterFilterCriteria
     public int SelectedCount =>
         Rarities.Count + Traits.Count + SubTraits.Count + Careers.Count + EACodes.Count;
 
+    /// <summary>
+    /// 初始条件：什么都不选。猫列表会因此回退到 <see cref="FallbackRarity"/>，
+    /// 表现上和改动前的「进页显示 9 只基础猫」一样，但面板上不会高亮任何按钮。
+    /// </summary>
     public static CharacterFilterCriteria Default()
     {
-        var c = new CharacterFilterCriteria();
-        c.Rarities.Add(DefaultRarity);
-        return c;
+        return new CharacterFilterCriteria();
     }
 
-    /// <summary>敌人页没有稀有度组，默认就是「什么都不过滤」。</summary>
+    /// <summary>敌人页没有稀有度组，也没有回退稀有度：全空 = 显示全部敌人。</summary>
     public static CharacterFilterCriteria DefaultForEnemy()
     {
         return new CharacterFilterCriteria();
+    }
+
+    /// <summary>
+    /// 猫列表实际生效的条件。
+    ///
+    /// <para>
+    /// 全空时返回一份「只选稀有度 0」的克隆，其余情况返回自身。
+    /// 这让「没选条件」和改动前的进页表现一致，而不是把 245 只猫全灌进列表。
+    /// </para>
+    ///
+    /// <para>
+    /// <see cref="UnlockedOnly"/> 和 <see cref="Mode"/> 要带过去：它们不是「条件」而是
+    /// 「怎么看这些条件」，回退时不该跟丢。玩家只勾了「只看已获得」而没选其它条件时，
+    /// 应该看到「稀有度 0 里已拥有的那几只」，这正是改动前「隐藏未拥有」开关的表现。
+    /// </para>
+    /// </summary>
+    public CharacterFilterCriteria EffectiveForCat()
+    {
+        if (!IsEmpty) return this;
+        var c = new CharacterFilterCriteria
+        {
+            Mode = Mode,
+            UnlockedOnly = UnlockedOnly,
+        };
+        c.Rarities.Add(FallbackRarity);
+        return c;
     }
 
     public CharacterFilterCriteria Clone()
@@ -158,6 +198,40 @@ public class CharacterFilterCriteria
         int abilityCount = Traits.Count + SubTraits.Count + Careers.Count + EACodes.Count;
         if (abilityCount > 1 && Mode != other.Mode) return false;
         return true;
+    }
+
+    /// <summary>
+    /// 内容哈希。给列表指纹比对用——条件变了列表就得重建。
+    ///
+    /// <para>
+    /// 集合用<b>异或累加</b>而不是按顺序乘加：HashSet 的遍历顺序不保证稳定，
+    /// 按顺序算会让同一份条件在不同时刻算出不同的值，指纹就没意义了。
+    /// </para>
+    /// </summary>
+    public int ContentHash()
+    {
+        int h = 17;
+        h = h * 31 + (UnlockedOnly ? 1 : 0);
+        int abilityCount = Traits.Count + SubTraits.Count + Careers.Count + EACodes.Count;
+        // 和 ContentEquals 保持一致：单条件时 AND/OR 结果相同，不计入指纹。
+        if (abilityCount > 1) h = h * 31 + (int)Mode;
+
+        int acc = 0;
+        // unchecked：哈希滊出是预期行为，不是错误。
+        unchecked
+        {
+            foreach (int v in Rarities) acc ^= v * (int)0x9E3779B1 + 1;
+            h = h * 31 + acc; acc = 0;
+            foreach (int v in Traits) acc ^= v * (int)0x85EBCA77 + 2;
+            h = h * 31 + acc; acc = 0;
+            foreach (int v in SubTraits) acc ^= v * (int)0xC2B2AE3D + 3;
+            h = h * 31 + acc; acc = 0;
+            foreach (int v in Careers) acc ^= v * 0x27D4EB2F + 4;
+            h = h * 31 + acc; acc = 0;
+            foreach (string v in EACodes) acc ^= v.GetHashCode();
+            h = h * 31 + acc;
+        }
+        return h;
     }
 
     public override string ToString()

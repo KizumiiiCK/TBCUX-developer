@@ -407,7 +407,10 @@ public class CharacterFilterBoard : MonoBehaviour
 
     private void OnConfirmClicked()
     {
-        if (draft == null || draft.IsEmpty) return;
+        if (draft == null) return;
+        // 命中 0 时不允许提交。空列表会让详情面板停在上一只角色上，
+        // 而那只角色已经不在列表里，升级/进化按钮却还能点——状态不一致。
+        if (lastHitCount == 0) return;
         // 条件没变就不回调：调用方会因此重建列表、丢掉滚动位置，
         // 而玩家根本什么都没改，那个跳动很突偶。
         if (!draft.ContentEquals(original)) onConfirm?.Invoke(draft.Clone());
@@ -419,8 +422,9 @@ public class CharacterFilterBoard : MonoBehaviour
     private void RefreshAll()
     {
         RefreshGroupTints();
-        RefreshControls();
+        // 必须先算命中数：RefreshControls 要拿它决定确定按钮能不能点。
         RefreshHitCount();
+        RefreshControls();
     }
 
     private void RefreshGroupTints()
@@ -472,17 +476,24 @@ public class CharacterFilterBoard : MonoBehaviour
             andOrButton.interactable = abilityCount > 1;
         }
 
-        if (confirmButton != null) confirmButton.interactable = !draft.IsEmpty;
+        if (confirmButton != null) confirmButton.interactable = lastHitCount != 0;
     }
+
+    /// <summary>
+    /// 上一次算出的命中数。-1 = 调用方没提供计数器，此时不拦确定（无法判断）。
+    /// </summary>
+    private int lastHitCount = -1;
 
     private void RefreshHitCount()
     {
-        bool empty = draft.IsEmpty;
         int hits = -1;
-        if (!empty && options != null && options.HitCounter != null)
+        if (options != null && options.HitCounter != null)
         {
+            // 空条件也要算：那是合法状态（回退到稀有度 0），玩家应该看到「9 / 245」
+            // 而不是一片空白。
             hits = options.HitCounter(draft);
         }
+        lastHitCount = hits;
 
         if (hitCountText != null)
         {
@@ -500,11 +511,9 @@ public class CharacterFilterBoard : MonoBehaviour
 
         if (disabledHintText != null)
         {
-            // 两种说不出口的状态要分开讲：一条条件都没选 vs 选了但一个都没命中。
-            bool noHit = !empty && hits == 0;
-            disabledHintText.gameObject.SetActive(empty || noHit);
-            if (empty) SetLocalized(disabledHintText, KeyNotFound);
-            else if (noHit) SetLocalized(disabledHintText, KeyNotFound);
+            bool noHit = hits == 0;
+            disabledHintText.gameObject.SetActive(noHit);
+            if (noHit) SetLocalized(disabledHintText, KeyNotFound);
         }
     }
 
