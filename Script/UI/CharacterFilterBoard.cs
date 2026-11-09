@@ -40,7 +40,15 @@ public class CharacterFilterBoard : MonoBehaviour
         /// <summary>显示稀有度组。敌人页为 false（敌人没有稀有度）。</summary>
         public bool ShowRarityGroup = true;
 
-        /// <summary>允许改「只看已获得」。编队页为 false：那里恒为只看已获得。</summary>
+        /// <summary>
+        /// 允许改「只看已获得」。编队页为 false：那里恒为只看已获得。
+        ///
+        /// <para>
+        /// 为 false 时面板会把 Toggle 显示成「开 + 禁用」，并且<b>确定时还原</b>成
+        /// 打开前的值——猫图鉴和编队页共用一份条件，把这个硬条件写回去会让玩家
+        /// 回到图鉴时发现「只看已获得」莫名被打开了。
+        /// </para>
+        /// </summary>
         public bool AllowUnlockedToggle = true;
 
         /// <summary>SubTraits 用敌人图标（st-e-*）。</summary>
@@ -206,6 +214,10 @@ public class CharacterFilterBoard : MonoBehaviour
         onConfirm = confirmed;
         original = current != null ? current.Clone() : CharacterFilterCriteria.Default();
         draft = original.Clone();
+
+        // 编队页：显示成「开 + 禁用」才符合实际行为。这一改只影响副本，
+        // OnConfirmClicked 会在写回前还原，所以不会污染跟猫图鉴共用的那份条件。
+        if (options != null && !options.AllowUnlockedToggle) draft.UnlockedOnly = true;
 
         // 面板开着的时候按返回键应该关面板而不是退页。
         if (owner != null && !pageLocked)
@@ -399,9 +411,9 @@ public class CharacterFilterBoard : MonoBehaviour
         var fresh = enemy
             ? CharacterFilterCriteria.DefaultForEnemy()
             : CharacterFilterCriteria.Default();
-        // 编队页的「只看已获得」是硬条件，重置不该把它干掉。
-        if (options != null && !options.AllowUnlockedToggle) fresh.UnlockedOnly = original.UnlockedOnly;
         draft.CopyFrom(fresh);
+        // 编队页的「只看已获得」是硬条件，重置不该把它关掉。
+        if (options != null && !options.AllowUnlockedToggle) draft.UnlockedOnly = true;
         RefreshAll();
     }
 
@@ -411,6 +423,11 @@ public class CharacterFilterBoard : MonoBehaviour
         // 命中 0 时不允许提交。空列表会让详情面板停在上一只角色上，
         // 而那只角色已经不在列表里，升级/进化按钮却还能点——状态不一致。
         if (lastHitCount == 0) return;
+
+        // 还原强制开启的「只看已获得」：它是编队页的显示用硬条件，不属于共享条件。
+        // 写回去的话，玩家回到猫图鉴会发现未拥有的猫全没了。
+        if (options != null && !options.AllowUnlockedToggle) draft.UnlockedOnly = original.UnlockedOnly;
+
         // 条件没变就不回调：调用方会因此重建列表、丢掉滚动位置，
         // 而玩家根本什么都没改，那个跳动很突偶。
         if (!draft.ContentEquals(original)) onConfirm?.Invoke(draft.Clone());
