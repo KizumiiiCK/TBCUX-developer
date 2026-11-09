@@ -22,6 +22,11 @@ public class EnemyIndexCanvas : UICanvasMain
     public string current_code = "e002";
     private GameObject current_display_character;
     [SerializeField] private Button Animation_switch_btn;
+    /// <summary>
+    /// 打开过滤面板。EnemyIndexCanvas 原先没有这个按钮，需要在预制体上新加一个。
+    /// 留空也能跑——只是玩家改不了条件，列表恒为全部敌人。
+    /// </summary>
+    [SerializeField] private Button Filter_btn;
     [SerializeField] private Image background;
     [SerializeField] private TMP_Text name_txt;
     [SerializeField] private Sprite UnknownImage;
@@ -47,6 +52,9 @@ public class EnemyIndexCanvas : UICanvasMain
 
     private static bool indexShowAll = false;
     private readonly List<EnemyListEntry> enemyListEntries = new List<EnemyListEntry>();
+    /// <summary>过滤结果的中转缓冲。复用同一个 List，免得每次换条件都产生垃圾。</summary>
+    private readonly List<UnitFilterIndexAsset.EnemyEntry> filterMatchedEnemies =
+        new List<UnitFilterIndexAsset.EnemyEntry>();
     private VirtualizedScrollGrid<EnemyListEntry> headIconGrid;
     private Coroutine loadEnemiesRoutine;
 
@@ -61,24 +69,24 @@ public class EnemyIndexCanvas : UICanvasMain
         LoadEnemies();
         UpdateBackground();
     }
-    public void LoadEnemies()
+    public void LoadEnemies(bool resetScrollPosition = true)
     {
         if (loadEnemiesRoutine != null) StopCoroutine(loadEnemiesRoutine);
-        loadEnemiesRoutine = StartCoroutine(LoadEnemiesRoutine());
+        loadEnemiesRoutine = StartCoroutine(LoadEnemiesRoutine(resetScrollPosition));
     }
 
-    private IEnumerator LoadEnemiesRoutine()
+    private IEnumerator LoadEnemiesRoutine(bool resetScrollPosition)
     {
         // 原先这里是 998 次 BundledAddressables.Exists 加上每个存在的敌人一次 LoadSync，
         // 全部压在进页的那一帧里。现在直接读索引。
         yield return UnitFilterIndex.EnsureBuilt();
 
+        CharacterFilterQuery.CollectEnemies(CharacterFilterSession.Enemy, filterMatchedEnemies, indexShowAll);
+
         enemyListEntries.Clear();
-        var allEnemies = UnitFilterIndex.Enemies;
-        for (int i = 0; i < allEnemies.Count; i++)
+        for (int i = 0; i < filterMatchedEnemies.Count; i++)
         {
-            var source = allEnemies[i];
-            if (source == null) continue;
+            var source = filterMatchedEnemies[i];
             enemyListEntries.Add(new EnemyListEntry
             {
                 Source = source,
@@ -89,11 +97,13 @@ public class EnemyIndexCanvas : UICanvasMain
         if (headIconGrid != null)
         {
             // 4 列 × 预载 10 行，一次 SetData 要在单帧里绑 100 多个条目，所以分帧。
-            yield return headIconGrid.SetDataStaggered(enemyListEntries, headIconBindPerFrame, true);
+            yield return headIconGrid.SetDataStaggered(enemyListEntries, headIconBindPerFrame, resetScrollPosition);
         }
 
         loadEnemiesRoutine = null;
-        ShowCertainCharacter("e002");
+        // 展示列表首项而不是写死的 e002：过滤之后 e002 很可能根本不在列表里，
+        // 那样详情面板会停在一个列表上看不到的敌人身上。
+        if (enemyListEntries.Count > 0) ShowCertainCharacter(enemyListEntries[0].Code);
     }
     public void ShowCertainCharacter(string char_code, bool resetAnimation=true)
     {
@@ -125,6 +135,31 @@ public class EnemyIndexCanvas : UICanvasMain
     public void InitializeButtons()
     {
         Animation_switch_btn.onClick.AddListener(SwitchAnimation);
+        if (Filter_btn != null) Filter_btn.onClick.AddListener(OpenCharacterFilter);
+    }
+
+    private void OpenCharacterFilter()
+    {
+        CharacterFilterBoard.Open(
+            transform,
+            this,
+            CharacterFilterSession.Enemy,
+            new CharacterFilterBoard.Options
+            {
+                // 敌人没有稀有度。
+                ShowRarityGroup = false,
+                // indexShowAll 开着时所有敌人都算已遭遇，这个开关就没意义了，
+                // 但仍然让它可点——玩家关掉调试开关后期望它还在。
+                AllowUnlockedToggle = true,
+                UseEnemySubTraitIcons = true,
+                TotalCount = UnitFilterIndex.Enemies.Count,
+                HitCounter = c => CharacterFilterQuery.CountEnemies(c, indexShowAll),
+            },
+            confirmed =>
+            {
+                CharacterFilterSession.Enemy.CopyFrom(confirmed);
+                LoadEnemies();
+            });
     }
     private void SwitchAnimation()
     {
