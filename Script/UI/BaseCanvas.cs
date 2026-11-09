@@ -334,6 +334,12 @@ public class BaseCanvas : UICanvasMain
     }
     public override IEnumerator OnEnter()
     {
+        // 过滤条件是跨页共享的静态状态，必须有一个明确的清空点，
+        // 否则就成了存档级的隐式状态——玩家上次筛的条件一直生效，
+        // 下次进图鉴发现只有几只猫，还不知道为什么。
+        // 这里是玩家离开「角色相关页面群」的时刻。
+        CharacterFilterSession.ResetAll();
+
         if (canvasSize.x <= 0f)
         {
             RectTransform canvasRect = GetComponent<RectTransform>();
