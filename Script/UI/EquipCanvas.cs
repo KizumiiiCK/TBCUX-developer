@@ -31,10 +31,13 @@ public class EquipCanvas : UICanvasMain
     }
 
     private GameObject mainCamera;
-    public int rality = 0;
     public int team_num = 0;
     private string[] char_codes = new string[13];
-    [SerializeField] private RalityOption ralityOption;
+    /// <summary>
+    /// 打开过滤面板。EquipCanvas 原先没有这个按钮，需要在预制体上新加一个。
+    /// 留空也能跑——只是玩家改不了过滤条件，列表恒为默认（稀有度 0 里已拥有的）。
+    /// </summary>
+    [SerializeField] private Button Filter_btn;
     [SerializeField] private Button GoToCatIndex_btn;
     [SerializeField] private EquipTeamSelectionPanel teamSelectionPanel;
     [SerializeField] private Image background;
@@ -58,6 +61,9 @@ public class EquipCanvas : UICanvasMain
     private string[] currentRestrictions;
     private LevelRestrictionHelper.RestrictionRules activeRestrictionRules;
     private readonly List<EquipListEntry> equipListEntries = new List<EquipListEntry>();
+    /// <summary>过滤结果的中转缓冲。复用同一个 List，免得每次换条件都产生垃圾。</summary>
+    private readonly List<UnitFilterIndexAsset.CatEntry> filterMatchedCats =
+        new List<UnitFilterIndexAsset.CatEntry>();
     private readonly Dictionary<string, int> displayTireByCharacter = new Dictionary<string, int>();
 
     /// <summary>按角色缓存的四阶图 + 耗费，第一次绑定到屏幕上时才凑。</summary>
@@ -92,7 +98,7 @@ public class EquipCanvas : UICanvasMain
         InitializeButtons();
         InitializeHeadIconGrid();
         UpdateBackground();
-        InitializeRalityOption();
+        ReloadFilteredCharacters();
         team_num = PlayerPrefs.GetInt(SelectionsSave.pref_teamnum, 0);
         char_codes = SelectionsSave.GetRow(team_num);
         BuildDisplayTireCacheFromTeam();
@@ -116,19 +122,18 @@ public class EquipCanvas : UICanvasMain
     //{
 
     //}
-    public void LoadCharatersFromRality(int R)
+    public void ReloadFilteredCharacters(bool resetScrollPosition = true)
     {
         if (isLoadingRarityCharacters) return;
         if (loadRarityRoutine != null) StopCoroutine(loadRarityRoutine);
-        loadRarityRoutine = StartCoroutine(LoadCharatersFromRalityRoutine(R, true));
+        loadRarityRoutine = StartCoroutine(ReloadFilteredCharactersRoutine(resetScrollPosition));
     }
 
-    private IEnumerator LoadCharatersFromRalityRoutine(int R, bool resetScrollPosition)
+    private IEnumerator ReloadFilteredCharactersRoutine(bool resetScrollPosition)
     {
         isLoadingRarityCharacters = true;
         if (headIconScrollRect != null) headIconScrollRect.enabled = false;
 
-        rality = R;
         displayTireByCharacter.Clear();
         BuildDisplayTireCacheFromTeam();
         // 和 equipListEntries 同生同死：两者都是按当时的 tire_unlocked 算出来的，
@@ -138,15 +143,16 @@ public class EquipCanvas : UICanvasMain
         // 第一次进页读一次索引资源（几毫秒），之后恒为空操作。
         yield return UnitFilterIndex.EnsureBuilt();
 
-        equipListEntries.Clear();
-        var allCats = UnitFilterIndex.Cats;
-        for (int i = 0; i < allCats.Count; i++)
-        {
-            var source = allCats[i];
-            if (source == null || source.rarity != R) continue;
+        // requireOwned: 编队页恒为「只看已获得」——没拥有的猫根本上不了场。
+        // 这个硬条件不写回共享条件，否则回到猫图鉴会发现「只看已获得」莫名被打开了。
+        CharacterFilterQuery.CollectCats(CharacterFilterSession.Cat, filterMatchedCats, requireOwned: true);
 
+        equipListEntries.Clear();
+        for (int i = 0; i < filterMatchedCats.Count; i++)
+        {
+            var source = filterMatchedCats[i];
             bool[] saveUnlocked = CharacterUpgradeSave.GetDetails(source.SaveId).tire_unlocked;
-            if (saveUnlocked == null || saveUnlocked.Length < 4 || !saveUnlocked[0]) continue;
+            if (saveUnlocked == null || saveUnlocked.Length < 4) continue;
 
             var unlocked = new bool[4];
             for (int t = 0; t < 4; t++)
@@ -187,24 +193,30 @@ public class EquipCanvas : UICanvasMain
             );
         }
         if (GoToCatIndex_btn != null) GoToCatIndex_btn.onClick.AddListener(OpenCatIndexFromEquip);
+        if (Filter_btn != null) Filter_btn.onClick.AddListener(OpenCharacterFilter);
     }
 
-    private void InitializeRalityOption()
+    private void OpenCharacterFilter()
     {
-        ralityOption = GetComponentInChildren<RalityOption>(true);
-        if (ralityOption != null)
-        {
-            ralityOption.Initialize(OnRalitySelected, 0);
-        }
-        else
-        {
-            LoadCharatersFromRality(0);
-        }
-    }
-
-    private void OnRalitySelected(int selectedRarity)
-    {
-        LoadCharatersFromRality(selectedRarity);
+        if (isLoadingRarityCharacters) return;
+        CharacterFilterBoard.Open(
+            transform,
+            this,
+            CharacterFilterSession.Cat,
+            new CharacterFilterBoard.Options
+            {
+                ShowRarityGroup = true,
+                // 编队页恒为「只看已获得」：Toggle 显示成开且禁用。
+                AllowUnlockedToggle = false,
+                UseEnemySubTraitIcons = false,
+                TotalCount = UnitFilterIndex.Cats.Count,
+                HitCounter = c => CharacterFilterQuery.CountCats(c, requireOwned: true),
+            },
+            confirmed =>
+            {
+                CharacterFilterSession.Cat.CopyFrom(confirmed);
+                ReloadFilteredCharacters();
+            });
     }
     private void OpenCatIndexFromEquip()
     {
@@ -324,16 +336,13 @@ public class EquipCanvas : UICanvasMain
         ShowSelectionList();
         MarkCharacters();
     }
-    public void MarkSelectedCharacter(string code, bool selecting=true)
+    /// <summary>
+    /// 刷新头像上的选中框。参数留着是因为调用点很多，但实际不需要——
+    /// 虚拟列表重绑可见项时会自己按队伍状态重算每个头像的选中态。
+    /// </summary>
+    public void MarkSelectedCharacter(string code, bool selecting = true)
     {
-        if (headIconGrid != null)
-        {
-            headIconGrid.RebindVisible();
-            return;
-        }
-
-        if (code == string.Empty || code == null) return;
-        if (rality != (code[0] - '0')) return;
+        headIconGrid?.RebindVisible();
     }
     private void ChangeTeam(bool after)
     {
@@ -457,7 +466,7 @@ public class EquipCanvas : UICanvasMain
     {
         // Unity 在 SetActive(false) 时会杀掉协程。如果上次是在分帧铺列表的中途
         // 被「打开图鉴页」打断的，列表就停在铺了一半的状态，
-        // 而 isLoadingRarityCharacters 还停在 true——之后所有 LoadCharatersFromRality 都会被它挡掉。
+        // 而 isLoadingRarityCharacters 还停在 true——之后所有 ReloadFilteredCharacters 都会被它挡掉。
         bool wasInterrupted = isLoadingRarityCharacters;
         if (wasInterrupted)
         {
@@ -476,7 +485,7 @@ public class EquipCanvas : UICanvasMain
             // 被打断过就重置滚动位置（列表本来就没铺完）；
             // 正常返回则保留，玩家是从某个角色点进图鉴的，回来应该还在那里。
             loadRarityRoutine = StartCoroutine(
-                LoadCharatersFromRalityRoutine(rality, wasInterrupted));
+                ReloadFilteredCharactersRoutine(wasInterrupted));
             yield return loadRarityRoutine;
         }
         else
@@ -514,26 +523,31 @@ public class EquipCanvas : UICanvasMain
     /// </summary>
     private int ComputeListSignature()
     {
-        var cats = UnitFilterIndex.Cats;
-        // 种子带上稀有度，否则不同稀有度的空列表指纹相同
-        int hash = 17 + rality * 31;
-        for (int i = 0; i < cats.Count; i++)
-        {
-            var source = cats[i];
-            if (source == null || source.rarity != rality) continue;
+        // 种子带上过滤条件本身：条件变了列表内容必然变，但逐项哈希有可能碰巧相同。
+        // 以前这里用的是 rality——混排之后「列表的稀有度」已经不存在了。
+        int hash = 17 + CharacterFilterSession.Cat.ContentHash() * 31;
 
+        CharacterFilterQuery.CollectCats(CharacterFilterSession.Cat, signatureBuffer, requireOwned: true);
+        for (int i = 0; i < signatureBuffer.Count; i++)
+        {
+            var source = signatureBuffer[i];
             bool[] saveUnlocked = CharacterUpgradeSave.GetDetails(source.SaveId).tire_unlocked;
-            if (saveUnlocked == null || saveUnlocked.Length < 4 || !saveUnlocked[0]) continue;
+            if (saveUnlocked == null || saveUnlocked.Length < 4) continue;
 
             int tierBits = 0;
             for (int t = 0; t < 4; t++)
             {
                 if (saveUnlocked[t]) tierBits |= 1 << t;
             }
-            unchecked { hash = hash * 31 + source.code.GetHashCode() * 16 + tierBits; }
+            // 稀有度要进哈希：混排之后不同稀有度可能有相同的 code。
+            unchecked { hash = hash * 31 + (source.rarity * 1000 + source.code.GetHashCode()) * 16 + tierBits; }
         }
         return hash;
     }
+
+    /// <summary>算指纹用的缓冲。和 filterMatchedCats 分开，免得算指纹时把正在用的列表冲掉。</summary>
+    private readonly List<UnitFilterIndexAsset.CatEntry> signatureBuffer =
+        new List<UnitFilterIndexAsset.CatEntry>();
 
     public override IEnumerator OnExit()
     {
