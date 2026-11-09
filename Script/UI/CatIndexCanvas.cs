@@ -16,15 +16,19 @@ public class CatIndexCanvas : UICanvasMain
     public int current_level = 1;
     public CharacterProficiency current_prof = null;
     private GameObject current_display_character;
-    private RalityOption ralityOption;
     [SerializeField] private Image[] Char_Rarity_Btns = new Image[4];
     [SerializeField] private Button Animation_switch_btn;
     [SerializeField] private Button Show_info_btn;
     [SerializeField] private Button GoToEquip_btn;
+    /// <summary>
+    /// 打开过滤面板。
+    ///
+    /// <para>
+    /// 字段名没改：它原本是「隐藏未拥有」按钮，过滤器把那个功能吸收了。
+    /// Unity 的 Inspector 引用按字段名存，改名会丢引用，而这个按钮在三个页面上都要重拖一次。
+    /// </para>
+    /// </summary>
     [SerializeField] private Button ToggleUnowned_btn;
-    [SerializeField] private Image ToggleUnowned_image;
-    [SerializeField] private Sprite ToggleShowUnowned_sprite;
-    [SerializeField] private Sprite ToggleHideUnowned_sprite;
     //Upgrade
     [SerializeField] private KiButton Upgrade_btn;
     private RewardName cateyeConsuming = RewardName.Cateye_EX;
@@ -119,7 +123,6 @@ public class CatIndexCanvas : UICanvasMain
     /// <summary>已经点过一次、正在等第二次确认。任何一次刷新（换角色/换稀有度/兑换完成）都会清掉。</summary>
     private bool legendExchangeArmed = false;
     private bool returnToEquipMode = false;
-    private bool showUnownedCharacters = true;
     private bool isLoadingRarityCharacters = false;
     private Coroutine loadRarityRoutine;
     private const string EquipCanvasPrefab = "EquipCanvas";
@@ -144,45 +147,40 @@ public class CatIndexCanvas : UICanvasMain
         baseCanvas=GameObject.Find("BaseCanvas").GetComponent<BaseCanvas>();
         InitializeVirtualizedHeadIconList();
         InitializeButtons();
-        InitializeRalityOption();
         InitializeBackgroundSwitcher();
         UpdateBackground();
-        LoadCharatersFromRality(0);
+        ReloadFilteredCharacters();
     }
 
-    public void LoadCharatersFromRality(int R)
+    /// <summary>
+    /// 按当前过滤条件重建列表。
+    /// </summary>
+    /// <param name="resetScrollPosition">
+    /// 条件变了就该回顶（列表内容已经不是同一批角色了），
+    /// 但从别的页面返回时要保住滚动位置。
+    /// </param>
+    public void ReloadFilteredCharacters(bool resetScrollPosition = true)
     {
         if (isLoadingRarityCharacters) return;
         if (loadRarityRoutine != null) StopCoroutine(loadRarityRoutine);
-        loadRarityRoutine = StartCoroutine(LoadCharatersFromRalityRoutine(R));
+        loadRarityRoutine = StartCoroutine(ReloadFilteredCharactersRoutine(resetScrollPosition));
     }
 
-    private IEnumerator LoadCharatersFromRalityRoutine(int R)
+    private IEnumerator ReloadFilteredCharactersRoutine(bool resetScrollPosition)
     {
         SetRarityLoadingState(true);
-        rality = R;
-        RefreshFrameUICurrenciesForRarity();
 
         // 第一次进页会在这里读一次索引资源（几毫秒），之后恒为空操作。
         // 原先是每个稀有度都要 1000 次 LoadSync 试探图标才能凑出列表。
         yield return UnitFilterIndex.EnsureBuilt();
 
-        currentListEntries.Clear();
-        var allCats = UnitFilterIndex.Cats;
-        for (int i = 0; i < allCats.Count; i++)
-        {
-            var entry = allCats[i];
-            if (entry == null || entry.rarity != R) continue;
-            if (!showUnownedCharacters &&
-                !CharacterUpgradeSave.GetDetails(entry.SaveId).tire_unlocked[0]) continue;
-            currentListEntries.Add(entry);
-        }
+        CharacterFilterQuery.CollectCats(CharacterFilterSession.Cat, currentListEntries);
 
         if (virtualListReady)
         {
             // 分帧绑定：首屏同步，其余逐帧补。整个过程里 ScrollRect 是关的
             // （SetRarityLoadingState），玩家滚不动，不会看到铺到一半的列表。
-            yield return headIconGrid.SetDataStaggered(currentListEntries, headIconBindPerFrame, true);
+            yield return headIconGrid.SetDataStaggered(currentListEntries, headIconBindPerFrame, resetScrollPosition);
         }
 
         loadRarityRoutine = null;
@@ -190,11 +188,14 @@ public class CatIndexCanvas : UICanvasMain
         SetRarityLoadingState(false);
         if (currentListEntries.Count > 0)
         {
+            // 过滤后列表里稀有度是混排的，该展示哪一只只能看首项。
+            // RefreshFrameUICurrenciesForRarity 不在这里调：顶栏货币跟的是
+            // 「当前展示角色的稀有度」，由 ShowCertainCharacter 负责。
             var first = currentListEntries[0];
             ShowCertainCharacter(first.rarity, first.code);
             ShowCertainCharInTire(current_tire);
         }
-        // 空稀有度时上面两步不会跑，按钮状态得在这里兜一次
+        // 空列表时上面两步不会跑，按钮状态得在这里兜一次
         RefreshLegendExchangeButton();
     }
 
@@ -316,29 +317,36 @@ public class CatIndexCanvas : UICanvasMain
         EvolveComfirmCanvas.SetController(this);
         Show_info_btn.onClick.AddListener(InfoBoardDisplay);
         if (GoToEquip_btn != null) GoToEquip_btn.onClick.AddListener(OpenEquipFromCatIndex);
-        if (ToggleUnowned_btn != null) ToggleUnowned_btn.onClick.AddListener(ToggleUnownedCharacters);
+        if (ToggleUnowned_btn != null) ToggleUnowned_btn.onClick.AddListener(OpenCharacterFilter);
         if (LegendExchange_btn != null) LegendExchange_btn.onClick.AddListener(OnLegendExchangeClicked);
         if (Talent_btn != null) Talent_btn.onClick.AddListener(OnTalentClicked);
         // 普通 Button 没有自带 label，文字框没在 Inspector 里指就自己往子物体找一个。
         if (LegendExchange_text == null && LegendExchange_btn != null)
             LegendExchange_text = LegendExchange_btn.GetComponentInChildren<TMP_Text>(true);
-        RefreshUnownedToggleVisual();
         CacheLegendExchangeTexts();
         RefreshLegendExchangeButton();
     }
 
-    private void ToggleUnownedCharacters()
+    private void OpenCharacterFilter()
     {
         if (isLoadingRarityCharacters) return;
-        showUnownedCharacters = !showUnownedCharacters;
-        RefreshUnownedToggleVisual();
-        LoadCharatersFromRality(rality);
-    }
-
-    private void RefreshUnownedToggleVisual()
-    {
-        if (ToggleUnowned_image == null) return;
-        ToggleUnowned_image.sprite = showUnownedCharacters ? ToggleShowUnowned_sprite : ToggleHideUnowned_sprite;
+        CharacterFilterBoard.Open(
+            transform,
+            this,
+            CharacterFilterSession.Cat,
+            new CharacterFilterBoard.Options
+            {
+                ShowRarityGroup = true,
+                AllowUnlockedToggle = true,
+                UseEnemySubTraitIcons = false,
+                TotalCount = UnitFilterIndex.Cats.Count,
+                HitCounter = c => CharacterFilterQuery.CountCats(c),
+            },
+            confirmed =>
+            {
+                CharacterFilterSession.Cat.CopyFrom(confirmed);
+                ReloadFilteredCharacters();
+            });
     }
 
     private void SetRarityLoadingState(bool loading)
@@ -354,25 +362,6 @@ public class CatIndexCanvas : UICanvasMain
         FrameUI.OpenPage(EquipCanvasPrefab, null, null, FrameUIDisplayer.DoorAction.None);
     }
 
-    private void InitializeRalityOption()
-    {
-        ralityOption = GetComponentInChildren<RalityOption>(true);
-        // if (ralityOption != null)
-        if (ralityOption != null)
-        {
-            ralityOption.Initialize(OnRalitySelected, 0);
-        }
-        else
-        {
-            LoadCharatersFromRality(0);
-        }
-    }
-
-    private void OnRalitySelected(int selectedRarity)
-    {
-        if (isLoadingRarityCharacters) return;
-        LoadCharatersFromRality(selectedRarity);
-    }
     private void SwitchAnimation()
     {
         if (current_display_character == null) return;
@@ -730,11 +719,11 @@ public class CatIndexCanvas : UICanvasMain
         {
             // Unity 在 SetActive(false) 时会杀掉协程。如果上次是在分帧铺列表的中途
             // 被「打开编队页」打断的，isLoadingRarityCharacters 会永远停在 true，
-            // 而它是 ShowCertainCharacter / ShowCertainCharInTire / LoadCharatersFromRality
+            // 而它是 ShowCertainCharacter / ShowCertainCharInTire / ReloadFilteredCharacters
             // 的总闸，整页就彻底点不动了。这里负责把它救回来。
             SetRarityLoadingState(false);
             loadRarityRoutine = null;
-            LoadCharatersFromRality(rality);
+            ReloadFilteredCharacters(false);
             yield break;
         }
 
