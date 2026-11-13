@@ -12,6 +12,7 @@ public class EmotionEmoji : MonoBehaviour
     private const float ScaleEdgeSeconds = 0.25f;
 
     private Transform positioner;
+    private SpriteRenderer bubble;
     private SpriteRenderer icon;
     private Coroutine lifeRoutine;
     private Action<EmotionEmoji> onFinished;
@@ -42,6 +43,19 @@ public class EmotionEmoji : MonoBehaviour
         onFinished = finished;
         gameObject.SetActive(true);
         lifeRoutine = StartCoroutine(LifeRoutine(duration));
+    }
+
+    /// <summary>
+    /// 排序基数。所有表情用的是同一份预制体、同一组 order，
+    /// 重叠时谁盖谁全由 Unity 的兜底规则决定，看起来就是乱穿插。
+    /// 生成方每次递增基数，后生成的整体盖在先生成的上面；
+    /// 底板 +1、图标 +2，保证同一个表情内部图标永远在底板之上。
+    /// </summary>
+    public void SetSortingBase(int baseOrder)
+    {
+        CacheRefs();
+        if (bubble != null) bubble.sortingOrder = baseOrder + 1;
+        if (icon != null) icon.sortingOrder = baseOrder + 2;
     }
 
     public void RecycleNow()
@@ -101,6 +115,14 @@ public class EmotionEmoji : MonoBehaviour
         {
             Transform found = transform.Find("positioner");
             if (found != null) positioner = found;
+        }
+
+        if (bubble == null)
+        {
+            Transform bg = positioner != null
+                ? positioner.Find("emojiBG")
+                : transform.Find("positioner/emojiBG");
+            if (bg != null) bubble = bg.GetComponent<SpriteRenderer>();
         }
 
         if (icon == null)

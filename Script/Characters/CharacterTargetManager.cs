@@ -74,6 +74,15 @@ public class CharacterTargetManager : MonoBehaviour
     // 表情播放失败时的重试间隔：保证冷却闸门在资源缺失时依然拦住全场压力统计。
     private const float EmotionSpawnFailRetrySeconds = 1f;
 
+    /// <summary>
+    /// 表情在 "UI" 排序层上占的 order 窗口（1~10，每个表情占 2 格、五个一轮）。
+    /// 必须回绕不能无限递增：同层还住着状态条（StatusBar.prefab，已移到 11~20 波段），
+    /// 涨上去就会永久盖住它。同时存活的表情远少于 5 个（每角色 4~11 秒冷却），
+    /// 回绕时旧表情早已回收，实际不会撞。
+    /// </summary>
+    private const int EmojiSortingWindow = 10;
+    private int emojiSortingCursor;
+
     private readonly Dictionary<Character, EmotionRuntimeState> emotionStates = new Dictionary<Character, EmotionRuntimeState>(256);
     private readonly Queue<EmotionEmoji> emojiPool = new Queue<EmotionEmoji>(16);
     private Sprite[][] emotionSpritesByState;
@@ -966,6 +975,8 @@ public class CharacterTargetManager : MonoBehaviour
         Vector3 scale = emoji.transform.localScale;
         scale.x = character.IsCat() ? 1f : -1f;
         emoji.transform.localScale = scale;
+        emoji.SetSortingBase(emojiSortingCursor);
+        emojiSortingCursor = (emojiSortingCursor + 2) % EmojiSortingWindow;
         emoji.Show(icon, character.topPositionY + 3, EmotionLifeSeconds, RecycleEmoji);
         return true;
     }
@@ -1304,6 +1315,7 @@ public class CharacterTargetManager : MonoBehaviour
         emotionStates.Clear();
         catEmotionTick = new TeamEmotionTickContext();
         enemyEmotionTick = new TeamEmotionTickContext();
+        emojiSortingCursor = 0;
         cumulativeCatSpawnPower = 0f;
         cumulativeEnemySpawnPower = 0f;
         battleStartTime = Time.time;
