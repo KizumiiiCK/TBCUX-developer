@@ -49,6 +49,12 @@ public class AffectByStrategy : PassiveSkill
                 reason = StrategyDowngrade.ReloadTooShort;
                 return StrategyConfig.Standard;
             }
+            // 带驱动型被动的单位拿不到进攻档的正收益，见 <see cref="HasAnimationDrive"/>。
+            if (HasAnimationDrive(character))
+            {
+                reason = StrategyDowngrade.AnimationDriven;
+                return StrategyConfig.Standard;
+            }
         }
         else if (requested == StrategyConfig.Defense && IsFrontline(character))
         {
@@ -69,6 +75,25 @@ public class AffectByStrategy : PassiveSkill
     /// </summary>
     private static bool IsSupport(Character character) =>
         character != null && character.career != null && character.career.Supporter;
+
+    /// <summary>
+    /// 带驱动型被动（AnimationDrivingPassive：Practician / ZombieDiveAddon）。
+    ///
+    /// 这类单位拿不到进攻档的正收益，因为两者正好抢同一个钩子：
+    /// strategic 是 IsEliteUnit 时硬塞在数据 abilities 之前装的（CharacterLifeCycle），
+    /// 所以 AffectByStrategy 恒先于 Practician 分发。OnAfterKB 里顺序是：
+    /// 本被动先 StartMove(Pursue) → Practician.SpecialAttack 后起驱动并置 externalAnimControl
+    /// → 下一帧 Pursue 的 ShouldAbortMove 为真、直接 yield break。
+    /// 而 Practician.OnAfterKB 是无条件放特殊攻击的（不看 stack），于是「被击退后追击
+    /// + 充能返还」这条唯一的正收益对它们永远不会生效，只剩下 0.67 的控场衰减。
+    ///
+    /// 这是承认的设计取舍：不去动 Practician 自身手感（改它会溢出到 13 个非精英单位），
+    /// 也不给驱动打断的追击发安慰奖，而是直接把这类单位挡在进攻档外，
+    /// 和 Reload 太短的处理一致——不留「看起来有收益实际没有」的选项。
+    /// 当前命中：30471 / 30472（50001 已被 Reload&lt;40 先挡下）。
+    /// </summary>
+    private static bool HasAnimationDrive(Character character) =>
+        character != null && character.GetPassive<AnimationDrivingPassive>() != null;
 
     private void ApplyStrategy(Character character, Trigger trigger)
     {

@@ -14,6 +14,8 @@ public enum StrategyDowngrade
     ReloadTooShort = 2,
     /// <summary>防御型仍处在防御档（保留触发率加成），但不执行后撤。</summary>
     FrontlineNoRetreat = 3,
+    /// <summary>带驱动型被动（如 Practician），进攻档的追击永远会被驱动打断，已降为标准。</summary>
+    AnimationDriven = 4,
 }
 
 /// <summary>
