@@ -108,10 +108,16 @@ public class AffectByStrategy : PassiveSkill
     /// 切档重刷有可能落在攻击动画中间，而攻击段用的是 atkInfos[step].ATKRange；
     /// 这时候复位索敌范围会改掉这一击的命中范围。攻击结束时 FinishAttack 本来就会复位，
     /// 所以直接跳过即可。（旧的三个触发点都不在攻击中，ExitAttack 是先置 onATK=false 再发钩子的。）
+    ///
+    /// 驱动型被动（AnimationDrivingPassive，如 Practician）同样要排除，而且光看 onATK 是拦不住的：
+    /// 驱动开始前 ExitAttack 已经把 onATK 置 false，但 DriveRoutine 里自己改了范围
+    /// （Practician 改成 |intensity|，30471 是 820，比它自己的 DetectionRange=415 大一倍，这是特殊攻击的卖点）。
+    /// 此时复位会把范围按回 415 并立刻 RefreshTargetsForCharacter，直接削掉这一击的覆盖。
+    /// 驱动期的范围归驱动管，OnDriveEnd 本来就会复位。
     /// </summary>
     private static void ResetStanceRange(Character character)
     {
-        if (character.IsOnAttack()) return;
+        if (character.IsOnAttack() || character.IsExternalAnimControlled()) return;
         character.ResetAttackRangeToDetection();
     }
 
