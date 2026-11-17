@@ -2,9 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class UnitDeployer : MonoBehaviour
+public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
 {
     // UI elements
     [SerializeField] private Image Proficiency_Mark;
@@ -39,10 +40,140 @@ public class UnitDeployer : MonoBehaviour
     private int timeWrapperBoostsLeft;
     private bool timeWrapperCycleStarted;
 
+    // ===== 长按武装自动放置 =====
+    // 高难度下炮灰单位可能每 2 秒就要点一次，长按 1 秒就让它自己放。
+    private const float AutoHoldSeconds = 1f;
+    // 按压缩放：按下先跳到 PressStartScale（看得见），再涨到 PressMaxScale（表进度）。
+    // 放大后溢出会被右邻格子盖住，已确认接受——调格子尺寸/间距来收尾，
+    // 所以这里绝不能用 SetAsLastSibling() 提权：SetupCatDeployersNormal 靠
+    // Deployers.GetChild(i) 按索引发单位，而 ExitPlot 会二次调用它，改顺序会让格子错位。
+    private const float PressStartScale = 1.05f;
+    private const float PressMaxScale = 1.2f;
+    private const float ReleaseSeconds = 0.1f;
+
+    private bool autoArmed;
+    private bool pressActive;
+    private float pressHeldSeconds;
+    private float pressVisualScale = 1f;
+    private Vector3 baseScale = Vector3.one;
+    /// <summary>本次点击已被拦截（长按武装 / 武装期间取消），随后的 Button.onClick 不要真的放置。</summary>
+    private bool suppressClick;
+    private Color shadeOriginalColor = new Color(0f, 0f, 0f, 0.5882353f);
+    private static readonly Color AutoShadeGold = new Color(1f, 0.84f, 0.25f, 0.5882353f);
+    private static readonly Color AutoCostGold = new Color(1f, 0.84f, 0.25f);
+
+    public bool IsAutoArmed => autoArmed;
+
     // Start is called before the first frame update
     void Start()
     {
         EnsureLevelControllerReference();
+    }
+
+    private void Awake()
+    {
+        // 必须在 Awake 缓存：SetupDeployer / OnDisable 都会拿它复位缩放，
+        // 而前者可能在外层先于 Start 执行。
+        baseScale = transform.localScale;
+        if (blackShade != null) shadeOriginalColor = blackShade.color;
+    }
+
+    // ===== 长按与缩放反馈 =====
+    // 必须用 Update + unscaledDeltaTime：固定步长下暂停（timeScale=0）根本不跑，
+    // 2 倍速时又会把 1 秒变成 0.5 秒。
+    private void Update()
+    {
+        UpdatePressVisual();
+    }
+
+    private void UpdatePressVisual()
+    {
+        // 暂停（timeScale=0）与剧情（isPloting）期间不接受长按：不要在暂停菜单里把格子武装起来。
+        if (pressActive && (Time.timeScale <= 0.1f || (LI != null && LI.isPloting)))
+        {
+            pressActive = false;
+            pressHeldSeconds = 0f;
+        }
+
+        if (pressActive)
+        {
+            pressHeldSeconds += Time.unscaledDeltaTime;
+            float t = Mathf.Clamp01(pressHeldSeconds / AutoHoldSeconds);
+            pressVisualScale = Mathf.Lerp(PressStartScale, PressMaxScale, t);
+        }
+        else if (pressVisualScale <= 1f)
+        {
+            // 静止时不碰 transform，避免每帧白写一次 localScale。
+            return;
+        }
+        else
+        {
+            pressVisualScale = Mathf.MoveTowards(
+                pressVisualScale, 1f, (PressMaxScale - 1f) * Time.unscaledDeltaTime / ReleaseSeconds);
+        }
+        transform.localScale = baseScale * pressVisualScale;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        suppressClick = false;
+        if (!deployEnabled) return;
+        pressActive = true;
+        pressHeldSeconds = 0f;
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (!pressActive) return;
+        pressActive = false;
+
+        if (pressHeldSeconds >= AutoHoldSeconds)
+        {
+            // 长按满：切换自动。不立即放置，给玩家一个后悔窗口。
+            SetAutoArmed(!autoArmed);
+            suppressClick = true;
+            return;
+        }
+
+        // 武装期间点击 = 取消，即使此刻恰好可放置也不放：
+        // 自动模式下玩家本来就不需要手动放，一致性比“点了一下就放”重要。
+        // 注意这里不能靠 btn.interactable 拦：自动期间它绝大多数时间都是 false，
+        // 而 Button 在 interactable=false 时根本不处理指针事件（这正是取消点击能进来的原因），
+        // 所以拦截只能落在 Deploy() 里。
+        if (autoArmed)
+        {
+            SetAutoArmed(false);
+            suppressClick = true;
+        }
+    }
+
+    /// <summary>按住后拖出格子：放弃长按，但不取消已武装的自动。</summary>
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        pressActive = false;
+        pressHeldSeconds = 0f;
+    }
+
+    private void OnDisable()
+    {
+        pressActive = false;
+        pressHeldSeconds = 0f;
+        pressVisualScale = 1f;
+        transform.localScale = baseScale;
+        suppressClick = false;
+        SetAutoArmed(false);
+    }
+
+    private void SetAutoArmed(bool armed)
+    {
+        if (autoArmed == armed) return;
+        autoArmed = armed;
+        // 遮罩颜色：黑是冷却幕，金是自动装填中。alpha 保持预制体原值，
+        // 冷却槽程的可读性不受影响。
+        if (blackShade != null) blackShade.color = armed ? AutoShadeGold : shadeOriginalColor;
+        // 待命且钱不够时遮罩是隐形的（fillAmount 已经回 0），
+        // 只能靠花费文字的颜色告诉玩家“自动还开着，在等钱”。
+        if (cost_txt != null) MoneyColor(cachedEnoughMoney);
     }
     private void FixedUpdate()
     {
@@ -75,10 +206,20 @@ public class UnitDeployer : MonoBehaviour
             cachedDeployAvailable = canDeploy;
             DeployAvailable(canDeploy);
         }
+        // 自动放置：直接用刚刚算好的 canDeploy，不另写一套条件。
+        // 人口满时不需特判：Deploy() 先查 CanDeployACat() 再 DeployCost()，不会白扣钱。
+        if (autoArmed && canDeploy) DeployInternal();
     }
     public void SetupDeployer(string code, int treasureCount, int proficency, int teambonus, int forceLevel = -1, float costMultiplier = 1f)
     {
         EnsureLevelControllerReference();
+        // 重设格子（含 ExitPlot 后的二次调用）必须清掉自动：上一轮的自动不该跟到新单位身上。
+        SetAutoArmed(false);
+        pressActive = false;
+        pressHeldSeconds = 0f;
+        pressVisualScale = 1f;
+        suppressClick = false;
+        if (baseScale != Vector3.zero) transform.localScale = baseScale;
         btn = GetComponent<Button>();
         if (deployPanel == null) deployPanel = GetComponent<KiPanel>();
         catBasePosition = GameObject.Find("CatBase").transform.position;
@@ -262,12 +403,32 @@ public class UnitDeployer : MonoBehaviour
     public void GuestMark() => isGuest = true;
     public void LockByRestriction()
     {
+        // 被限制锁住的格子不能留在自动状态：deployEnabled=false 之后 FixedUpdate 不再跑，
+        // 自动会静默地永远等下去，而金色又还亮着，看起来像卡了。
+        SetAutoArmed(false);
+        pressActive = false;
+        pressHeldSeconds = 0f;
         deployEnabled = false;
         if (btn == null) btn = GetComponent<Button>();
         if (btn != null) btn.interactable = false;
         if (blackShade != null) blackShade.fillAmount = 1f;
     }
+    /// <summary>Button.onClick 入口。只在这里拦点击：长按/取消排掉的点击不能真的放。
+    /// 自动走 <see cref="DeployInternal"/>，不然下面那句 autoArmed 判断会把自动永远拦死。</summary>
     private void Deploy()
+    {
+        // 本次点击已经被长按/取消逻辑拦截了，别再放一个。
+        if (suppressClick)
+        {
+            suppressClick = false;
+            return;
+        }
+        // 武装期间不手动放置：取消统一走点击，避免“想取消结果放了一个”。
+        if (autoArmed) return;
+        DeployInternal();
+    }
+
+    private void DeployInternal()
     {
         if (!EnsureLevelControllerReference()) return;
         if (LI.isPloting) return;
@@ -342,6 +503,12 @@ public class UnitDeployer : MonoBehaviour
     }
     private void MoneyColor(bool enough)
     {
+        // 武装期间固定金色，表达“自动开着，钱一到就放”。
+        if (autoArmed && cost_txt != null)
+        {
+            if (cost_txt.color != AutoCostGold) cost_txt.color = AutoCostGold;
+            return;
+        }
         Color targetColor = enough ? Color.white : Color.red;
         if (cost_txt.color == targetColor) return;
         cost_txt.color = targetColor;
