@@ -26,6 +26,8 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     [SerializeField] private KiPanel deployPanel;
     [SerializeField] private Image blackShade;
     [SerializeField] private TMP_Text cost_txt;
+    /// <summary>放置音效。不填就在 Awake 里自取本体上的 AudioSource。</summary>
+    [SerializeField] private AudioSource deploySfx;
     /// <summary>可选：出战格子上的等级显示。不填就只是不显示，其余照常。</summary>
     [SerializeField] private TMP_Text level_txt;
     private LevelController LI;
@@ -59,8 +61,9 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     /// <summary>本次点击已被拦截（长按武装 / 武装期间取消），随后的 Button.onClick 不要真的放置。</summary>
     private bool suppressClick;
     private Color shadeOriginalColor = new Color(0f, 0f, 0f, 0.5882353f);
-    private static readonly Color AutoShadeGold = new Color(1f, 0.84f, 0.25f, 0.5882353f);
-    private static readonly Color AutoCostGold = new Color(1f, 0.84f, 0.25f);
+    // 淡蓝（#00FFFF）而不是金色：战场上暖色元素太多，金色淹在里面认不出来。
+    private static readonly Color AutoShadeCyan = new Color(0f, 1f, 1f, 0.5882353f);
+    private static readonly Color AutoCostCyan = new Color(0f, 1f, 1f);
 
     public bool IsAutoArmed => autoArmed;
 
@@ -76,6 +79,10 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
         // 而前者可能在外层先于 Start 执行。
         baseScale = transform.localScale;
         if (blackShade != null) shadeOriginalColor = blackShade.color;
+        // 放置音效改由脚本播（原来是预制体 Button.m_OnClick 上的一条 AudioSource.Play 持久化调用）。
+        // 持久化调用在运行时监听器之前执行且不关心结果，所以钱不够/人口满的点击也会响一声；
+        // 收进代码后手动和自动共用同一条路径，那个缺陷也一并消失。
+        if (deploySfx == null) deploySfx = GetComponent<AudioSource>();
     }
 
     // ===== 长按与缩放反馈 =====
@@ -98,8 +105,24 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
         if (pressActive)
         {
             pressHeldSeconds += Time.unscaledDeltaTime;
-            float t = Mathf.Clamp01(pressHeldSeconds / AutoHoldSeconds);
-            pressVisualScale = Mathf.Lerp(PressStartScale, PressMaxScale, t);
+            if (pressHeldSeconds >= AutoHoldSeconds)
+            {
+                // 按满就立刻生效，不等松手：都长按到这份上了，意图已经很明确。
+                // 先置 pressActive=false，于是缩放立刻回弹，而且玩家真正松手时
+                // OnPointerUp 会被开头那句 !pressActive 直接退掉，
+                // 不会把这次松手误认为“武装期间的点击”而把刚武装的状态取消。
+                pressActive = false;
+                pressHeldSeconds = 0f;
+                SetAutoArmed(!autoArmed);
+                // 松手那一下仍会触发 Button.onClick，必须拦。
+                // 解除武装的场景里 autoArmed 已经是 false，Deploy() 里那道门拦不住，只能靠这个标志。
+                suppressClick = true;
+            }
+            else
+            {
+                float t = Mathf.Clamp01(pressHeldSeconds / AutoHoldSeconds);
+                pressVisualScale = Mathf.Lerp(PressStartScale, PressMaxScale, t);
+            }
         }
         else if (pressVisualScale <= 1f)
         {
@@ -124,16 +147,9 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
 
     public void OnPointerUp(PointerEventData eventData)
     {
+        // 长按满 1 秒那一帧已经把 pressActive 置 false 并完成武装了，这里直接退。
         if (!pressActive) return;
         pressActive = false;
-
-        if (pressHeldSeconds >= AutoHoldSeconds)
-        {
-            // 长按满：切换自动。不立即放置，给玩家一个后悔窗口。
-            SetAutoArmed(!autoArmed);
-            suppressClick = true;
-            return;
-        }
 
         // 武装期间点击 = 取消，即使此刻恰好可放置也不放：
         // 自动模式下玩家本来就不需要手动放，一致性比“点了一下就放”重要。
@@ -168,9 +184,9 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     {
         if (autoArmed == armed) return;
         autoArmed = armed;
-        // 遮罩颜色：黑是冷却幕，金是自动装填中。alpha 保持预制体原值，
+        // 遮罩颜色：黑是冷却幕，淡蓝是自动装填中。alpha 保持预制体原值，
         // 冷却槽程的可读性不受影响。
-        if (blackShade != null) blackShade.color = armed ? AutoShadeGold : shadeOriginalColor;
+        if (blackShade != null) blackShade.color = armed ? AutoShadeCyan : shadeOriginalColor;
         // 待命且钱不够时遮罩是隐形的（fillAmount 已经回 0），
         // 只能靠花费文字的颜色告诉玩家“自动还开着，在等钱”。
         if (cost_txt != null) MoneyColor(cachedEnoughMoney);
@@ -469,6 +485,9 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
             }
         }
         DeployAvailable(false);
+        // 音效放在所有早退检查之后：钱不够/人口满的点击不再白响一声。
+        // 自动放置走的也是这条路，所以手动和自动的反馈完全一致。
+        PlatformAudio.PlaySfx(deploySfx);
         if (isGuest) { gameObject.SetActive(false); }
         if (!identity.IsOpposite) LI.RecordProficency_Deploy(identity.CharacterCode);
     }
@@ -503,10 +522,10 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     }
     private void MoneyColor(bool enough)
     {
-        // 武装期间固定金色，表达“自动开着，钱一到就放”。
+        // 武装期间固定淡蓝，表达“自动开着，钱一到就放”。
         if (autoArmed && cost_txt != null)
         {
-            if (cost_txt.color != AutoCostGold) cost_txt.color = AutoCostGold;
+            if (cost_txt.color != AutoCostCyan) cost_txt.color = AutoCostCyan;
             return;
         }
         Color targetColor = enough ? Color.white : Color.red;
