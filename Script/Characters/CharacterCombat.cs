@@ -505,6 +505,19 @@ public abstract partial class Character
         ss.BeginSurgeAttack(this, level, mini, dis, DMG, traits, subtraits, EffectiveAgainstCareer, EffectiveDre, enemyEffect, atkTypes, delayFrames);
     }
     /// <summary>
+    /// 在身前 dis（1/100 世界单位，跟 surge 一致）处放一发爆炸波。
+    /// level 是爆炸次数；每次爆炸内部还有三段向外扩张的判定，详见 ExplodeUnit。
+    /// </summary>
+    public void Explode_Attack(int level, int dis, float DMG, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
+    {
+        GameObject euPrefab = BundledAddressables.LoadSync<GameObject>(
+            IsCat() ? "Units/Cat Units/explodeunit" : "Units/Enemy Units/explodeunit");
+        if (euPrefab == null) return;
+        ExplodeUnit ee = Instantiate(euPrefab, transform.position, Quaternion.identity).GetComponent<ExplodeUnit>();
+        CharacterTargetManager.Instance.RegisterProjectile(ee);
+        ee.BeginExplodeAttack(this, level, dis, DMG, traits, subtraits, EffectiveAgainstCareer, EffectiveDre, enemyEffect, atkTypes);
+    }
+    /// <summary>
     /// 这个单位一整套攻击的总强度：atkInfos 各段攻击力的<b>绝对值</b>之和，乘战斗数值倍率，再乘攻击力增益。
     /// <para>
     /// 取绝对值是因为治疗段的 ATK 存的是负数（Friendly=1 的那一段，如 -128）。按原值相加的话，

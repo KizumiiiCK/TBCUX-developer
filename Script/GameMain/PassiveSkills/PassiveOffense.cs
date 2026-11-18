@@ -359,6 +359,22 @@ public class MiniSurge : PassiveSkill
     }
 }
 /// <summary>
+/// 爆炸波。probability = 触发几率(%)，duration = 爆炸次数，
+/// intensity = 在身前的生成位置（1/100 世界单位，跟 surge 一致）。
+/// 和 surge 不同的是这个位置<b>不随机</b>：爆炸的三段判定本身已经有范围梯度了，
+/// 再叠一层落点随机会让实战表现雾得没法调。
+/// </summary>
+public class Explode : PassiveSkill
+{
+    public override void OnAfterAttack(Character character, float dmg, List<CharacterEffect> ces, List<AttackType> types)
+    {
+        if (Triggered())
+        {
+            character.Explode_Attack(duration, intensity, dmg, ces, types);
+        }
+    }
+}
+/// <summary>
 /// 死亡时在身前放一发 Surge（「亡魂」）。
 /// probability = 触发几率(%)，duration = Surge 等级，intensity = 生成距离上限，
 /// 单位和 surge / miniSurge 一样是 1/100 世界单位，实际落点在 [intensity/2, intensity) 里随机。
