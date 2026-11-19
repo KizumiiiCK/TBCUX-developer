@@ -54,8 +54,6 @@ public class CharacterTargetManager : MonoBehaviour
 
     // 不可被检测角色（例如遁地潜行中的僵尸）
     private HashSet<Character> undetectableCharacters = new HashSet<Character>();
-    // 拥有死亡标记的角色
-    private HashSet<Character> deathMarkedCharacters = new HashSet<Character>();
     
     // 缓存：避免每帧重新分配
     private List<Character> tempTargets = new List<Character>();
@@ -185,7 +183,6 @@ public class CharacterTargetManager : MonoBehaviour
         attackRanges.Remove(character);
         friendlyModes.Remove(character);
         undetectableCharacters.Remove(character);
-        deathMarkedCharacters.Remove(character);
         emotionStates.Remove(character);
         RecycleEmojisOn(character);
     }
@@ -240,7 +237,6 @@ public class CharacterTargetManager : MonoBehaviour
         // 清理攻击范围数据（投射物不使用Friendly）
         attackRanges.Remove(projectile);
         undetectableCharacters.Remove(projectile);
-        deathMarkedCharacters.Remove(projectile);
     }
     
     /// <summary>
@@ -310,44 +306,6 @@ public class CharacterTargetManager : MonoBehaviour
             result.Add(character);
         }
         return result;
-    }
-
-    public void RegisterDeathMarkedCharacter(Character character)
-    {
-        if (character == null) return;
-        deathMarkedCharacters.Add(character);
-    }
-
-    public void UnregisterDeathMarkedCharacter(Character character)
-    {
-        if (character == null) return;
-        deathMarkedCharacters.Remove(character);
-    }
-
-    public List<Character> GetDeathMarkedCharacters()
-    {
-        List<Character> result = new List<Character>();
-        foreach (Character character in deathMarkedCharacters)
-        {
-            if (character == null) continue;
-            if (!character.gameObject.activeInHierarchy) continue;
-            result.Add(character);
-        }
-        return result;
-    }
-
-    public int FillDeathMarkedCharacters(List<Character> buffer, Character exclude = null)
-    {
-        if (buffer == null) return 0;
-        buffer.Clear();
-        foreach (Character character in deathMarkedCharacters)
-        {
-            if (character == null) continue;
-            if (character == exclude) continue;
-            if (!character.gameObject.activeInHierarchy) continue;
-            buffer.Add(character);
-        }
-        return buffer.Count;
     }
 
     /// <summary>
@@ -550,7 +508,6 @@ public class CharacterTargetManager : MonoBehaviour
         enemyWaves.RemoveAll(w => w == null);
         catSurges.RemoveAll(s => s == null);
         enemySurges.RemoveAll(s => s == null);
-        deathMarkedCharacters.RemoveWhere(c => c == null || c.gameObject == null || !c.gameObject.activeInHierarchy);
         undetectableCharacters.RemoveWhere(c => c == null || c.gameObject == null || !c.gameObject.activeInHierarchy);
         if (catTower == null || !catTower.gameObject) catTower = null;
         if (dogeTower == null || !dogeTower.gameObject) dogeTower = null;
@@ -1311,7 +1268,6 @@ public class CharacterTargetManager : MonoBehaviour
         attackRanges.Clear();
         friendlyModes.Clear();
         undetectableCharacters.Clear();
-        deathMarkedCharacters.Clear();
         emotionStates.Clear();
         catEmotionTick = new TeamEmotionTickContext();
         enemyEmotionTick = new TeamEmotionTickContext();

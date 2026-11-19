@@ -507,14 +507,34 @@ public abstract partial class Character
     /// <summary>
     /// 在身前 dis（1/100 世界单位，跟 surge 一致）处放一发爆炸波。
     /// level 是爆炸次数；每次爆炸内部还有三段向外扩张的判定，详见 ExplodeUnit。
+    /// <para>
+    /// oppositeFaction：生成<b>对方阵营</b>的爆波。阵营完全由预制体 Tag 经 IsCat() 决定
+    /// （RegisterProjectile 和 RefreshTargetsForProjectile 都只看这个），所以这里只需要换个预制体。
+    /// 死亡标记用它：猫死了炸猫、敌死了炸敌。
+    /// </para>
+    /// <para>
+    /// pureDamage：不带属性/特性/职业克制/附带 debuff 的纯伤害爆波。
+    /// traits 为 null 时 AreCorrespondingTraits 返回 false，于是：
+    /// 伤害照落（TakeDMG 在 ApplyOnHitEffectsThenTakeDamage 里是无条件的），
+    /// 但不吃超伤/抗伤、不触发针对属性被动、不附带任何 debuff。
+    /// 「硬度转化为爆炸伤害」正好要这种不受属性克制体系干扰的固定伤害。
+    /// owner 也不传：ReceiveAttack 的 attacker 文档明确写了只能当帧使用，
+    /// 而死者在 Dead() 里立即 Destroy，爆波却要活 40+ 帧。
+    /// </para>
     /// </summary>
-    public void Explode_Attack(int level, int dis, float DMG, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes)
+    public void Explode_Attack(int level, int dis, float DMG, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes, bool oppositeFaction = false, bool pureDamage = false)
     {
+        bool spawnAsCat = oppositeFaction ? !IsCat() : IsCat();
         GameObject euPrefab = BundledAddressables.LoadSync<GameObject>(
-            IsCat() ? "Units/Cat Units/explodeunit" : "Units/Enemy Units/explodeunit");
+            spawnAsCat ? "Units/Cat Units/explodeunit" : "Units/Enemy Units/explodeunit");
         if (euPrefab == null) return;
         ExplodeUnit ee = Instantiate(euPrefab, transform.position, Quaternion.identity).GetComponent<ExplodeUnit>();
         CharacterTargetManager.Instance.RegisterProjectile(ee);
+        if (pureDamage)
+        {
+            ee.BeginExplodeAttack(null, level, dis, DMG, null, null, null, null, new List<CharacterEffect>(), new List<AttackType>());
+            return;
+        }
         ee.BeginExplodeAttack(this, level, dis, DMG, traits, subtraits, EffectiveAgainstCareer, EffectiveDre, enemyEffect, atkTypes);
     }
     /// <summary>
@@ -609,6 +629,12 @@ public abstract partial class Character
     public void SetAttackOwner(Character owner) => attackOwner = owner != null && owner != this ? owner : null;
     public float GetHealth() => realHealth;
     public float GetMaxHealth()=>maxHealth;
+    /// <summary>
+    /// 硬度 = maxHealth / max(1, KB)，即「掉一格血条要吃多少伤」。
+    /// 死亡标记的爆波伤害就是这个值。不要在调用方重算：
+    /// 那会漏掉 Mathf.Max(1, KB) 那层防 0 除（KB 没填的数据不在少数）。
+    /// </summary>
+    public float GetHardness() => hardness;
     public void SetMaxHealth(float mh) => maxHealth = mh;
     public void SetHealth(int rh)=>realHealth = rh;
     public void ResetKBtimes()=>realKBtimes--;

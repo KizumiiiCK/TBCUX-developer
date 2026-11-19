@@ -71,68 +71,42 @@ public class Aux_HealDamage : PassiveSkill
     }
 }
 
+/// <summary>
+/// 死亡标记。挂着这个状态的角色一旦真死，就在尸体位置炸出一发<b>对方阵营</b>的爆波。
+/// 爆波伤害 = 死者的硬度（maxHealth / max(1, KB)，即「掉一格血条要吃多少伤」），
+/// 爆炸级别 = 施加者填的 intensity。
+/// <para>
+/// probability 的语义是「这次攻击能否挂上死亡标记」，在 characterEffects 的施加阶段就已经判完了；
+/// 挂上了就一定会炸，所以这里不再判一次。
+/// </para>
+/// <para>
+/// 判死只认 <see cref="PassiveSkill.OnFinalDead"/>（Dead() 里即将 Destroy 的那一刻），
+/// 而不是 OnDead：后者只在 KB 死亡路径里发，会漏掉 Aux_OneHit、OneOff 自爆、
+/// 基地被破的连坐这些死法；而变身（ChangePhase 自己 Destroy 不走 Dead()）
+/// 和僵尸复活（只回血）都不会误触发。
+/// </para>
+/// </summary>
 public class Aux_DeathMark : PassiveSkill
 {
-    private static bool isSharingDamage;
-    private static readonly List<Character> shareTargetsBuffer = new List<Character>(32);
-    private static readonly List<AttackType> shareDamageTypes = new List<AttackType> { AttackType.effectBlocked };
-
-    private float healthBeforeDamage;
-    private bool trackDamage;
-
-    public override void OnBeforeTakeDamage(Character character, ref float DMG, List<AttackType> atkTypes)
+    public override void OnFinalDead(Character character)
     {
         if (character == null) return;
-        if (isSharingDamage) return;
-        if (DMG <= 0f)
-        {
-            trackDamage = false;
-            return;
-        }
 
-        healthBeforeDamage = character.GetHealth();
-        trackDamage = true;
-    }
+        character.EM?.InstantiateBattleObject("doomed", character.transform.position.x, character.transform.position.y);
 
-    public override void OnAfterTakeDamage(Character character)
-    {
-        if (character == null) return;
-        if (isSharingDamage) return;
-        if (!trackDamage) return;
-        trackDamage = false;
-
-        float damageTaken = Mathf.Max(0f, healthBeforeDamage - character.GetHealth());
-        if (damageTaken <= 0f) return;
-
-        int otherCount = CharacterTargetManager.Instance.FillDeathMarkedCharacters(shareTargetsBuffer, character);
-        if (otherCount <= 0) return;
-
-        float sharedDamage = damageTaken / otherCount;
-        if (sharedDamage <= 0f) return;
-
-        isSharingDamage = true;
-        try
-        {
-            for (int i = 0; i < otherCount; i++)
-            {
-                Character target = shareTargetsBuffer[i];
-                if (target == null) continue;
-                // Use a neutral attack type to avoid spawning extra hit VFX/audio for each shared tick.
-                // attacker 传 null：分摊的那一击打在别人身上，这里拿不到它的来源。
-                target.ReceiveAttack(null, sharedDamage, null, null, null, null, null, shareDamageTypes);
-            }
-        }
-        finally
-        {
-            isSharingDamage = false;
-            shareTargetsBuffer.Clear();
-        }
-    }
-
-    public override void OnBeforeKB(Character character)
-    {
-        if (character == null || character.EM == null) return;
-        character.EM.InstantiateBattleObject("doomed", character.transform.position.x, character.transform.position.y);
+        // 纯伤害、对方阵营、原地爆炸（dis = 0，所以 ExplodeUnit 里的朝向符号不起作用）。
+        // 传空 traits 的后果是打敌人时 matchedTraits 为 false：伤害照落，
+        // 但不吃超伤/抗伤、不附带 debuff。「硬度转伤害」正该是这种干净的固定伤害。
+        // 注意基地对 explosion 有 100% 抗性（BaseResist），所以炸不到基地——这是故意的，
+        // 否则敌人死在基地前会直接轰基地。
+        character.Explode_Attack(
+            intensity,
+            0,
+            character.GetHardness(),
+            null,
+            null,
+            oppositeFaction: true,
+            pureDamage: true);
     }
 }
 public class Aux_InvisibleShow : PassiveSkill
