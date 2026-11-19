@@ -289,7 +289,10 @@ public class SelfDeathmarkDebuff : SelfPermanentDebuffBase
 {
     protected override void ApplyDebuff(Character character, int durationFrames)
     {
-        EffectInstaller.Inflict(character.gameObject, EffectName.deathmark, durationFrames, 0);
+        // intensity 透传：新语义下它是死亡爆波的级别（爆炸次数）。
+        // 写死 0 会被 ExplodeUnit 的 Mathf.Max(1, level) 夹成 1 次，策划就没有调节杠杆了。
+        // 同族的 SelfWeakenDebuff 也是这么透传的。
+        EffectInstaller.Inflict(character.gameObject, EffectName.deathmark, durationFrames, intensity);
     }
 }
 public class ExtraMoney : PassiveSkill
