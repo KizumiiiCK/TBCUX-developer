@@ -695,6 +695,30 @@ public abstract partial class Character
         lastAttackHitTargets.Add(target);
     }
 
+    /// <summary>
+    /// 弹幕（波动/冲击/爆波）打死敌人后，把人头记给背后的发起者。
+    /// <para>
+    /// 这些弹幕自己调 target.ReceiveAttack，完全不经过发起者的 Attack()，
+    /// 所以进不了 lastAttackHitTargets——ExtraMoney 那条被动看不到它们的击杀。
+    /// 双倍金钱奖的是「谁抢到人头」，而波动是发起者打出去的，所以该算它的。
+    /// </para>
+    /// <para>
+    /// 必须先查发起者身上有没有 ExtraMoney，否则所有波动的击杀都会变双倍。
+    /// AttackSource == this 要排除：死亡标记的爆波刻意不传 owner，
+    /// 那发爆炸不属于任何人的人头。
+    /// 发起者可能已经死了（弹幕活得比它久），Unity 的伪 null 会让 source == null 成立，
+    /// 这种情况下不给双倍——钱是给活着的那只猫的奖励。
+    /// </para>
+    /// </summary>
+    protected void ReportProjectileKill(Character target)
+    {
+        if (target == null || target.GetHealth() > 0f) return;
+        Character source = AttackSource;
+        if (source == null || source == this) return;
+        if (source.GetPassive<ExtraMoney>() == null) return;
+        (target as EnemyCharacter)?.MarkDoubleKillMoney();
+    }
+
     private GameObject GetValidBaseTarget()
     {
         if (BaseTarget == null) return null;

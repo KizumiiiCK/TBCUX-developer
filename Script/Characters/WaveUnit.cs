@@ -113,6 +113,7 @@ public class WaveUnit : Character
             if (attackedTargets.Contains(target)) continue;
             if (target.GetHealth() <= 0) continue;
             target.ReceiveAttack(AttackSource, dmg, traits, subtraits, againstCareer, DRE, characterEffects.ToList(), ATKTypes);
+            ReportProjectileKill(target);
             attackedTargets.Add(target);
         }
         return false;

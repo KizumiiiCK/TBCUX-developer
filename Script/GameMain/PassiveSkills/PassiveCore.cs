@@ -23,6 +23,7 @@ public static class AbilityInstaller
         { AbilityName.surge,      typeof(Surge)},
         { AbilityName.miniSurge,  typeof(MiniSurge)},
         { AbilityName.explosion,  typeof(Explode)},
+        { AbilityName.extraMoney, typeof(ExtraMoney)},
         { AbilityName.metal,      typeof(Metal)},
         { AbilityName.maxShield,  typeof(MaxShield)},
         { AbilityName.shieldProvider, typeof(ShieldProvider)},

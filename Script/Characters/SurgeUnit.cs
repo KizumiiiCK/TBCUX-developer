@@ -111,6 +111,7 @@ public class SurgeUnit : Character
             if (target == null) continue;
             if (target.GetHealth() <= 0) continue;
             target.ReceiveAttack(AttackSource, dmg, traits, subtraits, againstCareer, DRE, characterEffects.ToList(), ATKTypes);
+            ReportProjectileKill(target);
         }
     }
 
