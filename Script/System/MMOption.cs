@@ -22,6 +22,10 @@ public class MMOption : MonoBehaviour
     [SerializeField] private Toggle noBattleEmotionToggle;
     [SerializeField] private Toggle noPauseInspectToggle;
     [SerializeField] private Toggle defaultDoubleSpeedToggle;
+    [Header("Challenge Options")]
+    [Tooltip("这两项必须在进关前开才生效，关卡进行中改动不影响当前关。")]
+    [SerializeField] private Toggle noInstinctToggle;
+    [SerializeField] private Toggle noProficiencyToggle;
 
     private const string UploadAccountPagePath = "UI/Pages/user/TransferAccount";
     private const string LoginCheckPagePath = "UI/Pages/user/UserLoginCheckPage";
@@ -62,6 +66,10 @@ public class MMOption : MonoBehaviour
             noPauseInspectToggle.onValueChanged.AddListener(SetNoPauseInspect);
         if (defaultDoubleSpeedToggle != null)
             defaultDoubleSpeedToggle.onValueChanged.AddListener(SetDefaultDoubleSpeed);
+        if (noInstinctToggle != null)
+            noInstinctToggle.onValueChanged.AddListener(SetNoInstinct);
+        if (noProficiencyToggle != null)
+            noProficiencyToggle.onValueChanged.AddListener(SetNoProficiency);
     }
 
     private void OnEnable()
@@ -127,6 +135,14 @@ public class MMOption : MonoBehaviour
 
     public void SetDefaultDoubleSpeed(bool on) => GameOptions.DefaultDoubleSpeed = on;
 
+    /// <summary>
+    /// 挑战选项：战斗时不使用本能 / 熟练度加成。
+    /// 只写设置值，不碰 GameOptions 的本关快照——战斗中拨动它们不该影响正在打的这一关。
+    /// </summary>
+    public void SetNoInstinct(bool on) => GameOptions.NoInstinct = on;
+
+    public void SetNoProficiency(bool on) => GameOptions.NoProficiency = on;
+
     private void RefreshTable()
     {
         bgmSlider.value = PlayerPrefs.GetFloat(UXPref.BGM_PARAM, 1);
@@ -145,6 +161,10 @@ public class MMOption : MonoBehaviour
             noPauseInspectToggle.SetIsOnWithoutNotify(GameOptions.NoPauseInspect);
         if (defaultDoubleSpeedToggle != null)
             defaultDoubleSpeedToggle.SetIsOnWithoutNotify(GameOptions.DefaultDoubleSpeed);
+        if (noInstinctToggle != null)
+            noInstinctToggle.SetIsOnWithoutNotify(GameOptions.NoInstinct);
+        if (noProficiencyToggle != null)
+            noProficiencyToggle.SetIsOnWithoutNotify(GameOptions.NoProficiency);
     }
     public void ResetLanguage(int L)
     {

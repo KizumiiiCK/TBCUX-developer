@@ -314,9 +314,13 @@ public class UnitDeployer : MonoBehaviour, IPointerDownHandler, IPointerUpHandle
     /// 把本能叠到 CD 上。CD 是 CharacterVisualLoader.LoadCharacterData 给的副本，可以安全就地改。
     /// 本能资源在角色根目录（和 upgrade 同级），没做出来的角色读不到就当没有，不报错。
     /// 一、二阶段直接返回：本能从三阶段才生效。
+    ///
+    /// 「战斗时不使用本能」挡在这里而不是调用点：不叠就不会打 talentApplied，
+    /// 下游（变身继承、暂停查看面板）全靠 Character.HasTalent 判断，于是自动跟着一致。
     /// </summary>
     private void ApplyTalent()
     {
+        if (GameOptions.BattleNoInstinct) return;
         if (CD == null) return;
         if (!TalentData.CanApplyToForm(identity.CharacterCode)) return;
         TalentData talent = TalentData.Load(identity.CharacterCode);

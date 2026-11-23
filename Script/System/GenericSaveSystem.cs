@@ -41,6 +41,9 @@ public static class UXPref
     public const string OptNoBattleEmotion = "OptNoEmo";
     public const string OptNoPauseInspect = "OptNoInspect";
     public const string OptDefaultDoubleSpeed = "OptX2";
+    // 挑战选项。开场时拍成快照，关内再改只改这里，不影响正在进行的关卡。
+    public const string OptNoInstinct = "OptNoTalentInBattle";
+    public const string OptNoProficiency = "OptNoProfInBattle";
     //Localization Table
     public const string Localized_LevelNames = "LevelNames";
     public const string Localized_UI = "UI Elements";

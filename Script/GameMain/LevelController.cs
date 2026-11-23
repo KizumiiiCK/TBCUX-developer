@@ -245,6 +245,8 @@ public class LevelController : MonoBehaviour
     {
         Application.targetFrameRate = DEFAULT_TARGET_FPS;
         GameOptions.Refresh();
+        // 挑战选项在这里定格：之后从暂停菜单进设置页再拨，只改设置值，这一关照旧。
+        GameOptions.BeginBattle();
 
         // 加载入场UI
         try
@@ -1192,6 +1194,7 @@ public class LevelController : MonoBehaviour
         TryUseClearedTeam(ref characters_code);
         LevelRestrictionHelper.TryApplyForcedSlots(levelRestrictions, ref characters_code);
         int[] proficiencyLevels = LPU.SetUp(characters_code);
+        ApplyNoProficiencyChallenge(proficiencyLevels);
         int teamProficiencyBonus = CalculateTeamProficiencyBonus(proficiencyLevels);
         RefreshTeamRestrictionState();
 
@@ -1292,6 +1295,19 @@ public class LevelController : MonoBehaviour
             }
         }
         return bonus;
+    }
+
+    /// <summary>
+    /// 「战斗时不使用熟练度」挑战选项：把发给部署器的等级抹成 0。
+    /// 单位加成、团队加成、徽章全都照着这个数组走，清零即可全部失效。
+    ///
+    /// 刻意放在 LPU.SetUp 之后而不是跳过它：进度记录和通关结算照常进行，
+    /// 玩家这一关该涨的熟练度一点不少，只是打的时候没有加成。
+    /// </summary>
+    protected void ApplyNoProficiencyChallenge(int[] proficiencyLevels)
+    {
+        if (!GameOptions.BattleNoProficiency || proficiencyLevels == null) return;
+        for (int i = 0; i < proficiencyLevels.Length; i++) proficiencyLevels[i] = 0;
     }
 
     private void SetupEnemySummoner()
