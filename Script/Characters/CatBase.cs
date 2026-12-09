@@ -12,6 +12,11 @@ public class CatBase : CatCharacter
     private const string CANNON_UNIT_PATH = "Units/CatBases/effectUnits/{0}/cannonUnit";
     private const string CANNON_INSTALL_COMPLETE_EFFECT_PATH = "Units/CatBases/effectUnits/5/eff/1";
     private const float CANNON_INSTALL_DURATION = 10f;
+    private const int FrontSpawnCannonNum = 2;
+    private const string FrontSpawnUnitCode = "90990";
+    private const string FrontSpawnSoundAddress = "Units/Cat Units/9/099/0/0";
+    private const float FrontSpawnXOffset = 0.5f;
+    private const float FrontSpawnScanRange = 10000f;
     private int cannon_type = 0;
 
     private Transform main;
@@ -198,8 +203,66 @@ public class CatBase : CatCharacter
         cannonCharged = 0;
         cannonButton.interactable = false;
         cannonButtonAnimation.enabled = false;
+        if (cannon_type == FrontSpawnCannonNum)
+        {
+            SpawnUnitInFrontOfEnemy();
+            return;
+        }
         GameObject cannonPrefab = BundledAddressables.LoadSync<GameObject>(string.Format(CANNON_UNIT_PATH, cannon_type));
         if (cannonPrefab != null) Instantiate(cannonPrefab);
+    }
+
+    private void SpawnUnitInFrontOfEnemy()
+    {
+        LevelController lc = levelController;
+        if (lc == null)
+        {
+            GameObject initializer = GameObject.Find("Level Initializer");
+            if (initializer != null) lc = initializer.GetComponent<LevelController>();
+        }
+        if (lc == null) return;
+
+        // 基地不进每帧索敌，SetAttackRange 也是空的。先给一次覆盖全场的射程，再走角色通用的 FindNearest。
+        CharacterTargetManager.Instance.SetCharacterAttackRange(this, 0f, FrontSpawnScanRange);
+        GameObject nearestObject = FindNearest();
+        Character front = nearestObject != null ? nearestObject.GetComponent<Character>() : null;
+        if (front == null) return;
+        if (!CharacterPlacer.TryParse(FrontSpawnUnitCode, true, out UnitIdentity identity) || !identity.IsValid) return;
+
+        CharacterData data = CharacterPlacer.LoadData(identity);
+        if (data == null) return;
+        LevelRestrictionHelper.ApplyCatCharacterDataRestrictions(lc.LevelRestrictions, data);
+        AnimDecryptPack pack = data.UNITYAnimated ? null : CharacterPlacer.Decrypt(identity, data);
+        if (!data.UNITYAnimated && pack == null) return;
+
+        int visualLayer = UnityEngine.Random.Range(0, LevelController.VisualLayerCount);
+        int visualOrder = visualLayer * LevelController.VisualLayerStride + lc.NextVisualSlot(visualLayer);
+        Vector3 pos = front.transform.position;
+        pos.x += FrontSpawnXOffset;
+
+        GameObject spawned = CharacterPlacer.Place(
+            identity,
+            data,
+            pack,
+            pos,
+            lc,
+            1,
+            lc.BattleTreasureCount,
+            1f,
+            visualOrder,
+            visualOrder);
+        if (spawned == null) return;
+        Character unit = spawned.GetComponent<Character>();
+        if (unit != null) unit.RefreshStartPos();
+        lc.ForceCountCatDeploy();
+        PlayFrontSpawnSound();
+    }
+
+    private void PlayFrontSpawnSound()
+    {
+        if (audioSource == null) audioSource = GetComponent<AudioSource>();
+        AudioClip clip = BundledAddressables.LoadSync<AudioClip>(FrontSpawnSoundAddress);
+        PlatformAudio.PlayOneShot(audioSource, clip);
     }
 
     private void RefreshCannonUI()
