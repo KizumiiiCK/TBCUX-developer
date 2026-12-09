@@ -73,7 +73,9 @@ public class ShowEnemyBoard : MonoBehaviour
             if (multiText != null)
             {
                 int ratio = (enemyMultipliers != null && i < enemyMultipliers.Length) ? enemyMultipliers[i] : 100;
-                multiText.text = $"{ratio}%";
+                // 百分比改成倍率展示："0.##" 会把末尾的零吃掉，
+                // 所以 100 → 1x、150 → 1.5x、155 → 1.55x，小数位自然取最短。
+                multiText.text = $"{(ratio / 100f).ToString("0.##")}x";
             }
         }
         // if(resize_board)
