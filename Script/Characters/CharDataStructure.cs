@@ -274,17 +274,15 @@ public enum AbilityName
     impatience=50, pressureLearn=51, targetHighestHp=52, deadSoul=53, ghost=54, mirror=55,
     TimeWraper_Enemy=56, TimeWrapper_Cat=57, unfettered=58,
     selfSlow =100, selfWeaken=101, selfLacerate=102, selfDeathmark=103,
+    Aura_Illusory = 200,
     BaseCharacter = 500,
     [EditorBrowsable(EditorBrowsableState.Never)]
     buff_defence = 23, buff_attack = 24, buff_speed = 25, buff_kb = 26, buff_costdown = 27, buff_recover = 28, buff_atkFreq = 29,
     Aux_MaxDMGBlock = 900, Aux_MinDMGBlock = 901, Aux_OneHit = 902, Aux_SelfDamage = 903, Aux_HealDamage = 904, Aux_BossWave = 905,
-    Aux_ProtectUnit = 906,
+    Aux_ProtectUnit = 906, Aux_IgnoreBase = 907, Aux_Pushback = 908,
     // 光环系（AuraPassive 子类）：对自身周围范围内的单位持续续租效果/能力。
-    // 和 Aux_（关卡限制码注入）分开号段，避免两种语义混在一起。
-    // 950~969 = 光环本体（只有这一段会读 CharacterAbility.radius / scope），
-    // 970~998 = 光环授予的被动，同时也能直接填进 data.asset 当常驻能力。
-    Aura_Illusory = 950, Aura_DamageUp = 951, Aura_DamageReduce = 952,
-    damageUp = 970, damageReduce = 971,
+    Aura_DamageUp = 801, Aura_DamageReduce = 802,
+    damageUp = 850, damageReduce = 860,
     invisible =999,
 }
 public enum KB_Type

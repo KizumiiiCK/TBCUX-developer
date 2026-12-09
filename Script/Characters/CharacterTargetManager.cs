@@ -719,6 +719,9 @@ public class CharacterTargetManager : MonoBehaviour
 
     private Character GetEnemyBaseTarget(Character attacker, float minRange, float maxRange)
     {
+        // Aux_IgnoreBase：这类单位只打普通敌人，基地在射程里也不发 BaseTarget。
+        // 拦在这里而不是攻击阶段，HasAttackStancePresence 才不会因为塔进了射程就让它空挥。
+        if (attacker.IgnoreBaseTarget()) return null;
         Character tower = attacker.IsCat() ? dogeTower : catTower;
         if (tower == null) return null;
         if (!tower.gameObject.activeInHierarchy) return null;

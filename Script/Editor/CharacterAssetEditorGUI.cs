@@ -288,7 +288,13 @@ public static class CharacterAssetEditorGUI
         string nameCode = $"N:a:{id}";
         string descCode = $"D:a:{id}";
         string displayName = GetLocalizedTextCached(DescTableName, nameCode);
-        string description = BuildLocalizedDescription(descCode, probabilityProp.intValue, durationProp.intValue, intensityProp.intValue);
+        string description = BuildLocalizedDescription(
+            descCode,
+            probabilityProp.intValue,
+            durationProp.intValue,
+            intensityProp.intValue,
+            radiusProp.intValue,
+            scopeProp.intValue);
 
         EditorGUILayout.BeginVertical("box");
         EditorGUILayout.BeginHorizontal();
@@ -324,9 +330,8 @@ public static class CharacterAssetEditorGUI
         return false;
     }
 
-    /// <summary>光环本体的号段（AbilityName.Aura_* = 950~969），只有这些才读 radius / scope；
-    /// 970+ 是光环授予的普通被动，没有范围和阵营概念。</summary>
-    private static bool IsAuraAbility(int abilityId) => abilityId >= 950 && abilityId <= 969;
+    /// <summary>只有虚幻光环（<see cref="AbilityName.Aura_Illusory"/> = 200）编辑半径和阵营。</summary>
+    private static bool IsAuraAbility(int abilityId) => abilityId == (int)AbilityName.Aura_Illusory;
 
     private static bool DrawAtkResElement(SerializedProperty arrayProp, int index)
     {
@@ -403,16 +408,18 @@ public static class CharacterAssetEditorGUI
 
     #region Localization
 
-    public static string BuildLocalizedDescription(string descriptionCode, int probability, int duration, int intensity)
+    public static string BuildLocalizedDescription(string descriptionCode, int probability, int duration, int intensity, int radius = 0, int scope = 0)
     {
         string format = GetLocalizedTextCached(DescTableName, descriptionCode);
         string p = $"<color=#FF3030>{probability}</color>";
         string d = $"<color=#FF3030>{duration}</color>";
         string i = $"<color=#FF3030>{intensity}</color>";
+        string r = $"<color=#FF3030>{radius}</color>";
+        string s = $"<color=#FF3030>{IconDescription.ScopeLabel(scope)}</color>";
 
         try
         {
-            return string.Format(format, p, d, i);
+            return string.Format(format, p, d, i, r, s);
         }
         catch
         {

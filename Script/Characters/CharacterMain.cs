@@ -79,6 +79,7 @@ public abstract partial class Character : MonoBehaviour
     private bool undetectableByTargeting = false;
     private bool canTargetUndetectable = false;
     private bool skipTargetRegistration = false;
+    private bool ignoreBaseTarget = false;
     public bool[] effectMarkedSlots = new bool[5];
     private Dictionary<string, int> extraAnimIndices;
     protected float startingY = 1;
@@ -138,6 +139,12 @@ public abstract partial class Character : MonoBehaviour
     public bool CanTargetUndetectable() => canTargetUndetectable;
     public void SetSkipTargetRegistration(bool value) => skipTargetRegistration = value;
     public bool ShouldSkipTargetRegistration() => skipTargetRegistration;
+    /// <summary>
+    /// 置 true 后本单位永远不会把敌方基地当目标（<see cref="CharacterTargetManager"/> 在发
+    /// BaseTarget 的那一步直接跳过）。由 <c>Aux_IgnoreBase</c> 能力写入。
+    /// </summary>
+    public void SetIgnoreBaseTarget(bool value) => ignoreBaseTarget = value;
+    public bool IgnoreBaseTarget() => ignoreBaseTarget;
     public bool HasAbility(AbilityName abilityName)
     {
         if (characterAbilities == null) return false;

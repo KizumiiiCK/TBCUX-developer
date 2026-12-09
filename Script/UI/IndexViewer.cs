@@ -15,6 +15,8 @@ public class IndexViewer : MonoBehaviour
         public int Probability;
         public int Duration;
         public int Intensity;
+        public int Radius;
+        public int Scope;
     }
 
     private const string IconUnitPrefabPath = "UI/IconUnit";
@@ -161,7 +163,9 @@ public class IndexViewer : MonoBehaviour
                         $"D:a:{ibenum}",
                         cd.abilities[i].probability,
                         cd.abilities[i].duration,
-                        cd.abilities[i].intensity
+                        cd.abilities[i].intensity,
+                        cd.abilities[i].radius,
+                        cd.abilities[i].scope
                     ));
                 }
                 catch { Debug.Log($"Setup ability slot {i} error!"); }
@@ -223,7 +227,9 @@ public class IndexViewer : MonoBehaviour
                     payloads[i].DescriptionCode,
                     payloads[i].Probability,
                     payloads[i].Duration,
-                    payloads[i].Intensity
+                    payloads[i].Intensity,
+                    payloads[i].Radius,
+                    payloads[i].Scope
                 );
             }
         }
@@ -329,7 +335,9 @@ public class IndexViewer : MonoBehaviour
         string descriptionCode,
         int probability = 0,
         int duration = 0,
-        int intensity = 0)
+        int intensity = 0,
+        int radius = 0,
+        int scope = 0)
     {
         return new IconPayload
         {
@@ -338,7 +346,9 @@ public class IndexViewer : MonoBehaviour
             DescriptionCode = descriptionCode,
             Probability = probability,
             Duration = duration,
-            Intensity = intensity
+            Intensity = intensity,
+            Radius = radius,
+            Scope = scope
         };
     }
     private IconPayload NewPayloadByCode(
@@ -346,7 +356,9 @@ public class IndexViewer : MonoBehaviour
         string descriptionCode,
         int probability = 0,
         int duration = 0,
-        int intensity = 0)
+        int intensity = 0,
+        int radius = 0,
+        int scope = 0)
     {
         return NewPayload(
             EAIconResolver.LoadByNameCode(nameCode),
@@ -354,7 +366,9 @@ public class IndexViewer : MonoBehaviour
             descriptionCode,
             probability,
             duration,
-            intensity);
+            intensity,
+            radius,
+            scope);
     }
 
     private void RebuildIconUnits(int requiredCount)

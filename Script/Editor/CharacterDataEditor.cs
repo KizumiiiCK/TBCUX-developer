@@ -368,7 +368,7 @@ public class CharacterDataEditor : Editor
         SerializedProperty element = atkInfosProp.GetArrayElementAtIndex(idx);
         element.FindPropertyRelative("ATK").floatValue = 1f;
         element.FindPropertyRelative("frame").intValue = 1;
-        element.FindPropertyRelative("ATKRange").vector2Value = new Vector2(-200f, 200f);
+        element.FindPropertyRelative("ATKRange").vector2Value = new Vector2(0f, 200f);
         element.FindPropertyRelative("DoNotTriggerEffects").boolValue = false;
         element.FindPropertyRelative("DoNotTriggerAbilities").boolValue = false;
         element.FindPropertyRelative("Friendly").boolValue = false;
@@ -637,12 +637,20 @@ public class CharacterDataEditor : Editor
         SerializedProperty probabilityProp = element.FindPropertyRelative("probability");
         SerializedProperty durationProp = element.FindPropertyRelative("duration");
         SerializedProperty intensityProp = element.FindPropertyRelative("intensity");
+        SerializedProperty radiusProp = element.FindPropertyRelative("radius");
+        SerializedProperty scopeProp = element.FindPropertyRelative("scope");
 
         int id = nameProp.intValue;
         string nameCode = $"N:a:{id}";
         string descCode = $"D:a:{id}";
         string displayName = GetLocalizedTextCached(DescTableName, nameCode);
-        string description = BuildLocalizedDescription(descCode, probabilityProp.intValue, durationProp.intValue, intensityProp.intValue);
+        string description = BuildLocalizedDescription(
+            descCode,
+            probabilityProp.intValue,
+            durationProp.intValue,
+            intensityProp.intValue,
+            radiusProp != null ? radiusProp.intValue : 0,
+            scopeProp != null ? scopeProp.intValue : 0);
 
         EditorGUILayout.BeginVertical("box");
         EditorGUILayout.BeginHorizontal();
@@ -665,6 +673,11 @@ public class CharacterDataEditor : Editor
         EditorGUILayout.PropertyField(probabilityProp, new GUIContent("Probability"));
         EditorGUILayout.PropertyField(durationProp, new GUIContent("Duration"));
         EditorGUILayout.PropertyField(intensityProp, new GUIContent("Intensity"));
+        if (IsAuraAbility(id) && radiusProp != null && scopeProp != null)
+        {
+            EditorGUILayout.PropertyField(radiusProp, new GUIContent("Radius"));
+            EditorGUILayout.PropertyField(scopeProp, new GUIContent("Scope"));
+        }
         EditorGUILayout.EndVertical();
         EditorGUILayout.EndHorizontal();
         DrawRichLabel(description, descriptionStyle);
@@ -758,7 +771,14 @@ public class CharacterDataEditor : Editor
         element.FindPropertyRelative("probability").intValue = 0;
         element.FindPropertyRelative("duration").intValue = 0;
         element.FindPropertyRelative("intensity").intValue = 0;
+        SerializedProperty radiusProp = element.FindPropertyRelative("radius");
+        SerializedProperty scopeProp = element.FindPropertyRelative("scope");
+        if (radiusProp != null) radiusProp.intValue = 0;
+        if (scopeProp != null) scopeProp.intValue = 0;
     }
+
+    /// <summary>只有虚幻光环（<see cref="AbilityName.Aura_Illusory"/> = 200）编辑半径和阵营。</summary>
+    private static bool IsAuraAbility(int abilityId) => abilityId == (int)AbilityName.Aura_Illusory;
 
     private static void AddAtkResElement(SerializedProperty arrayProp)
     {
@@ -918,16 +938,18 @@ public class CharacterDataEditor : Editor
     //    EditorGUILayout.EndHorizontal();
     //}
 
-    private string BuildLocalizedDescription(string descriptionCode, int probability, int duration, int intensity)
+    private string BuildLocalizedDescription(string descriptionCode, int probability, int duration, int intensity, int radius = 0, int scope = 0)
     {
         string format = GetLocalizedTextCached(DescTableName, descriptionCode);
         string p = $"<color=#FF3030>{probability}</color>";
         string d = $"<color=#FF3030>{duration}</color>";
         string i = $"<color=#FF3030>{intensity}</color>";
+        string r = $"<color=#FF3030>{radius}</color>";
+        string s = $"<color=#FF3030>{IconDescription.ScopeLabel(scope)}</color>";
 
         try
         {
-            return string.Format(format, p, d, i);
+            return string.Format(format, p, d, i, r, s);
         }
         catch
         {

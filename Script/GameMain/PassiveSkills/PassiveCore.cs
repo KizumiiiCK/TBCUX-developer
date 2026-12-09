@@ -65,6 +65,8 @@ public static class AbilityInstaller
         { AbilityName.Aux_HealDamage, typeof(Aux_HealDamage)},
         { AbilityName.Aux_BossWave, typeof(Aux_BossWave)},
         { AbilityName.Aux_ProtectUnit, typeof(Aux_ProtectUnitRule)},
+        { AbilityName.Aux_IgnoreBase, typeof(Aux_IgnoreBase)},
+        { AbilityName.Aux_Pushback, typeof(Aux_Pushback)},
         { AbilityName.Aura_Illusory, typeof(IllusoryAura)},
         { AbilityName.Aura_DamageUp, typeof(DamageUpAura)},
         { AbilityName.Aura_DamageReduce, typeof(DamageReduceAura)},

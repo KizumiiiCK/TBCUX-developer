@@ -320,3 +320,48 @@ public class Aux_ProtectUnitRule : PassiveSkill
         return catBaseObject != null ? catBaseObject.GetComponent<CatBase>() : null;
     }
 }
+
+/// <summary>
+/// 不攻击敌方基地：只打普通敌人。<see cref="CharacterTargetManager"/> 发 BaseTarget 的那一步
+/// 会读 <see cref="Character.IgnoreBaseTarget"/> 直接跳过，所以本单位的 BaseTarget 恒为 null
+/// —— 单体攻击的 FindNearest 不会选中塔，攻击姿态判定也不会因为塔进了射程就开打。
+/// 通用能力，不是狙击手专属。
+/// </summary>
+public class Aux_IgnoreBase : PassiveSkill
+{
+    public override void OnAddingAbility(Character character)
+    {
+        if (character == null) return;
+        character.SetIgnoreBaseTarget(true);
+    }
+}
+
+/// <summary>
+/// 命中附带击退（<see cref="KB_Type.pushBack"/>，即大炮零号那种小幅推开）。
+/// 走 OnAfterAttack + GetLastAttackHitTargets，所以只作用于本次真正打到的目标，
+/// 群攻单位会对每个命中目标各推一次。
+/// <para>
+/// probability 为 0 时视为必定触发（数据没填 = 100%），填了就按百分比掷骰。
+/// 判定对整次攻击掷一次，不是每个目标各掷一次。
+/// </para>
+/// 不走 data 的 characterEffects：那条路是 <see cref="EffectName.knockback"/>，
+/// 位移按 240×duration 算，跟这里要的定长小推不是一回事。
+/// </summary>
+public class Aux_Pushback : PassiveSkill
+{
+    public override void OnAfterAttack(Character character, float dmg, List<CharacterEffect> ces, List<AttackType> types)
+    {
+        if (character == null) return;
+        if (probability > 0 && !Triggered()) return;
+
+        IReadOnlyList<Character> hitTargets = character.GetLastAttackHitTargets();
+        for (int i = 0; i < hitTargets.Count; i++)
+        {
+            Character target = hitTargets[i];
+            if (target == null) continue;
+            // StartKBCoroutine 自带闸门：目标正在 KB 中、或 Speed==0 且没被打死的单位（塔、
+            // 固定炮台）会原样返回，这里不用再判。
+            target.StartKBCoroutine(KB_Type.pushBack);
+        }
+    }
+}
