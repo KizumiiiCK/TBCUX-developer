@@ -83,7 +83,7 @@ public class Dodge : E
     /// </summary>
     public bool TryDodge(Traits attackerTraits, List<AttackType> atkTypes)
     {
-        // 无敌窗内无条件免疫，和 DodgePassive 的语义一致。
+        // 无敌窗内无条件免疫。DodgePassive 的窗口只免针对属性命中的伤害。
         if (invulnerableUntil >= 0f && Time.fixedTime <= invulnerableUntil) return true;
         if (dodgeChance <= 0) return false;
         // 友方攻击（治疗/辅助）不参与闪避：攻击者属性和「针对属性」在这条路上没有意义。
