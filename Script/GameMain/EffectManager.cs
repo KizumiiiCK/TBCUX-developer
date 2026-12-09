@@ -125,7 +125,8 @@ public class EffectManager : MonoBehaviour
             worldPositionStays,
             sortY);
         if (ad == null) return null;
-        if (string.Equals(effectName, "corpse", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(effectName, "corpse", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(effectName, "corpse_e", StringComparison.OrdinalIgnoreCase))
         {
             CharacterVisualLoader.ResetAnimationOrderLayer(ad, 0);
         }

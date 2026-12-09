@@ -279,7 +279,6 @@ public class ChangePhase : PassiveSkill
 public class ZombieReviveAddon : PassiveSkill
 {
     private const int TransitionFrames = 15;
-    private const string CorpseEffectName = "corpse";
 
     private bool initialized;
     private bool reviving;
@@ -339,14 +338,15 @@ public class ZombieReviveAddon : PassiveSkill
         character.ChangeSpeed(0);
         character.RemoveAllTarget();
 
-        AnimationDisplayer corpse = CreateCorpseOnCharacter(character);
+        string corpseEffectName = character.IsCat() ? "corpse" : "corpse_e";
+        AnimationDisplayer corpse = CreateCorpseOnCharacter(character, corpseEffectName);
         if (corpse != null)
         {
             corpse.SetMaanimPointer(0);
             yield return WaitFixedFrames(Mathf.Max(0, duration)+ TransitionFrames, character);
             corpse.SetMaanimPointer(1);
             yield return WaitFixedFrames(TransitionFrames, character);
-            if (character != null && character.EM != null) character.EM.RecycleBattleObject(corpse, CorpseEffectName);
+            if (character != null && character.EM != null) character.EM.RecycleBattleObject(corpse, corpseEffectName);
             else GameObject.Destroy(corpse.gameObject);
         }
         else
@@ -379,14 +379,16 @@ public class ZombieReviveAddon : PassiveSkill
     private void SetCharacterRenderersVisible(Character character, bool visible)
     {
         if (character == null) return;
-        character.transform.GetChild(0).gameObject.SetActive(visible);
+        Transform visualRoot = Wrap.ResolveVisualRoot(character);
+        if (visualRoot == null || visualRoot == character.transform) return;
+        visualRoot.gameObject.SetActive(visible);
     }
 
-    private AnimationDisplayer CreateCorpseOnCharacter(Character character)
+    private AnimationDisplayer CreateCorpseOnCharacter(Character character, string corpseEffectName)
     {
         if (character == null || character.EM == null) return null;
         return character.EM.InstantiateAttachedBattleObject(
-            CorpseEffectName,
+            corpseEffectName,
             character.transform.position-new Vector3(0, 0.5f, 0),
             character.transform,
             worldPositionStays: true,
@@ -434,6 +436,29 @@ public class BaseCharacter : PassiveSkill
 
         if (monitorBaseRoutine != null) character.StopCoroutine(monitorBaseRoutine);
         monitorBaseRoutine = character.StartCoroutine(MonitorBaseDefeat(character, hostBase, manager));
+    }
+
+    /// <summary>
+    /// 把单位 SetActive(false) 再打开之后必须调一次。
+    /// <para>
+    /// Unity 在 GameObject 停用时会把它身上的协程全部停掉，重新启用也不会自己续上；
+    /// 而 <see cref="MonitorBaseDefeat"/> 是本类单位唯一的目标刷新来源——
+    /// SkipTargetRegistration 让它不在 allCats 里，拿不到 CharacterTargetManager 的全局 tick。
+    /// 协程断了就再也收不到目标，单位外观还在却永远不会开火。
+    /// </para>
+    /// 基地已破（baseDefeatHandled）就不再拉起来：那一条是一次性的终态。
+    /// </summary>
+    public void ResumeAfterReactivation(Character character)
+    {
+        if (character == null || baseDefeatHandled) return;
+        if (character.gameObject == null || !character.gameObject.activeInHierarchy) return;
+
+        Character hostBase = FindHostBase(character);
+        if (hostBase == null || hostBase.GetHealth() <= 0f) return;
+
+        if (monitorBaseRoutine != null) character.StopCoroutine(monitorBaseRoutine);
+        monitorBaseRoutine = character.StartCoroutine(
+            MonitorBaseDefeat(character, hostBase, CharacterTargetManager.Instance));
     }
 
     public override void OnDead(Character character)
