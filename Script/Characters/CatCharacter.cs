@@ -21,7 +21,8 @@ public class CatCharacter : AnimatorCachedCharacter
         realSpeed = Speed;
         realKBtimes = 0;
         CacheTopPositionY();
-        Debug.Log($"Deployed {NameCode}, lvl:{level}, atk:{realDamage[0]}, hp:{maxHealth}");
+        int shownAtk = realDamage != null && realDamage.Length > 0 ? realDamage[0] : 0;
+        Debug.Log($"Deployed {NameCode}, lvl:{level}, atk:{shownAtk}, hp:{maxHealth}");
     }
     public override void UpdateAnimation()
     {

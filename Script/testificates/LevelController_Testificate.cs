@@ -9,6 +9,8 @@ public class LevelController_Testificate : LevelController
     public int treasureCount_test = 0;
     [Header("Start with max wallet")]
     public bool MaxMoney = false;
+    [Header("Start with sniper")]
+    public bool UseSniper = false;
     [Header("Configured test team")]
     public string[] cats = new string[13]
     {
@@ -34,11 +36,6 @@ public class LevelController_Testificate : LevelController
 
         LD = levelData;
         treasureCount = treasureCount_test;
-        if (MaxMoney)
-        {
-            current_money_level = MAX_MONEY_LEVEL;
-            UpgradeMoney();
-        }
 
         int mapSize = LD.mapSize;
         // 和正式流程一致：先解析限制条件，tl 会盖掉上面的 treasureCount_test。
@@ -102,4 +99,8 @@ public class LevelController_Testificate : LevelController
                 ShouldLockAllCatsByRestriction());
         }
     }
+
+    protected override bool ResolveWorkerCatActive() => MaxMoney;
+
+    protected override bool ResolveSniperActive() => UseSniper;
 }
