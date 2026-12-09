@@ -490,6 +490,7 @@ MonoBehaviour:
   deployPanel: {fileID: 5526715226689527954}
   blackShade: {fileID: 6183051248826810623}
   cost_txt: {fileID: 1119909027129582729}
+  deploySfx: {fileID: 7952525916451590661}
   level_txt: {fileID: 7345291693571083224}
 --- !u!114 &1750711378421123827
 MonoBehaviour:
@@ -564,19 +565,7 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1750711378421123827}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 7952525916451590661}
-        m_TargetAssemblyTypeName: UnityEngine.AudioSource, UnityEngine
-        m_MethodName: Play
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
 --- !u!82 &7952525916451590661
 AudioSource:
   m_ObjectHideFlags: 0
