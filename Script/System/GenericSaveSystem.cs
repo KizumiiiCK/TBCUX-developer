@@ -362,11 +362,27 @@ public class GameProgressSave
     {
         public string SectionName;
         public bool cleared;
-        public bool[] reward_gained; //[levelIndex]
+        /// <summary>
+        /// 旧档的领奖标记，只按关卡。字段类型必须留着：本地存档是 BinaryFormatter，
+        /// 把 bool[] 改成 bool[,] 会让旧文件整份反序列化失败。
+        /// 玩法读写 <see cref="reward_gained_by_diff"/>。迁移时这一维只抄进难度 0。
+        /// </summary>
+        public bool[] reward_gained;
+        /// <summary>[hardness, levelIndex]。和 clear_times 同一套下标。</summary>
+        public bool[,] reward_gained_by_diff;
         public int[,] clear_times; // [hardness, levelIndex]
         public int[,] level_score; // [hardness, levelIndex]
         public string[,] cleared_teams; // [levelIndex, 13 strings (With guests)]
         public int[] cleared_cannon; // [levelIndex]
+    }
+
+    /// <summary>这一难度的这一关是否已经领过一次性奖励。越界或还没迁移时视为没领过。</summary>
+    public static bool RewardAlreadyGained(SectionClearList sec, int diff, int levelNum)
+    {
+        bool[,] flags = sec?.reward_gained_by_diff;
+        if (flags == null || diff < 0 || levelNum < 0) return false;
+        if (diff >= flags.GetLength(0) || levelNum >= flags.GetLength(1)) return false;
+        return flags[diff, levelNum];
     }
 
     // Reader and Writer
@@ -415,7 +431,9 @@ public class GameProgressSave
             if (sec.level_score == null
                 || sec.level_score.GetLength(0) != mi.hardness
                 || sec.level_score.GetLength(1) != levels) return false;
-            if (sec.reward_gained == null || sec.reward_gained.Length != levels) return false;
+            if (sec.reward_gained_by_diff == null
+                || sec.reward_gained_by_diff.GetLength(0) != mi.hardness
+                || sec.reward_gained_by_diff.GetLength(1) != levels) return false;
             if (sec.cleared_cannon == null || sec.cleared_cannon.Length != levels) return false;
             if (sec.cleared_teams == null
                 || sec.cleared_teams.GetLength(0) != levels
@@ -501,7 +519,7 @@ public class GameProgressSave
             {
                 SectionName = mi.sectionName,
                 cleared = false,
-                reward_gained = new bool[mi.levelsOnMap.Length],
+                reward_gained_by_diff = new bool[mi.hardness, mi.levelsOnMap.Length],
                 clear_times = new int[mi.hardness, mi.levelsOnMap.Length],
                 level_score = new int[mi.hardness, mi.levelsOnMap.Length],
                 cleared_teams=new string[mi.levelsOnMap.Length,teamSize],
@@ -513,6 +531,34 @@ public class GameProgressSave
             ChapterName = chapterName,
             SectionList = sectionList
         };
+    }
+
+    /// <summary>
+    /// 已有的二维标记按 [难度, 关卡] 对齐拷贝。
+    /// 还没有二维字段的旧档，一维标记只写入难度 0，更高难度保持未领取，
+    /// 这样新开的高难度还能各自领一次 onlyOnce 奖励。
+    /// </summary>
+    private static void CopyRewardGained(SectionClearList oldSec, SectionClearList newSec)
+    {
+        bool[,] dest = newSec?.reward_gained_by_diff;
+        if (dest == null) return;
+
+        bool[,] src = oldSec?.reward_gained_by_diff;
+        if (src != null)
+        {
+            int rows = Mathf.Min(src.GetLength(0), dest.GetLength(0));
+            int cols = Mathf.Min(src.GetLength(1), dest.GetLength(1));
+            for (int d = 0; d < rows; d++)
+                for (int l = 0; l < cols; l++)
+                    dest[d, l] = src[d, l];
+            return;
+        }
+
+        bool[] legacy = oldSec?.reward_gained;
+        if (legacy == null || dest.GetLength(0) == 0) return;
+        int legacyCols = Mathf.Min(legacy.Length, dest.GetLength(1));
+        for (int l = 0; l < legacyCols; l++)
+            dest[0, l] = legacy[l];
     }
 
     /*========== 更新存档结构（资源新增 Section / 关卡） ==========*/
@@ -554,14 +600,13 @@ public class GameProgressSave
             //clear mark
             if (newD > 0 && newL > 0 && newSec.clear_times[0, newL - 1] > 0)
                 newSec.cleared = true;
-            // 下面这三个数组各有自己的长度，不能拿 clear_times 的边界去套它们：
+            // 领奖标记、炮台和队伍各有自己的长度，不能拿 clear_times 的边界去套它们：
             // 字段是后陆续加的，老存档里可能为 null；关卡数或 teamSize 变过时长度也可能不一致。
             // 拷不动的部分就留着新建时的默认值，宁可丢一格记录也不能让整个存档读取崩掉。
+            CopyRewardGained(oldSec, newSec);
             int copyL = Mathf.Min(oldL, newL);
             for (int l = 0; l < copyL; l++)
             {
-                if (oldSec.reward_gained != null && l < oldSec.reward_gained.Length)
-                    newSec.reward_gained[l] = oldSec.reward_gained[l];
                 if (oldSec.cleared_cannon != null && l < oldSec.cleared_cannon.Length)
                     newSec.cleared_cannon[l] = oldSec.cleared_cannon[l];
             }
@@ -595,7 +640,10 @@ public class GameProgressSave
         {
             sec.clear_times[diff, levelNum]++;
             sec.level_score[diff, levelNum] = Mathf.Max(score, sec.level_score[diff, levelNum]);
-            if (!sec.reward_gained[levelNum]) sec.reward_gained[levelNum] = gain_reward;
+            if (sec.reward_gained_by_diff != null
+                && diff >= 0 && diff < sec.reward_gained_by_diff.GetLength(0)
+                && !sec.reward_gained_by_diff[diff, levelNum])
+                sec.reward_gained_by_diff[diff, levelNum] = gain_reward;
             if(team!=null) for(int i = 0; i < teamSize; i++)
             {
                 sec.cleared_teams[levelNum,i]=team[i];

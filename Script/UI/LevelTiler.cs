@@ -441,9 +441,7 @@ public class LevelTiler : UICanvasMain
     private bool ShouldMarkLimitedReward(int markLabel, int levelIndex, LevelData levelData)
     {
         if (markLabel <= 0 || levelData == null) return false;
-        if (secClearList.reward_gained == null || levelIndex < 0 || levelIndex >= secClearList.reward_gained.Length)
-            return false;
-        if (!secClearList.reward_gained[levelIndex]) return false;
+        if (!GameProgressSave.RewardAlreadyGained(secClearList, mapSectionDifficulty, levelIndex)) return false;
         return RewardListContains(levelData.rewardlist, markLabel);
     }
 
@@ -646,7 +644,7 @@ public class LevelTiler : UICanvasMain
     public void ChangeLRBInfo()
     {
         LRB.SetRewards(rewardlist[current_level_num]);
-        LRB.ShowLevelRewards(secClearList.reward_gained[current_level_num]);
+        LRB.ShowLevelRewards(GameProgressSave.RewardAlreadyGained(secClearList, mapSectionDifficulty, current_level_num));
         if (levelRestrictionBoard == null) return;
         if (!CurrentLevelHasRestrictions())
         {

@@ -253,7 +253,7 @@ public class UserUploadAccountPage : MonoBehaviour
                     + $"\"chapter_name\":\"{JsonEscape(chapter.ChapterName)}\","
                     + $"\"section_name\":\"{JsonEscape(sec.SectionName)}\","
                     + $"\"cleared\":{BoolJson(sec.cleared)},"
-                    + $"\"reward_gained\":{BoolArrayJson(sec.reward_gained)},"
+                    + $"\"reward_gained\":{RewardGainedJson(sec)},"
                     + $"\"clear_times\":{Int2DJson(sec.clear_times)},"
                     + $"\"level_score\":{Int2DJson(sec.level_score)},"
                     + $"\"cleared_teams\":{String2DJson(sec.cleared_teams)},"
@@ -602,6 +602,39 @@ public class UserUploadAccountPage : MonoBehaviour
         {
             if (i > 0) sb.Append(',');
             sb.Append(arr[i] ? "true" : "false");
+        }
+        sb.Append(']');
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// 已迁移的存档上传二维数组，和 clear_times 一样。还没进过选关的旧档把一维包成一行，
+    /// 避免上传空数组把云端已经领过的标记冲掉。
+    /// </summary>
+    private static string RewardGainedJson(GameProgressSave.SectionClearList sec)
+    {
+        if (sec?.reward_gained_by_diff != null)
+            return Bool2DJson(sec.reward_gained_by_diff);
+        if (sec?.reward_gained == null || sec.reward_gained.Length == 0) return "[]";
+        return "[" + BoolArrayJson(sec.reward_gained) + "]";
+    }
+
+    private static string Bool2DJson(bool[,] arr)
+    {
+        if (arr == null) return "[]";
+        int d0 = arr.GetLength(0);
+        int d1 = arr.GetLength(1);
+        var sb = new StringBuilder("[");
+        for (int i = 0; i < d0; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append('[');
+            for (int j = 0; j < d1; j++)
+            {
+                if (j > 0) sb.Append(',');
+                sb.Append(arr[i, j] ? "true" : "false");
+            }
+            sb.Append(']');
         }
         sb.Append(']');
         return sb.ToString();
