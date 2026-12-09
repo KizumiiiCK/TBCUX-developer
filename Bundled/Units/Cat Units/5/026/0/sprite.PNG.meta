@@ -1,0 +1,1370 @@
+fileFormatVersion: 2
+guid: ebdfaf42a13614d4881bf5f51e246181
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 3
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: head
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1047
+        width: 138
+        height: 127
+      alignment: 9
+      pivot: {x: 0.31387147, y: 0.060630497}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a2602b29c2e58174baa320831d1f68b2
+      internalID: 724526376
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: head_back
+      rect:
+        serializedVersion: 2
+        x: 138
+        y: 1047
+        width: 89
+        height: 127
+      alignment: 9
+      pivot: {x: 0.19646874, y: 0.06411767}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e6b1f9712aeaa26458946e4592262eca
+      internalID: -1456165116
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_FM
+      rect:
+        serializedVersion: 2
+        x: 230
+        y: 1082
+        width: 155
+        height: 92
+      alignment: 9
+      pivot: {x: 0.8806255, y: 0.6651187}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4e734bb4b7d05674b8349b5f34a7af1a
+      internalID: -358379445
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_FBR
+      rect:
+        serializedVersion: 2
+        x: 389
+        y: 1032
+        width: 313
+        height: 142
+      alignment: 9
+      pivot: {x: 0.06077561, y: 0.5529149}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 92d60f60106d46546906c2629a9396d2
+      internalID: 502829891
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flame
+      rect:
+        serializedVersion: 2
+        x: 1007
+        y: 1112
+        width: 42
+        height: 60
+      alignment: 9
+      pivot: {x: 0.3049796, y: 0.17236525}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8428e945d3858a04caa80785f986afcb
+      internalID: -2093042810
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spike_S1
+      rect:
+        serializedVersion: 2
+        x: 1199
+        y: 732
+        width: 55
+        height: 436
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: adeac4a4997082a4290670117cfb01c9
+      internalID: -301104834
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spike_S2
+      rect:
+        serializedVersion: 2
+        x: 1260
+        y: 768
+        width: 31
+        height: 402
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5866fe39255020a46bfa0ab1019fcc42
+      internalID: 132730205
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: flame_star
+      rect:
+        serializedVersion: 2
+        x: 1008
+        y: 1058
+        width: 37
+        height: 46
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 48803644a5dac70478ba2d5835f0811b
+      internalID: 1851381390
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_FR
+      rect:
+        serializedVersion: 2
+        x: 234
+        y: 1010
+        width: 148
+        height: 70
+      alignment: 9
+      pivot: {x: 0.9105631, y: 0.7321533}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 21d69002482a39c4bb997cabc64b7c55
+      internalID: 1346668197
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: apple
+      rect:
+        serializedVersion: 2
+        x: 777
+        y: 972
+        width: 72
+        height: 93
+      alignment: 9
+      pivot: {x: 0.524036, y: 0.3771815}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 216175d5d185a1940925a13eecc4591f
+      internalID: 1242225297
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eyewhite_R
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 1014
+        width: 31
+        height: 30
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d0327be63a48eb479edac751c0c5aef
+      internalID: -320015060
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eye_R
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 1018
+        width: 20
+        height: 24
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 50ad76de0e47e054894d3846f7b9422b
+      internalID: -1766097970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eyewhite_L
+      rect:
+        serializedVersion: 2
+        x: 60
+        y: 1019
+        width: 20
+        height: 25
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f440688e3a5a9c84eb094eabb999d7fa
+      internalID: 1260726045
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eye_L
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 1022
+        width: 18
+        height: 22
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f8dd547cda72e5443990f42491bf6914
+      internalID: -1626626344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_RB3
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 822
+        width: 355
+        height: 210
+      alignment: 9
+      pivot: {x: 0.07270602, y: 0.8788955}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 43c62e9a66bd2134f97c2684be2edd27
+      internalID: 1187240426
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: foot_F
+      rect:
+        serializedVersion: 2
+        x: 854
+        y: 978
+        width: 150
+        height: 63
+      alignment: 9
+      pivot: {x: 0.90152305, y: 0.71064687}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49e26d97eb710fc4aacee09d0428cbc7
+      internalID: -1404784840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eyebrow_R
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 997
+        width: 36
+        height: 19
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e4bbf5128bb1b9f4cba2a3e6c485d672
+      internalID: -1596006258
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eyelid_R
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 972
+        width: 44
+        height: 42
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 28ad74e7229f1f343be458d5ce68c399
+      internalID: 1904097155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eyelid_L
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 987
+        width: 20
+        height: 27
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bf251a8595d598a4caf84d4b791e1dad
+      internalID: 1835164941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: eyebrow_L
+      rect:
+        serializedVersion: 2
+        x: 48
+        y: 968
+        width: 20
+        height: 16
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eaf571a927bd9ed478021d75e8139a41
+      internalID: 819737017
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dress_under4
+      rect:
+        serializedVersion: 2
+        x: 828
+        y: 754
+        width: 202
+        height: 218
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3ee8e829e851e794f8fd5a9eb39631d1
+      internalID: -261800311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_RB1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 741
+        width: 130
+        height: 220
+      alignment: 9
+      pivot: {x: 0.21110657, y: 0.9053334}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d72eb8fd49c02ee408308ffb94e42903
+      internalID: 464779292
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arm_B1
+      rect:
+        serializedVersion: 2
+        x: 420
+        y: 767
+        width: 180
+        height: 52
+      alignment: 9
+      pivot: {x: 0.8824632, y: 0.5380965}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 49230cce044c991488d3b6187d545330
+      internalID: 240452251
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dress_2
+      rect:
+        serializedVersion: 2
+        x: 690
+        y: 486
+        width: 135
+        height: 330
+      alignment: 9
+      pivot: {x: 0.9128984, y: 0.81311476}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: eb7f03dc66b723447ae44ad1a07e2025
+      internalID: 2018994097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arm_F1
+      rect:
+        serializedVersion: 2
+        x: 291
+        y: 586
+        width: 57
+        height: 191
+      alignment: 9
+      pivot: {x: 0.4747668, y: 0.879021}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8d7fcbceda115ec4caf8d177119d615b
+      internalID: -1511928632
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arm_B2
+      rect:
+        serializedVersion: 2
+        x: 400
+        y: 642
+        width: 46
+        height: 130
+      alignment: 9
+      pivot: {x: 0.7153367, y: 0.10377808}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5f56fb8ab8aa58d4aabdbf147ca74805
+      internalID: 697823615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: neck
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 664
+        width: 78
+        height: 75
+      alignment: 9
+      pivot: {x: 0.4845861, y: 0.45190838}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: e66dfc0e00b278d419834142c191a4dd
+      internalID: -273851553
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hand_F
+      rect:
+        serializedVersion: 2
+        x: 85
+        y: 638
+        width: 47
+        height: 101
+      alignment: 9
+      pivot: {x: 0.3163139, y: 0.07710976}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 77b1e80614cd79842aec2d8606253575
+      internalID: 1506065152
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dress_1
+      rect:
+        serializedVersion: 2
+        x: 453
+        y: 580
+        width: 231
+        height: 182
+      alignment: 9
+      pivot: {x: 0.36862302, y: 0.9083611}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3c43afc195d18274a9a82c78be17f78a
+      internalID: 1804274023
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: band
+      rect:
+        serializedVersion: 2
+        x: 1197
+        y: 423
+        width: 152
+        height: 303
+      alignment: 9
+      pivot: {x: 0.40522766, y: 0.7600841}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f4c014ceca79f1046a8fc40cd75b8525
+      internalID: -405864068
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hand_B2
+      rect:
+        serializedVersion: 2
+        x: 54
+        y: 633
+        width: 27
+        height: 26
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 95887295c73aa26489607eb6ae7e0a66
+      internalID: 1311458163
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hand_B
+      rect:
+        serializedVersion: 2
+        x: 67
+        y: 548
+        width: 65
+        height: 79
+      alignment: 9
+      pivot: {x: 0.15746577, y: 0.068625145}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d294186c7e4080d45877cdf54bb4390b
+      internalID: -740355453
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dress_under2
+      rect:
+        serializedVersion: 2
+        x: 394
+        y: 363
+        width: 236
+        height: 214
+      alignment: 9
+      pivot: {x: 0.2087308, y: 0.5484855}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3b2efb1f19d7d7e468e74d0c78dffde0
+      internalID: 1164116655
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dress_3
+      rect:
+        serializedVersion: 2
+        x: 137
+        y: 312
+        width: 250
+        height: 270
+      alignment: 9
+      pivot: {x: 0.1517417, y: 0.64290893}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0a23862a0b447fa41802d04e321a7f7c
+      internalID: -1702917058
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dress_under1
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 390
+        width: 133
+        height: 154
+      alignment: 9
+      pivot: {x: 0.8503826, y: 0.88298213}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 08a8496bef714d14aa8aa4ed2267ed9d
+      internalID: -1414720386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leg_F2
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 68
+        width: 88
+        height: 318
+      alignment: 9
+      pivot: {x: 0.30950645, y: 0.9236737}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb4a8b1ef31e9e94eb854e5f121a50d5
+      internalID: -608103097
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leg_B1
+      rect:
+        serializedVersion: 2
+        x: 95
+        y: 194
+        width: 366
+        height: 115
+      alignment: 9
+      pivot: {x: 0.9002987, y: 0.4094314}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a242b888d0c57b7459d8549ac00d7e51
+      internalID: 711931634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: shadow
+      rect:
+        serializedVersion: 2
+        x: 1191
+        y: 127
+        width: 202
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 483b7bf115f22164ca80feecaf445d7a
+      internalID: -573152941
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hiteff
+      rect:
+        serializedVersion: 2
+        x: 1162
+        y: 5
+        width: 240
+        height: 110
+      alignment: 9
+      pivot: {x: 0.5, y: 0.1436389}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: acbbc63ccbb5b7d44b901843b9af24be
+      internalID: 515882673
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hari_BL
+      rect:
+        serializedVersion: 2
+        x: 707
+        y: 1074
+        width: 201
+        height: 100
+      alignment: 9
+      pivot: {x: 0.91344726, y: 0.19574463}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 26a4227aae3e4bb478e5062115c91861
+      internalID: 713807546
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: hair_RB2
+      rect:
+        serializedVersion: 2
+        x: 134
+        y: 783
+        width: 281
+        height: 223
+      alignment: 9
+      pivot: {x: 0.14435036, y: 0.8710798}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 495422770e30e994c85cf9e04220646a
+      internalID: -2125229412
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: core_1
+      rect:
+        serializedVersion: 2
+        x: 911
+        y: 1069
+        width: 92
+        height: 105
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: d1c487e40bdb19743af8b802953b24ef
+      internalID: -1907719481
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: core_2
+      rect:
+        serializedVersion: 2
+        x: 469
+        y: 192
+        width: 108
+        height: 95
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 64389ee8325bd814198133cd34aa9ae4
+      internalID: 813916859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spike_B1
+      rect:
+        serializedVersion: 2
+        x: 1055
+        y: 205
+        width: 140
+        height: 968
+      alignment: 9
+      pivot: {x: 0.52637315, y: 0.6594368}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5dac4dfa8d698f14b8b3de39c07a0594
+      internalID: 894445034
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spike_B2
+      rect:
+        serializedVersion: 2
+        x: 102
+        y: 2
+        width: 1031
+        height: 188
+      alignment: 9
+      pivot: {x: 0.735548, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: db53effcd1682454dbbb49ddecfc9e64
+      internalID: 1589531323
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: mementocat
+      rect:
+        serializedVersion: 2
+        x: 870
+        y: 270
+        width: 182
+        height: 130
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c12964107c250b748a108b8a6f1ce195
+      internalID: -1099467859
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: backshade
+      rect:
+        serializedVersion: 2
+        x: 1198
+        y: 165
+        width: 217
+        height: 256
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 8a3f55564ca746c469d06e82b522c385
+      internalID: -323258471
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: dress_under3
+      rect:
+        serializedVersion: 2
+        x: 635
+        y: 258
+        width: 229
+        height: 226
+      alignment: 9
+      pivot: {x: 0.10861992, y: 0.90118676}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 70283104cca727845be5f5616a9b4e0a
+      internalID: -141901792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: spike_S3
+      rect:
+        serializedVersion: 2
+        x: 584
+        y: 190
+        width: 342
+        height: 67
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 1e86e700f77a5e94dbde370b978047da
+      internalID: -1115592430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: body
+      rect:
+        serializedVersion: 2
+        x: 136
+        y: 586
+        width: 151
+        height: 193
+      alignment: 9
+      pivot: {x: 0.3544455, y: 0.10142209}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 61befb9aebcdd9b4cbbc8fea658a3c7c
+      internalID: 1890139066
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: foot_B
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 292
+        width: 176
+        height: 69
+      alignment: 9
+      pivot: {x: 0.88183314, y: 0.6826154}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 9515d86b97a39444690d85add6bd7698
+      internalID: -547029889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leg_B2
+      rect:
+        serializedVersion: 2
+        x: 959
+        y: 444
+        width: 80
+        height: 306
+      alignment: 9
+      pivot: {x: 0.4537514, y: 0.90907454}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bb4f37b2f518e964bbed6fbbec446103
+      internalID: 1545567889
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: leg_F1
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 402
+        width: 125
+        height: 347
+      alignment: 9
+      pivot: {x: 0.5941572, y: 0.86744714}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b6869b3d2cf5e8547a941c41eeb35c5b
+      internalID: -1058552968
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: arm_F2
+      rect:
+        serializedVersion: 2
+        x: 351
+        y: 622
+        width: 44
+        height: 153
+      alignment: 9
+      pivot: {x: 0.70261174, y: 0.12773222}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 5009314acd43cc149ba1f143f1640c6f
+      internalID: -936755617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    nameFileIdTable:
+      apple: 1242225297
+      arm_B1: 240452251
+      arm_B2: 697823615
+      arm_F1: -1511928632
+      arm_F2: -936755617
+      backshade: -323258471
+      band: -405864068
+      body: 1890139066
+      core_1: -1907719481
+      core_2: 813916859
+      dress_1: 1804274023
+      dress_2: 2018994097
+      dress_3: -1702917058
+      dress_under1: -1414720386
+      dress_under2: 1164116655
+      dress_under3: -141901792
+      dress_under4: -261800311
+      eye_L: -1626626344
+      eye_R: -1766097970
+      eyebrow_L: 819737017
+      eyebrow_R: -1596006258
+      eyelid_L: 1835164941
+      eyelid_R: 1904097155
+      eyewhite_L: 1260726045
+      eyewhite_R: -320015060
+      flame: -2093042810
+      flame_star: 1851381390
+      foot_B: -547029889
+      foot_F: -1404784840
+      hair_FBR: 502829891
+      hair_FM: -358379445
+      hair_FR: 1346668197
+      hair_RB1: 464779292
+      hair_RB2: -2125229412
+      hair_RB3: 1187240426
+      hand_B: -740355453
+      hand_B2: 1311458163
+      hand_F: 1506065152
+      hari_BL: 713807546
+      head: 724526376
+      head_back: -1456165116
+      hiteff: 515882673
+      leg_B1: 711931634
+      leg_B2: 1545567889
+      leg_F1: -1058552968
+      leg_F2: -608103097
+      mementocat: -1099467859
+      neck: -273851553
+      shadow: -573152941
+      spike_B1: 894445034
+      spike_B2: 1589531323
+      spike_S1: -301104834
+      spike_S2: 132730205
+      spike_S3: -1115592430
+      sprite_12: -151856458
+      sprite_13: -755860179
+      sprite_15: 49202121
+      sprite_20: 1207836479
+      sprite_21: 1310330109
+      sprite_22: 1185369542
+      sprite_26: 1561113502
+      sprite_29: -669324753
+      sprite_30: -1023318553
+      sprite_31: 901035669
+      sprite_33: 990047963
+      sprite_34: 860099512
+      sprite_37: 341982216
+      sprite_39: 309931998
+      sprite_4: 47668623
+      sprite_40: -1992921602
+      sprite_41: -413797593
+      sprite_43: -799991100
+      sprite_44: 59554821
+      sprite_47: -1847817706
+      sprite_48: 459872044
+      sprite_50: 1704306377
+      sprite_54: 859026449
+      sprite_57: 9145091
+      sprite_6: 281834102
+      sprite_60: -206730248
+      sprite_62: -2134663645
+      sprite_63: 1923216181
+      sprite_66: -197845397
+      sprite_68: -310020278
+      sprite_70: 797298427
+      sprite_71: 685989432
+      sprite_72: -1648746122
+      sprite_73: -308907704
+      sprite_74: 1089865810
+      sprite_75: 731001656
+      sprite_76: -499163212
+      sprite_77: 1764265236
+      sprite_78: -1779074529
+      sprite_79: 1583399606
+      sprite_80: 134601684
+      sprite_9: -869782921
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
