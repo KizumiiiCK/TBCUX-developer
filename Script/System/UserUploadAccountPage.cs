@@ -608,35 +608,49 @@ public class UserUploadAccountPage : MonoBehaviour
     }
 
     /// <summary>
-    /// 已迁移的存档上传二维数组，和 clear_times 一样。还没进过选关的旧档把一维包成一行，
-    /// 避免上传空数组把云端已经领过的标记冲掉。
+    /// 写成 Postgres 数组字面量，而不是 JSON 嵌套数组。
+    /// json_to_recordset 能把 [[1,2]] 收成 integer[]，但 [[true,false]] 收成 boolean[] 会直接 400，
+    /// 整批 game_progress_sections 一起失败。{{true,false},{false,true}} 才是 boolean[] 的输入格式。
+    /// 旧的一维标记包成一行，避免上传空数组把云端已经领过的标记冲掉。
     /// </summary>
     private static string RewardGainedJson(GameProgressSave.SectionClearList sec)
     {
         if (sec?.reward_gained_by_diff != null)
-            return Bool2DJson(sec.reward_gained_by_diff);
-        if (sec?.reward_gained == null || sec.reward_gained.Length == 0) return "[]";
-        return "[" + BoolArrayJson(sec.reward_gained) + "]";
+            return Bool2DLiteral(sec.reward_gained_by_diff);
+        if (sec?.reward_gained == null || sec.reward_gained.Length == 0) return "\"{}\"";
+        return BoolRowLiteral(sec.reward_gained);
     }
 
-    private static string Bool2DJson(bool[,] arr)
+    private static string Bool2DLiteral(bool[,] arr)
     {
-        if (arr == null) return "[]";
+        if (arr == null || arr.GetLength(0) == 0 || arr.GetLength(1) == 0) return "\"{}\"";
         int d0 = arr.GetLength(0);
         int d1 = arr.GetLength(1);
-        var sb = new StringBuilder("[");
+        var sb = new StringBuilder("\"{");
         for (int i = 0; i < d0; i++)
         {
             if (i > 0) sb.Append(',');
-            sb.Append('[');
+            sb.Append('{');
             for (int j = 0; j < d1; j++)
             {
                 if (j > 0) sb.Append(',');
                 sb.Append(arr[i, j] ? "true" : "false");
             }
-            sb.Append(']');
+            sb.Append('}');
         }
-        sb.Append(']');
+        sb.Append("}\"");
+        return sb.ToString();
+    }
+
+    private static string BoolRowLiteral(bool[] arr)
+    {
+        var sb = new StringBuilder("\"{{");
+        for (int i = 0; i < arr.Length; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append(arr[i] ? "true" : "false");
+        }
+        sb.Append("}}\"");
         return sb.ToString();
     }
 

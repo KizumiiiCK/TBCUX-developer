@@ -157,7 +157,10 @@ public class LoadingPage : MonoBehaviour
         task?.OnComplete?.Invoke(false, null);
 
         UpdateStatus(message);
-        SetDetail(message);
+        // Upsert 失败时已经把 HTTP 正文写进 detail。这里再盖成一句 Failed 会把真正的原因抹掉。
+        string previousDetail = detailText != null ? detailText.text : null;
+        if (string.IsNullOrEmpty(previousDetail) || previousDetail.IndexOf(" - ", StringComparison.Ordinal) < 0)
+            SetDetail(message);
         SetButtonsVisible(true);
     }
 

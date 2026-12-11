@@ -458,29 +458,41 @@ public static class SupabaseSaveRemote
     private static string RewardGainedJson(GameProgressSave.SectionClearList sec)
     {
         if (sec?.reward_gained_by_diff != null)
-            return Bool2DJson(sec.reward_gained_by_diff);
-        if (sec?.reward_gained == null || sec.reward_gained.Length == 0) return "[]";
-        return "[" + BoolArrayJson(sec.reward_gained) + "]";
+            return Bool2DLiteral(sec.reward_gained_by_diff);
+        if (sec?.reward_gained == null || sec.reward_gained.Length == 0) return "\"{}\"";
+        return BoolRowLiteral(sec.reward_gained);
     }
 
-    private static string Bool2DJson(bool[,] arr)
+    private static string Bool2DLiteral(bool[,] arr)
     {
-        if (arr == null) return "[]";
+        if (arr == null || arr.GetLength(0) == 0 || arr.GetLength(1) == 0) return "\"{}\"";
         int d0 = arr.GetLength(0);
         int d1 = arr.GetLength(1);
-        var sb = new StringBuilder("[");
+        var sb = new StringBuilder("\"{");
         for (int i = 0; i < d0; i++)
         {
             if (i > 0) sb.Append(',');
-            sb.Append('[');
+            sb.Append('{');
             for (int j = 0; j < d1; j++)
             {
                 if (j > 0) sb.Append(',');
                 sb.Append(arr[i, j] ? "true" : "false");
             }
-            sb.Append(']');
+            sb.Append('}');
         }
-        sb.Append(']');
+        sb.Append("}\"");
+        return sb.ToString();
+    }
+
+    private static string BoolRowLiteral(bool[] arr)
+    {
+        var sb = new StringBuilder("\"{{");
+        for (int i = 0; i < arr.Length; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append(arr[i] ? "true" : "false");
+        }
+        sb.Append("}}\"");
         return sb.ToString();
     }
 
