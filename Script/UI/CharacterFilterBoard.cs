@@ -22,7 +22,7 @@ public class CharacterFilterBoard : MonoBehaviour
     public const string PrefabPath = "UI/FunctionalPanels/CharacterFilter";
 
     /// <summary>EA 图标用的单位预制体。和角色详情页的能力图标是同一个，保证尺寸样式一致。</summary>
-    private const string IconUnitPrefabPath = "UI/IconUnit";
+    private const string IconUnitPrefabPath = "UI/IconUnitFilter";
 
     private const string LocalizationTable = UXPref.Localized_UI;
     private const string KeyAnd = "id:filter-and";

@@ -39,12 +39,40 @@ public static class BontiqueStaticCatalog
             CurrencyId = 12, CurrencyAmount = 90,
             LimitCount = 1,
         },
+        new BontiqueShopItem
+        {
+            bid = "day:cw-sup", Category = BontiqueType.Daily, Limit = LimitType.Day, RewardKind = RewardType.item,
+            gainId = 17, ObtainAmount = 1,
+            CurrencyId = 11, CurrencyAmount = 1,
+            LimitCount = 1,
+        },
+        new BontiqueShopItem
+        {
+            bid = "day:snp-sup", Category = BontiqueType.Daily, Limit = LimitType.Day, RewardKind = RewardType.item,
+            gainId = 18, ObtainAmount = 1,
+            CurrencyId = 11, CurrencyAmount = 1,
+            LimitCount = 1,
+        },
         #endregion
         #region Weekly
         new BontiqueShopItem
         {
             bid = "week:can-sup", Category = BontiqueType.Weekly, Limit = LimitType.Week, RewardKind = RewardType.item,
             gainId = 12, ObtainAmount = 150,
+            CurrencyId = 11, CurrencyAmount = 1,
+            LimitCount = 1,
+        },
+        new BontiqueShopItem
+        {
+            bid = "week:cw-sup", Category = BontiqueType.Weekly, Limit = LimitType.Week, RewardKind = RewardType.item,
+            gainId = 17, ObtainAmount = 2,
+            CurrencyId = 11, CurrencyAmount = 1,
+            LimitCount = 1,
+        },
+        new BontiqueShopItem
+        {
+            bid = "week:snp-sup", Category = BontiqueType.Weekly, Limit = LimitType.Week, RewardKind = RewardType.item,
+            gainId = 18, ObtainAmount = 2,
             CurrencyId = 11, CurrencyAmount = 1,
             LimitCount = 1,
         },
