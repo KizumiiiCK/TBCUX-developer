@@ -30,7 +30,7 @@ MonoBehaviour:
     ATKRange: {x: 0, y: 330}
   areaATK: 1
   atkDuration: 141
-  Health: 2400
+  Health: 4800
   KB: 4
   Speed: 10
   Reload: 150
@@ -79,10 +79,13 @@ MonoBehaviour:
     probability: 100
     duration: 2
     intensity: 0
+    radius: 0
+    scope: 0
   - name: 38
     probability: 30
     duration: 60
     intensity: 0
+    radius: 0
+    scope: 0
   atkTypeResis: []
   effectResistances: []
-  baseEmotion: 0

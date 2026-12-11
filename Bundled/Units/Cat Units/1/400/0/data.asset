@@ -27,7 +27,7 @@ MonoBehaviour:
   Health: 2549
   KB: 4
   Speed: 45
-  Reload: 160
+  Reload: 205
   DetectionRange: 480
   Cost: 4200
   Cooldown: 3324
@@ -77,10 +77,14 @@ MonoBehaviour:
     probability: 10
     duration: 1
     intensity: 0
+    radius: 0
+    scope: 0
   - name: 4
     probability: 100
     duration: 1
     intensity: 0
+    radius: 0
+    scope: 0
   atkTypeResis: []
   effectResistances:
   - name: 3

@@ -16,17 +16,30 @@ MonoBehaviour:
   isEliteUnit: 0
   ATKType: 
   atkInfos:
-  - ATK: 565
+  - ATK: 1255
     frame: 55
     DoNotTriggerEffects: 0
+    DoNotTriggerAbilities: 0
     Friendly: 0
-    ATKRange: {x: 0, y: 300}
+    ATKRange: {x: 0, y: 380}
+  - ATK: 1255
+    frame: 75
+    DoNotTriggerEffects: 0
+    DoNotTriggerAbilities: 0
+    Friendly: 0
+    ATKRange: {x: 0, y: 380}
+  - ATK: 1255
+    frame: 95
+    DoNotTriggerEffects: 0
+    DoNotTriggerAbilities: 0
+    Friendly: 0
+    ATKRange: {x: 0, y: 380}
   areaATK: 1
   atkDuration: 156
   Health: 17035
-  KB: 4
-  Speed: 14
-  Reload: 460
+  KB: 9
+  Speed: 12
+  Reload: 315
   DetectionRange: 240
   Cost: 2160
   Cooldown: 30
@@ -36,7 +49,7 @@ MonoBehaviour:
     Red: 1
     Flt: 1
     Blk: 1
-    Mtl: 0
+    Mtl: 1
     Ang: 1
     Aln: 1
     Z: 1
@@ -58,7 +71,7 @@ MonoBehaviour:
     AggainstWarrior: 0
     AggainstMagician: 0
     AggainstDeffender: 0
-    AggainstSuppoter: 0
+    AggainstSupporter: 1
     AggainstPractician: 0
   DRE:
     massiveDamage: 0
@@ -70,16 +83,26 @@ MonoBehaviour:
   - name: 10
     probability: 100
     duration: 360
-    intensity: 0
+    intensity: 2
   abilities:
   - name: 34
     probability: 100
     duration: 0
-    intensity: 25
+    intensity: 12
+    radius: 0
+    scope: 0
   - name: 103
-    probability: 0
+    probability: 100
     duration: 0
-    intensity: 0
+    intensity: 2
+    radius: 0
+    scope: 0
+  - name: 101
+    probability: 100
+    duration: 0
+    intensity: 50
+    radius: 0
+    scope: 0
   atkTypeResis: []
   effectResistances:
   - name: 3
@@ -90,4 +113,3 @@ MonoBehaviour:
     probability: 100
     duration: 0
     intensity: 0
-  baseEmotion: 0

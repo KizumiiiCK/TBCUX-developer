@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   formatVersion: 1
   sourceUnitCount: 470
-  builtAt: 2026-12-09 00:28:29
+  builtAt: 2026-12-12 01:17:33
   cats:
   - rarity: 0
     code: 000
@@ -4142,7 +4142,7 @@ MonoBehaviour:
       - N:e:3
       - N:e:4
       - N:s
-    - traitMask: 2
+    - traitMask: 10
       subMask: 0
       careerMask: 1
       eaCodes:
@@ -4153,6 +4153,7 @@ MonoBehaviour:
       subMask: 0
       careerMask: 1
       eaCodes:
+      - N:a:14
       - N:e:3
       - N:e:4
       - N:s
@@ -4243,18 +4244,17 @@ MonoBehaviour:
       careerMask: 1
       eaCodes:
       - N:e:4
-    - traitMask: 1
+    - traitMask: 5
       subMask: 0
       careerMask: 1
       eaCodes:
       - N:e:4
-    - traitMask: 1
+    - traitMask: 5
       subMask: 0
       careerMask: 1
       eaCodes:
       - N:dre:s
       - N:e:4
-      - N:s
     - traitMask: 0
       subMask: 0
       careerMask: 0
@@ -4473,11 +4473,7 @@ MonoBehaviour:
       subMask: 0
       careerMask: 1
       eaCodes:
-      - N:e:4
-    - traitMask: 18
-      subMask: 0
-      careerMask: 1
-      eaCodes:
+      - N:a:13
       - N:e:4
     - traitMask: 18
       subMask: 0
@@ -4485,6 +4481,13 @@ MonoBehaviour:
       eaCodes:
       - N:e:2
       - N:e:4
+    - traitMask: 18
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:e:4
+      - N:e:6
     - traitMask: 0
       subMask: 0
       careerMask: 0
@@ -7848,7 +7851,6 @@ MonoBehaviour:
       subMask: 0
       careerMask: 1
       eaCodes:
-      - N:a:10
       - N:a:101
       - N:a:58
       - N:ac:3
@@ -8185,17 +8187,21 @@ MonoBehaviour:
     - traitMask: 0
       subMask: 0
       careerMask: 4
-      eaCodes: []
+      eaCodes:
+      - N:a:22
     - traitMask: 0
       subMask: 0
       careerMask: 4
       eaCodes:
+      - N:a:18
+      - N:a:57
       - N:ra:1
       - N:re:1
       - N:re:2
       - N:re:3
       - N:re:4
       - N:re:5
+      - N:re:7
     - traitMask: 0
       subMask: 0
       careerMask: 0
