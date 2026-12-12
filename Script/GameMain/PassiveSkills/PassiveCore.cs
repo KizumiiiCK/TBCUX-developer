@@ -142,6 +142,9 @@ public interface PassiveNode
     // 负数 DMG 表示治疗。默认情况下 OnBeforeTakeDamage 里对治疗量的改写会被分发器丢弃，
     // 只有把这个属性置 true 的被动才真的能改治疗量（见 Character.Passive_OnBeforeTakeDamage）。
     bool CanModifyHealing { get; }
+    // 攻击段标了 DoNotTriggerAbilities 时，分发器会跳过普通 OnAttacking。
+    // 关卡限制这类「这一击必须改写」的被动才置 true。
+    bool AppliesWhenAbilitiesSuppressed { get; }
     void OnStartingGame();
     void OnDeployUnit(Character character);
     void OnAddingAbility(Character character);
@@ -221,6 +224,12 @@ public abstract class PassiveSkill : PassiveNode
     /// 但依旧会被正常调用，所以状态追踪型被动不受影响。确实需要改写治疗量的被动（如 Metal）才置 true。
     /// </summary>
     public virtual bool CanModifyHealing => false;
+
+    /// <summary>
+    /// 攻击段的 DoNotTriggerAbilities 会跳过暴击、波动这类「能力触发」。
+    /// 默认跟着跳过。关卡限制要改写这一击本身时才置 true。
+    /// </summary>
+    public virtual bool AppliesWhenAbilitiesSuppressed => false;
 
     /// <summary>
     /// 分发顺序。数字小的先跑；相同 Order 之间保持安装顺序（稳定排序）。

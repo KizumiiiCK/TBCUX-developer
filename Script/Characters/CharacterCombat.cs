@@ -99,9 +99,11 @@ public abstract partial class Character
             foreach (var at in ATKTypes) types.Add(at);
             //float dmg = realDamage[animateStep] * ATK_muiltipier;
             dmg *= ATK_muiltipier;
+            // 标了 DoNotTriggerAbilities 的段仍要跑分发：里面会跳过暴击/波动，
+            // 只留下 Aux_SelfDamage 这种必须改写本击的限制。
+            Passive_OnAttacking(ref dmg, ref types, doNotTriggerAbilities);
             if (!doNotTriggerAbilities)
             {
-                Passive_OnAttacking(ref dmg, ref types);
                 // 被动（如 ProjectileLauncher）可能在这里 RemoveAllTarget() 来接管本次命中。
                 // Targets 在下面是实时读的，基地目标却是上面缓存的局部变量，必须重新取一次，
                 // 否则群攻分支会用失效的引用再打基地一次（弹幕伤害 + 原生伤害双击）。
@@ -452,9 +454,9 @@ public abstract partial class Character
     {
         //Under attacked
         //EM.InstantiateEffect(SEnums.bite, transform.position.x);
-        //if (types == null || types.Count == 0)
         EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y);
-        //else
+        // 自伤、治愈转伤害（Aux_SelfDamage / Aux_HealDamage / Sacrifice）传的是 null。
+        if (types == null) return;
         foreach (var t in types)
         {
             switch (t)

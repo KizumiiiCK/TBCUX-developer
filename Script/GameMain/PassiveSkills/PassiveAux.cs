@@ -23,9 +23,12 @@ public class Aux_MinDMGBlock : PassiveSkill
 /// <summary>
 /// hd / hD 关卡限制的一部分：本单位的普通攻击（伤害>0）仅对自身造成等量的无属性真实伤害，
 /// 不再命中其他目标。将 ref dmg 置 0 即可阻断对他人的伤害（无额外分配，性能最优）。
+/// 多段攻击的后续段会标 DoNotTriggerAbilities，用来避免暴击/波动重复触发；这一击仍要改写成自伤。
 /// </summary>
 public class Aux_SelfDamage : PassiveSkill
 {
+    public override bool AppliesWhenAbilitiesSuppressed => true;
+
     public override void OnAttacking(Character character, ref float dmg, ref List<AttackType> types)
     {
         if (character == null) return;

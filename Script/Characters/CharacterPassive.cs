@@ -158,13 +158,18 @@ public abstract partial class Character
         }
         return index;
     }
-    protected void Passive_OnAttacking(ref float dmg, ref List<AttackType> types)
+    protected void Passive_OnAttacking(ref float dmg, ref List<AttackType> types, bool abilitiesSuppressed = false)
     {
         if (!HasPassiveHook(PassiveHooks.OnAttacking)) return;
         List<PassiveNode> snap = passiveSnapshot;
         for (int i = 0; i < snap.Count; i++)
         {
-            snap[i]?.OnAttacking(this, ref dmg, ref types);
+            PassiveNode node = snap[i];
+            if (node == null) continue;
+            // 多段攻击的后续段用这个标记避开暴击、波动等能力。
+            // 关卡限制（Aux_SelfDamage）仍要改写这一击。
+            if (abilitiesSuppressed && !node.AppliesWhenAbilitiesSuppressed) continue;
+            node.OnAttacking(this, ref dmg, ref types);
         }
     }
     protected void Passive_OnAfterAttack(float dmg, List<CharacterEffect> ces, List<AttackType> types)
