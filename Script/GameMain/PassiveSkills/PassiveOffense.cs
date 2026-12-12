@@ -186,6 +186,25 @@ public class Impatience : StatusBarPassive
         RefreshStatusBar(character);
     }
 }
+
+/// <summary>
+/// 无缚。身上没有 <see cref="E"/> 负面效果，且本次概率命中时，
+/// 把当前充能计数向前推 Reload * duration%，缩短这一轮攻击恢复。
+/// duration 是百分比。不改 Reload 本身，以免和焦躁的累减叠在同一个绝对值上。
+/// </summary>
+public class Unfettered : PassiveSkill
+{
+    public override void OnFinishAttack(Character character)
+    {
+        if (character == null || duration <= 0) return;
+        if (character.HasDebuff()) return;
+        if (!Triggered()) return;
+
+        int skip = character.GetReload() * duration / 100;
+        if (skip <= 0) return;
+        character.SetRealReload(character.GetRealReload() + skip);
+    }
+}
 public class PressureLearn : StatusBarPassive
 {
     private const int MaxPressure = 1000;
@@ -336,6 +355,22 @@ public class MiniSurge : PassiveSkill
         {
             int surge_distance = UnityEngine.Random.Range(intensity/2, intensity);
             character.Surge_Attack(duration, true, surge_distance, dmg, ces, types);
+        }
+    }
+}
+/// <summary>
+/// 爆炸波。probability = 触发几率(%)，duration = 爆炸次数，
+/// intensity = 在身前的生成位置（1/100 世界单位，跟 surge 一致）。
+/// 和 surge 不同的是这个位置<b>不随机</b>：爆炸的三段判定本身已经有范围梯度了，
+/// 再叠一层落点随机会让实战表现雾得没法调。
+/// </summary>
+public class Explode : PassiveSkill
+{
+    public override void OnAfterAttack(Character character, float dmg, List<CharacterEffect> ces, List<AttackType> types)
+    {
+        if (Triggered())
+        {
+            character.Explode_Attack(duration, intensity, dmg, ces, types);
         }
     }
 }

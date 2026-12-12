@@ -71,68 +71,42 @@ public class Aux_HealDamage : PassiveSkill
     }
 }
 
+/// <summary>
+/// 死亡标记。挂着这个状态的角色一旦真死，就在尸体位置炸出一发<b>对方阵营</b>的爆波。
+/// 爆波伤害 = 死者的硬度（maxHealth / max(1, KB)，即「掉一格血条要吃多少伤」），
+/// 爆炸级别 = 施加者填的 intensity。
+/// <para>
+/// probability 的语义是「这次攻击能否挂上死亡标记」，在 characterEffects 的施加阶段就已经判完了；
+/// 挂上了就一定会炸，所以这里不再判一次。
+/// </para>
+/// <para>
+/// 判死只认 <see cref="PassiveSkill.OnFinalDead"/>（Dead() 里即将 Destroy 的那一刻），
+/// 而不是 OnDead：后者只在 KB 死亡路径里发，会漏掉 Aux_OneHit、OneOff 自爆、
+/// 基地被破的连坐这些死法；而变身（ChangePhase 自己 Destroy 不走 Dead()）
+/// 和僵尸复活（只回血）都不会误触发。
+/// </para>
+/// </summary>
 public class Aux_DeathMark : PassiveSkill
 {
-    private static bool isSharingDamage;
-    private static readonly List<Character> shareTargetsBuffer = new List<Character>(32);
-    private static readonly List<AttackType> shareDamageTypes = new List<AttackType> { AttackType.effectBlocked };
-
-    private float healthBeforeDamage;
-    private bool trackDamage;
-
-    public override void OnBeforeTakeDamage(Character character, ref float DMG, List<AttackType> atkTypes)
+    public override void OnFinalDead(Character character)
     {
         if (character == null) return;
-        if (isSharingDamage) return;
-        if (DMG <= 0f)
-        {
-            trackDamage = false;
-            return;
-        }
 
-        healthBeforeDamage = character.GetHealth();
-        trackDamage = true;
-    }
+        character.EM?.InstantiateBattleObject("doomed", character.transform.position.x, character.transform.position.y);
 
-    public override void OnAfterTakeDamage(Character character)
-    {
-        if (character == null) return;
-        if (isSharingDamage) return;
-        if (!trackDamage) return;
-        trackDamage = false;
-
-        float damageTaken = Mathf.Max(0f, healthBeforeDamage - character.GetHealth());
-        if (damageTaken <= 0f) return;
-
-        int otherCount = CharacterTargetManager.Instance.FillDeathMarkedCharacters(shareTargetsBuffer, character);
-        if (otherCount <= 0) return;
-
-        float sharedDamage = damageTaken / otherCount;
-        if (sharedDamage <= 0f) return;
-
-        isSharingDamage = true;
-        try
-        {
-            for (int i = 0; i < otherCount; i++)
-            {
-                Character target = shareTargetsBuffer[i];
-                if (target == null) continue;
-                // Use a neutral attack type to avoid spawning extra hit VFX/audio for each shared tick.
-                // attacker 传 null：分摊的那一击打在别人身上，这里拿不到它的来源。
-                target.ReceiveAttack(null, sharedDamage, null, null, null, null, null, shareDamageTypes);
-            }
-        }
-        finally
-        {
-            isSharingDamage = false;
-            shareTargetsBuffer.Clear();
-        }
-    }
-
-    public override void OnBeforeKB(Character character)
-    {
-        if (character == null || character.EM == null) return;
-        character.EM.InstantiateBattleObject("doomed", character.transform.position.x, character.transform.position.y);
+        // 纯伤害、对方阵营、原地爆炸（dis = 0，所以 ExplodeUnit 里的朝向符号不起作用）。
+        // 传空 traits 的后果是打敌人时 matchedTraits 为 false：伤害照落，
+        // 但不吃超伤/抗伤、不附带 debuff。「硬度转伤害」正该是这种干净的固定伤害。
+        // 注意基地对 explosion 有 100% 抗性（BaseResist），所以炸不到基地——这是故意的，
+        // 否则敌人死在基地前会直接轰基地。
+        character.Explode_Attack(
+            intensity,
+            0,
+            character.GetHardness(),
+            null,
+            null,
+            oppositeFaction: true,
+            pureDamage: true);
     }
 }
 public class Aux_InvisibleShow : PassiveSkill
@@ -344,5 +318,50 @@ public class Aux_ProtectUnitRule : PassiveSkill
     {
         GameObject catBaseObject = GameObject.Find(CatBaseObjectName);
         return catBaseObject != null ? catBaseObject.GetComponent<CatBase>() : null;
+    }
+}
+
+/// <summary>
+/// 不攻击敌方基地：只打普通敌人。<see cref="CharacterTargetManager"/> 发 BaseTarget 的那一步
+/// 会读 <see cref="Character.IgnoreBaseTarget"/> 直接跳过，所以本单位的 BaseTarget 恒为 null
+/// —— 单体攻击的 FindNearest 不会选中塔，攻击姿态判定也不会因为塔进了射程就开打。
+/// 通用能力，不是狙击手专属。
+/// </summary>
+public class Aux_IgnoreBase : PassiveSkill
+{
+    public override void OnAddingAbility(Character character)
+    {
+        if (character == null) return;
+        character.SetIgnoreBaseTarget(true);
+    }
+}
+
+/// <summary>
+/// 命中附带击退（<see cref="KB_Type.pushBack"/>，即大炮零号那种小幅推开）。
+/// 走 OnAfterAttack + GetLastAttackHitTargets，所以只作用于本次真正打到的目标，
+/// 群攻单位会对每个命中目标各推一次。
+/// <para>
+/// probability 为 0 时视为必定触发（数据没填 = 100%），填了就按百分比掷骰。
+/// 判定对整次攻击掷一次，不是每个目标各掷一次。
+/// </para>
+/// 不走 data 的 characterEffects：那条路是 <see cref="EffectName.knockback"/>，
+/// 位移按 240×duration 算，跟这里要的定长小推不是一回事。
+/// </summary>
+public class Aux_Pushback : PassiveSkill
+{
+    public override void OnAfterAttack(Character character, float dmg, List<CharacterEffect> ces, List<AttackType> types)
+    {
+        if (character == null) return;
+        if (probability > 0 && !Triggered()) return;
+
+        IReadOnlyList<Character> hitTargets = character.GetLastAttackHitTargets();
+        for (int i = 0; i < hitTargets.Count; i++)
+        {
+            Character target = hitTargets[i];
+            if (target == null) continue;
+            // StartKBCoroutine 自带闸门：目标正在 KB 中、或 Speed==0 且没被打死的单位（塔、
+            // 固定炮台）会原样返回，这里不用再判。
+            target.StartKBCoroutine(KB_Type.pushBack);
+        }
     }
 }

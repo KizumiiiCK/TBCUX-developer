@@ -128,6 +128,10 @@ public class ProjectileUnit : AnimatorCachedCharacter
                 CharacterTargetManager.Instance.RefreshTargetsForProjectile(this);
                 if (TryReflectByMirror()) return;
                 Attack(realDamage[animateStep], areaATK, atkInfos[animateStep].DoNotTriggerEffects, atkInfos[animateStep].DoNotTriggerAbilities);
+                // 弹幕不继承发起者的被动（characterAbilities 被覆写成只有 oneoff），
+                // 所以发起者的 ExtraMoney 看不到这边的击杀，要手动回报。
+                IReadOnlyList<Character> projectileHits = GetLastAttackHitTargets();
+                for (int i = 0; i < projectileHits.Count; i++) ReportProjectileKill(projectileHits[i]);
             }
             if (animatedframes >= atkDuration)
             {
@@ -137,7 +141,7 @@ public class ProjectileUnit : AnimatorCachedCharacter
         }
 
         // Projectile can attack either normal targets or enemy base target.
-        if ((Targets.Count > 0 || BaseTarget != null) && realReload >= Reload)
+        if ((Targets.Count > 0 || BaseTarget != null) && realReload >= EffectiveReload)
         {
             SwitchAnimation(2);
             Passive_OnStartAttack();

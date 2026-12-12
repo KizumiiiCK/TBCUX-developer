@@ -9,6 +9,11 @@ public class CharacterTargetManager : MonoBehaviour
 {
 
     private static CharacterTargetManager _instance;
+    /// <summary>
+    /// 只读访问已存在的实例，不会像 <see cref="Instance"/> 那样顺手创建一个出来。
+    /// 非战斗场景（主菜单等）里的调用方请用它，否则会留下一个 DontDestroyOnLoad 的空管理器。
+    /// </summary>
+    public static CharacterTargetManager Existing => _instance;
     public static CharacterTargetManager Instance
     {
         get
@@ -49,8 +54,6 @@ public class CharacterTargetManager : MonoBehaviour
 
     // 不可被检测角色（例如遁地潜行中的僵尸）
     private HashSet<Character> undetectableCharacters = new HashSet<Character>();
-    // 拥有死亡标记的角色
-    private HashSet<Character> deathMarkedCharacters = new HashSet<Character>();
     
     // 缓存：避免每帧重新分配
     private List<Character> tempTargets = new List<Character>();
@@ -68,6 +71,15 @@ public class CharacterTargetManager : MonoBehaviour
     private const float EmotionLateBattleRampSeconds = 200f;
     // 表情播放失败时的重试间隔：保证冷却闸门在资源缺失时依然拦住全场压力统计。
     private const float EmotionSpawnFailRetrySeconds = 1f;
+
+    /// <summary>
+    /// 表情在 "UI" 排序层上占的 order 窗口（1~10，每个表情占 2 格、五个一轮）。
+    /// 必须回绕不能无限递增：同层还住着状态条（StatusBar.prefab，已移到 11~20 波段），
+    /// 涨上去就会永久盖住它。同时存活的表情远少于 5 个（每角色 4~11 秒冷却），
+    /// 回绕时旧表情早已回收，实际不会撞。
+    /// </summary>
+    private const int EmojiSortingWindow = 10;
+    private int emojiSortingCursor;
 
     private readonly Dictionary<Character, EmotionRuntimeState> emotionStates = new Dictionary<Character, EmotionRuntimeState>(256);
     private readonly Queue<EmotionEmoji> emojiPool = new Queue<EmotionEmoji>(16);
@@ -171,7 +183,6 @@ public class CharacterTargetManager : MonoBehaviour
         attackRanges.Remove(character);
         friendlyModes.Remove(character);
         undetectableCharacters.Remove(character);
-        deathMarkedCharacters.Remove(character);
         emotionStates.Remove(character);
         RecycleEmojisOn(character);
     }
@@ -226,7 +237,6 @@ public class CharacterTargetManager : MonoBehaviour
         // 清理攻击范围数据（投射物不使用Friendly）
         attackRanges.Remove(projectile);
         undetectableCharacters.Remove(projectile);
-        deathMarkedCharacters.Remove(projectile);
     }
     
     /// <summary>
@@ -298,44 +308,6 @@ public class CharacterTargetManager : MonoBehaviour
         return result;
     }
 
-    public void RegisterDeathMarkedCharacter(Character character)
-    {
-        if (character == null) return;
-        deathMarkedCharacters.Add(character);
-    }
-
-    public void UnregisterDeathMarkedCharacter(Character character)
-    {
-        if (character == null) return;
-        deathMarkedCharacters.Remove(character);
-    }
-
-    public List<Character> GetDeathMarkedCharacters()
-    {
-        List<Character> result = new List<Character>();
-        foreach (Character character in deathMarkedCharacters)
-        {
-            if (character == null) continue;
-            if (!character.gameObject.activeInHierarchy) continue;
-            result.Add(character);
-        }
-        return result;
-    }
-
-    public int FillDeathMarkedCharacters(List<Character> buffer, Character exclude = null)
-    {
-        if (buffer == null) return 0;
-        buffer.Clear();
-        foreach (Character character in deathMarkedCharacters)
-        {
-            if (character == null) continue;
-            if (character == exclude) continue;
-            if (!character.gameObject.activeInHierarchy) continue;
-            buffer.Add(character);
-        }
-        return buffer.Count;
-    }
-
     /// <summary>
     /// 将指定阵营的角色写入buffer（可选包含不可检测角色），用于基地倒塌等批量处理。
     /// 仅返回激活中的普通角色（不含基地塔），并自动去重。
@@ -363,6 +335,54 @@ public class CharacterTargetManager : MonoBehaviour
         }
 
         return buffer.Count;
+    }
+
+    /// <summary>
+    /// 以 center 为圆心、对称±radius（世界单位）填充指定阵营的角色，给光环类能力用。
+    /// 和 GetTargetsInRange 不同：那个按 IsCat 做方向翻转、默认取敌对阵营，是攻击语义；
+    /// 光环是对称的，且阵营由调用方（AuraPassive）根据 owner.IsCat() 现场解析。
+    /// 不含基地塔（和 FillTeamCharacters 一致）。buffer 不清空，由调用方自己管，以便双阵营追加。
+    /// </summary>
+    public int AppendCharactersInRange(Character center, float radius, bool catTeam, List<Character> buffer,
+                                      Character exclude = null, bool includeUndetectable = true)
+    {
+        if (buffer == null || center == null || radius <= 0f) return 0;
+
+        List<Character> source = catTeam ? allCats : allEnemies;
+        float centerX = center.transform.position.x;
+        float worldMin = centerX - radius;
+        float worldMax = centerX + radius;
+
+        int added = 0;
+        int startIndex = FindFirstIndexByX(source, worldMin);
+        for (int i = startIndex; i < source.Count; i++)
+        {
+            Character character = source[i];
+            if (character == null) continue;
+            float x = character.transform.position.x;
+            if (x > worldMax) break;
+            if (x < worldMin) continue;
+            if (!IsValidTeamMember(character, catTeam, exclude)) continue;
+            if (!includeUndetectable && IsCharacterUndetectable(character)) continue;
+            buffer.Add(character);
+            added++;
+        }
+
+        // 隐身单位不一定在 allCats/allEnemies 里（和 FillTeamCharacters 同理），得单独并一遍。
+        if (includeUndetectable)
+        {
+            foreach (Character character in undetectableCharacters)
+            {
+                if (!IsValidTeamMember(character, catTeam, exclude)) continue;
+                float x = character.transform.position.x;
+                if (x < worldMin || x > worldMax) continue;
+                if (buffer.Contains(character)) continue;
+                buffer.Add(character);
+                added++;
+            }
+        }
+
+        return added;
     }
 
     private bool IsValidTeamMember(Character character, bool catTeam, Character exclude)
@@ -470,6 +490,12 @@ public class CharacterTargetManager : MonoBehaviour
     private void FixedUpdate()
     {
         frameCounter++;
+        // 光环 tick 必须按物理帧 1:1 计数：它自己按 TickInterval 错峰，而租约时长（LeaseFrames）
+        // 是以物理帧为单位的。如果放到下面的整表 gate 之后，实际间隔会被 updateFrameInterval 再放大一倍，
+        // 和租约时长持平，效果就会在「过期」和「续租」之间抖动。
+        // 代价是这里读到的列表可能比整表 tick 晚一帧：位置只差一帧的位移（亚像素），
+        // 且 null / 失活目标在 AppendCharactersInRange 里本来就会跳过，可以接受。
+        AuraTicker.Tick();
         if (frameCounter < updateFrameInterval) return;
         frameCounter = 0;
 
@@ -482,7 +508,6 @@ public class CharacterTargetManager : MonoBehaviour
         enemyWaves.RemoveAll(w => w == null);
         catSurges.RemoveAll(s => s == null);
         enemySurges.RemoveAll(s => s == null);
-        deathMarkedCharacters.RemoveWhere(c => c == null || c.gameObject == null || !c.gameObject.activeInHierarchy);
         undetectableCharacters.RemoveWhere(c => c == null || c.gameObject == null || !c.gameObject.activeInHierarchy);
         if (catTower == null || !catTower.gameObject) catTower = null;
         if (dogeTower == null || !dogeTower.gameObject) dogeTower = null;
@@ -694,6 +719,9 @@ public class CharacterTargetManager : MonoBehaviour
 
     private Character GetEnemyBaseTarget(Character attacker, float minRange, float maxRange)
     {
+        // Aux_IgnoreBase：这类单位只打普通敌人，基地在射程里也不发 BaseTarget。
+        // 拦在这里而不是攻击阶段，HasAttackStancePresence 才不会因为塔进了射程就让它空挥。
+        if (attacker.IgnoreBaseTarget()) return null;
         Character tower = attacker.IsCat() ? dogeTower : catTower;
         if (tower == null) return null;
         if (!tower.gameObject.activeInHierarchy) return null;
@@ -907,6 +935,8 @@ public class CharacterTargetManager : MonoBehaviour
         Vector3 scale = emoji.transform.localScale;
         scale.x = character.IsCat() ? 1f : -1f;
         emoji.transform.localScale = scale;
+        emoji.SetSortingBase(emojiSortingCursor);
+        emojiSortingCursor = (emojiSortingCursor + 2) % EmojiSortingWindow;
         emoji.Show(icon, character.topPositionY + 3, EmotionLifeSeconds, RecycleEmoji);
         return true;
     }
@@ -1241,10 +1271,10 @@ public class CharacterTargetManager : MonoBehaviour
         attackRanges.Clear();
         friendlyModes.Clear();
         undetectableCharacters.Clear();
-        deathMarkedCharacters.Clear();
         emotionStates.Clear();
         catEmotionTick = new TeamEmotionTickContext();
         enemyEmotionTick = new TeamEmotionTickContext();
+        emojiSortingCursor = 0;
         cumulativeCatSpawnPower = 0f;
         cumulativeEnemySpawnPower = 0f;
         battleStartTime = Time.time;

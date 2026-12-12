@@ -359,6 +359,12 @@ public static class BattlePrewarm
         string effFolder = CatBase.GetCannonEffFolder(cannonType);
 
         if (BundledAddressables.Exists(headAddr, typeof(Sprite))) list.Add<Sprite>(headAddr);
+        if (cannonType == CatBase.FrontSpawnCannonNum)
+        {
+            AddUnit(list, true, CatBase.FrontSpawnUnitCode);
+            list.Add<AudioClip>(CatBase.FrontSpawnSoundAddress);
+            return;
+        }
         if (BundledAddressables.Exists(unitAddr, typeof(GameObject)))
         {
             list.Add<GameObject>(unitAddr);

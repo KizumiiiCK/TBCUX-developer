@@ -227,7 +227,7 @@ public class CareerCounter
 
             budget[slot] = Mathf.Min(budget[slot] + interval * duty * entry.DutyScale, entry.BudgetCapFrames);
 
-            // 上一块还在生效：继续攒，不要用新的时长去覆盖它（Inflict 是覆盖而不是取较大值）。
+            // 上一块还在生效：继续攒。Inflict 会留下更长的剩余时长，这里提前再挂一次会把这一块拉长。
             if (now < chunkEndFrame[slot]) continue;
 
             int minChunk = Mathf.Max(entry.MinChunkFrames, minChunkFromCycle);
@@ -317,7 +317,8 @@ public class CareerCounter
     private static int MinChunkFromAttackCycle(Character attacker)
     {
         if (attacker == null) return 0;
-        int cycle = attacker.atkDuration + attacker.Reload;
+        // 用 EffectiveReload：攻击者可能被战术档位压缩了充能，这里要的是它当下真实的攻击周期。
+        int cycle = attacker.atkDuration + attacker.EffectiveReload;
         if (cycle <= 0) return 0;
         return Mathf.Min(CareerCounterConfig.MinChunkCeilFrames,
             Mathf.RoundToInt(cycle * CareerCounterConfig.MinChunkCycleRatio));

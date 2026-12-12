@@ -41,6 +41,9 @@ public static class UXPref
     public const string OptNoBattleEmotion = "OptNoEmo";
     public const string OptNoPauseInspect = "OptNoInspect";
     public const string OptDefaultDoubleSpeed = "OptX2";
+    // 挑战选项。开场时拍成快照，关内再改只改这里，不影响正在进行的关卡。
+    public const string OptNoInstinct = "OptNoTalentInBattle";
+    public const string OptNoProficiency = "OptNoProfInBattle";
     //Localization Table
     public const string Localized_LevelNames = "LevelNames";
     public const string Localized_UI = "UI Elements";
@@ -130,10 +133,48 @@ public static class GenericSaveSystem
     public static readonly string FirmFilePath = Application.persistentDataPath;
     public static readonly string FirmEnding = ".datux";
     //public static readonly string debugEnding = "";
+
+    #region 存档内存缓存
+    /// <summary>
+    /// 已反序列化的存档对象，按 filename 索引。value 允许为 null，表示「已确认该文件不存在」。
+    ///
+    /// 为什么必须有这一层：BinaryFormatter + FileStream 的开销很大，而本项目的存档访问模式是
+    /// 「每个小字段单独走一次公开 API」—— CharacterUpgradeSave.GetDetails 被放在图鉴头像的绑定
+    /// 回调里（每个头像一次）、EnemyMeetSave.GetUnlocked 被放在敌人列表的构建循环里（每个敌人
+    /// 一次）、RewardingSystem.GetAmount 被放在顶栏货币刷新里（每个货币项一次）。没有缓存时，
+    /// 切一次稀有度就是上百次整档读盘 + 反序列化。
+    ///
+    /// 语义变化（重要）：LoadData 从此返回的是**缓存里的同一个实例**，不再是独立副本。
+    /// 这正好契合全项目既有的「Load → 改 → Save」写法（改动本来就要靠 Save 落盘，现在改动会
+    /// 立刻反映在内存上，Save 只负责持久化）。代价是：拿到对象后做的临时修改不会再被静默丢弃。
+    /// 已审计全部调用点，对外暴露的读取 API（GetRow / GetAll / GetData / TryGet 等）都在返回前
+    /// 做了拷贝，不会把缓存实例泄漏给调用方。
+    /// </summary>
+    private static readonly Dictionary<string, object> dataCache = new Dictionary<string, object>();
+
+    /// <summary>
+    /// 丢弃某个存档的内存缓存，强制下次 LoadData 重新读盘。
+    /// 只有「绕过 SaveData 直接改动存档文件」的路径才需要调用——走 SaveData 的写入会自动同步缓存。
+    /// </summary>
+    public static void InvalidateCache(string filename)
+    {
+        if (string.IsNullOrEmpty(filename)) return;
+        dataCache.Remove(filename);
+    }
+
+    /// <summary>丢弃全部存档缓存。账号继承 / 删档重开这类整体替换存档的流程用。</summary>
+    public static void InvalidateAllCaches() => dataCache.Clear();
+    #endregion
+
     public static void SaveData<T>(T data, string filename) where T : class
     {
         string fullpath = Path.Combine(FirmFilePath, filename+FirmEnding);
         //string debugpath = Path.Combine(FirmFilePath, filename+debugEnding);
+
+        // 先同步缓存再落盘：即使写盘失败，内存状态也应该是调用方刚刚交出来的那一份，
+        // 否则后续 LoadData 会拿到旧对象，和调用方手里的实例分叉。
+        dataCache[filename] = data;
+
         BinaryFormatter formatter = new BinaryFormatter();
         using (FileStream fileStream = new FileStream(fullpath, FileMode.Create))
         {
@@ -154,6 +195,17 @@ public static class GenericSaveSystem
     public static T LoadData<T>(string filename) where T : class
     {
         //Debug.Log($"{filename}.dat");
+        if (dataCache.TryGetValue(filename, out object cached))
+        {
+            if (cached == null) return null;              // 已确认文件不存在，不必反复读盘和刷警告
+            if (cached is T typedCache) return typedCache;
+            // 同一个 filename 被用两种类型读过：存档结构对不上，属于调用方 bug。
+            // 不能静默返回错类型，也不能让坏缓存卡住，所以丢缓存走一次真实读盘。
+            Debug.LogError($"[GenericSaveSystem] Cache type mismatch for '{filename}': " +
+                           $"cached {cached.GetType().Name}, requested {typeof(T).Name}. Falling back to disk.");
+            dataCache.Remove(filename);
+        }
+
         string fullpath = Path.Combine(FirmFilePath, filename+FirmEnding);
         if (File.Exists(fullpath))
         {
@@ -164,18 +216,23 @@ public static class GenericSaveSystem
                 {
                     T data = formatter.Deserialize(fileStream) as T;
                     //Debug.Log("Data Loaded.");
+                    // 只缓存真正读成功的结果。as T 失败（文件里是别的类型）时返回 null，
+                    // 这种情况不进缓存，否则会把一个「读不出来」的结论永久卡住，
+                    // 屏蔽掉后续按正确类型的读取。
+                    if (data != null) dataCache[filename] = data;
                     return data;
                 }
                 catch (Exception e)
                 {
                     Debug.LogError("Load Error: " + e.Message);
-                    return null;
+                    return null;   // 刻意不缓存失败结果：下次调用还应该再试一次
                 }
             }
         }
         else
         {
             Debug.LogWarning($"No such file named {filename}.");
+            dataCache[filename] = null;
             return null;
         }
         // return SupabaseSaveRemote.Load<T>(filename);
@@ -190,6 +247,7 @@ public static class GenericSaveSystem
     public static void DeleteData(string filename)
     {
         string fullpath = Path.Combine(FirmFilePath, filename + FirmEnding);
+        dataCache.Remove(filename);   // 文件删了，缓存必须跟着走
         if (!File.Exists(fullpath)) return;
 
         try
@@ -329,20 +387,100 @@ public class GameProgressSave
     {
         public string SectionName;
         public bool cleared;
-        public bool[] reward_gained; //[levelIndex]
+        /// <summary>
+        /// 旧档的领奖标记，只按关卡。字段类型必须留着：本地存档是 BinaryFormatter，
+        /// 把 bool[] 改成 bool[,] 会让旧文件整份反序列化失败。
+        /// 玩法读写 <see cref="reward_gained_by_diff"/>。迁移时这一维只抄进难度 0。
+        /// </summary>
+        public bool[] reward_gained;
+        /// <summary>[hardness, levelIndex]。和 clear_times 同一套下标。</summary>
+        public bool[,] reward_gained_by_diff;
         public int[,] clear_times; // [hardness, levelIndex]
         public int[,] level_score; // [hardness, levelIndex]
         public string[,] cleared_teams; // [levelIndex, 13 strings (With guests)]
         public int[] cleared_cannon; // [levelIndex]
     }
 
+    /// <summary>这一难度的这一关是否已经领过一次性奖励。越界或还没迁移时视为没领过。</summary>
+    public static bool RewardAlreadyGained(SectionClearList sec, int diff, int levelNum)
+    {
+        bool[,] flags = sec?.reward_gained_by_diff;
+        if (flags == null || diff < 0 || levelNum < 0) return false;
+        if (diff >= flags.GetLength(0) || levelNum >= flags.GetLength(1)) return false;
+        return flags[diff, levelNum];
+    }
+
     // Reader and Writer
+
+    /// <summary>
+    /// 章节的 MapInfo 列表。运行期 Resources 内容不会变，但 Resources.LoadAll 每次都要扫目录
+    /// 并把整章的 MapInfo 都加载一遍，而 UpdateCCL 这条路径会被选关页 / 进关卡 / 结算
+    /// 反复踩到，所以做一层进程内缓存。
+    /// </summary>
+    private static readonly Dictionary<string, MapInfo[]> chapterMapInfoCache = new Dictionary<string, MapInfo[]>();
+
+    private static MapInfo[] LoadChapterMapInfos(string chapterName)
+    {
+        if (string.IsNullOrEmpty(chapterName)) return null;
+        if (chapterMapInfoCache.TryGetValue(chapterName, out MapInfo[] cached)) return cached;
+
+        MapInfo[] mapInfos = Resources.LoadAll<MapInfo>($"LevelData/Chapters/{chapterName}");
+        // 空结果也缓存：章节不存在是个稳定事实，不必每次重扫。
+        chapterMapInfoCache[chapterName] = mapInfos;
+        return mapInfos;
+    }
+
+    /// <summary>
+    /// 存档里的章节结构是否已经和当前资源一致。
+    ///
+    /// <see cref="BuildNewChapter"/> 建出来的数组维度只取决于 mi.hardness、
+    /// mi.levelsOnMap.Length 和 teamSize，因此这几项逐一相符、且 SectionName 顺序一致时，
+    /// <see cref="UpdateCCL"/> 的迁移就是一个恒等变换，可以整段跳过。
+    /// </summary>
+    private static bool StructureMatches(ChapterClearList old, MapInfo[] mapInfos)
+    {
+        if (old?.SectionList == null) return false;
+        if (old.SectionList.Length != mapInfos.Length) return false;
+
+        for (int i = 0; i < mapInfos.Length; i++)
+        {
+            MapInfo mi = mapInfos[i];
+            SectionClearList sec = old.SectionList[i];
+            if (mi == null || sec == null) return false;
+            if (sec.SectionName != mi.sectionName) return false;
+
+            int levels = mi.levelsOnMap?.Length ?? 0;
+            if (sec.clear_times == null
+                || sec.clear_times.GetLength(0) != mi.hardness
+                || sec.clear_times.GetLength(1) != levels) return false;
+            if (sec.level_score == null
+                || sec.level_score.GetLength(0) != mi.hardness
+                || sec.level_score.GetLength(1) != levels) return false;
+            if (sec.reward_gained_by_diff == null
+                || sec.reward_gained_by_diff.GetLength(0) != mi.hardness
+                || sec.reward_gained_by_diff.GetLength(1) != levels) return false;
+            if (sec.cleared_cannon == null || sec.cleared_cannon.Length != levels) return false;
+            if (sec.cleared_teams == null
+                || sec.cleared_teams.GetLength(0) != levels
+                || sec.cleared_teams.GetLength(1) != teamSize) return false;
+        }
+        return true;
+    }
+
     public static ChapterClearList LoadChapterProgress(string chapterName)
     {
         ChapterClearList exist = LoadChapter(chapterName);
         if (exist != null) return UpdateCCL(exist);
 
         // First Save
+        // 这里原本写的是 "/Chapters/{chapterName}"，缺了 LevelData 前缀还多了前导斜杠，
+        // 必然返回空数组 → 报 No Such Chapter 并返回 null。两个已知后果：
+        //   1) SectionButton 用本方法做跨章节解锁判定，玩家没进过前置章节时会抛 NRE
+        //      被 catch 吞掉——结果恰好是「锁住」所以一直没暴露，代价是每次刷节按钮
+        //      都刷一条 LogError 并抛接一次异常；
+        //   2) SaveProgress 开头就是 ccl == null 则 return，存档里没有当前章记录时通关记录
+        //      会被静默丢弃（现在靠「进关卡前必然先经过选关页」掩着，一旦有直通关卡的
+        //      入口就会丢通关）。
         MapInfo[] mapInfos = LoadChapterMapInfos(chapterName);
         if (mapInfos == null || mapInfos.Length == 0)
         {
@@ -474,7 +612,7 @@ public class GameProgressSave
             {
                 SectionName = mi.sectionName,
                 cleared = false,
-                reward_gained = new bool[mi.levelsOnMap.Length],
+                reward_gained_by_diff = new bool[mi.hardness, mi.levelsOnMap.Length],
                 clear_times = new int[mi.hardness, mi.levelsOnMap.Length],
                 level_score = new int[mi.hardness, mi.levelsOnMap.Length],
                 cleared_teams=new string[mi.levelsOnMap.Length,teamSize],
@@ -488,12 +626,51 @@ public class GameProgressSave
         };
     }
 
+    /// <summary>
+    /// 已有的二维标记按 [难度, 关卡] 对齐拷贝。
+    /// 还没有二维字段的旧档，一维标记只写入难度 0，更高难度保持未领取，
+    /// 这样新开的高难度还能各自领一次 onlyOnce 奖励。
+    /// </summary>
+    private static void CopyRewardGained(SectionClearList oldSec, SectionClearList newSec)
+    {
+        bool[,] dest = newSec?.reward_gained_by_diff;
+        if (dest == null) return;
+
+        bool[,] src = oldSec?.reward_gained_by_diff;
+        if (src != null)
+        {
+            int rows = Mathf.Min(src.GetLength(0), dest.GetLength(0));
+            int cols = Mathf.Min(src.GetLength(1), dest.GetLength(1));
+            for (int d = 0; d < rows; d++)
+                for (int l = 0; l < cols; l++)
+                    dest[d, l] = src[d, l];
+            return;
+        }
+
+        bool[] legacy = oldSec?.reward_gained;
+        if (legacy == null || dest.GetLength(0) == 0) return;
+        int legacyCols = Mathf.Min(legacy.Length, dest.GetLength(1));
+        for (int l = 0; l < legacyCols; l++)
+            dest[0, l] = legacy[l];
+    }
+
     /*========== 更新存档结构（资源新增 Section / 关卡） ==========*/
     public static ChapterClearList UpdateCCL(ChapterClearList old)
     {
-        MapInfo[] mapInfos = Resources.LoadAll<MapInfo>($"LevelData/Chapters/{old.ChapterName}");
+        MapInfo[] mapInfos = LoadChapterMapInfos(old.ChapterName);
         if (mapInfos == null) return old;
 
+        // 本方法是「资源结构变了就迁移存档」的迁移函数，却被 LoadChapterProgress /
+        // LoadSectionProgress 当成读取函数无条件调用。没有下面这道门的话，每次读进度都会
+        // 重建整章的所有数组 + 写盘整个存档；光 LevelController 就有 4 处调用，
+        // 等于进一次关卡写 4 次整档。
+        //
+        // 跳过迁移还顺带消掉了一个引用分叉风险：迁移会用 fresh 替换掉数组里的 old，
+        // 而 LevelTiler 这类调用方会把返回的 SectionClearList 持有很久；现在常态下返回的
+        // 就是存档里的那个活对象，不会被悉数换掉。
+        if (StructureMatches(old, mapInfos)) return old;
+
+        Debug.Log($"[GameProgressSave] Chapter structure changed, migrating save: {old.ChapterName}");
         var fresh = BuildNewChapter(old.ChapterName, mapInfos);
 
         for (int secIdx = 0; secIdx < fresh.SectionList.Length; secIdx++)
@@ -516,14 +693,13 @@ public class GameProgressSave
             //clear mark
             if (newD > 0 && newL > 0 && newSec.clear_times[0, newL - 1] > 0)
                 newSec.cleared = true;
-            // 下面这三个数组各有自己的长度，不能拿 clear_times 的边界去套它们：
+            // 领奖标记、炮台和队伍各有自己的长度，不能拿 clear_times 的边界去套它们：
             // 字段是后陆续加的，老存档里可能为 null；关卡数或 teamSize 变过时长度也可能不一致。
             // 拷不动的部分就留着新建时的默认值，宁可丢一格记录也不能让整个存档读取崩掉。
+            CopyRewardGained(oldSec, newSec);
             int copyL = Mathf.Min(oldL, newL);
             for (int l = 0; l < copyL; l++)
             {
-                if (oldSec.reward_gained != null && l < oldSec.reward_gained.Length)
-                    newSec.reward_gained[l] = oldSec.reward_gained[l];
                 if (oldSec.cleared_cannon != null && l < oldSec.cleared_cannon.Length)
                     newSec.cleared_cannon[l] = oldSec.cleared_cannon[l];
             }
@@ -555,7 +731,10 @@ public class GameProgressSave
         {
             sec.clear_times[diff, levelNum]++;
             sec.level_score[diff, levelNum] = Mathf.Max(score, sec.level_score[diff, levelNum]);
-            if (!sec.reward_gained[levelNum]) sec.reward_gained[levelNum] = gain_reward;
+            if (sec.reward_gained_by_diff != null
+                && diff >= 0 && diff < sec.reward_gained_by_diff.GetLength(0)
+                && !sec.reward_gained_by_diff[diff, levelNum])
+                sec.reward_gained_by_diff[diff, levelNum] = gain_reward;
             if(team!=null) for(int i = 0; i < teamSize; i++)
             {
                 sec.cleared_teams[levelNum,i]=team[i];
@@ -736,6 +915,7 @@ public enum RewardName
     SecMed_Purple=77, SecMed_Red=78, SecMed_Blue=79, SecMed_Green=80,
     GF_Core=81,
     Anniversary_Ticket=82, Anniversary_Select=83,
+    DewLifeTree=84,
     builda_ad_icon=98,
     BuildaCoin=99
 }
@@ -831,6 +1011,7 @@ public static class RewardingSystem
         {RewardName.DrawMax_G,74},
         {RewardName.Anniversary_Ticket,75},
         {RewardName.Anniversary_Select,76},
+        {RewardName.DewLifeTree,77},
         {RewardName.builda_ad_icon,98},
         {RewardName.BuildaCoin,99},
         {RewardName.Bottle_Water,110},
@@ -975,8 +1156,33 @@ public static class CharacterUpgradeSave
 
     #region Functions
     /// <summary>生成所有 Unit ID 列表（按 rality+000 规则）</summary>
+    /// <summary>
+    /// 枚举全部应该有存档条目的角色 id。
+    ///
+    /// <para>
+    /// 优先走离线索引：原先是 7000 次 BundledAddressables.Exists 探测，而这条路径是
+    /// 「全新存档首启」和「存档文件丢失」，正是最不该卡的时候。顺带去掉了
+    /// r &lt; 7 和 code &lt; 1000 这两个写死的上界。
+    /// </para>
+    ///
+    /// <para>
+    /// 索引不可用时回退到原来的探测循环。这里不能用 UnitFilterIndex 的分帧回退扫描：
+    /// 本方法跑在存档加载的同步路径上，没有协程可用。
+    /// </para>
+    /// </summary>
     private static IEnumerable<string> EnumerateAllIds()
     {
+        if (UnitFilterIndex.TryEnsureBuiltSync())
+        {
+            var cats = UnitFilterIndex.Cats;
+            for (int i = 0; i < cats.Count; i++)
+            {
+                var entry = cats[i];
+                if (entry != null) yield return entry.SaveId;
+            }
+            yield break;
+        }
+
         for (int r = 0; r < 7; r++)
         {
             for(int code=0;code<1000;code++)
@@ -991,6 +1197,11 @@ public static class CharacterUpgradeSave
     {
         var dict = LoadSharded();
         if (dict == null) return Rebuild();
+
+        // GenericSaveSystem 现在会缓存反序列化结果，Load() 可能被每个头像绑定各调一次。
+        // 下面那段迁移检查是 O(n) 的（还要跑 NormalizeProgress），没必要对同一个实例反复做。
+        // 用引用比对而不是 bool 标记：账号继承等流程会把缓存整体换成新实例，那时必须重做迁移。
+        if (ReferenceEquals(dict, migratedDict)) return dict;
 
         bool needsUpdate = false;
         
@@ -1012,17 +1223,25 @@ public static class CharacterUpgradeSave
         }
         
         // 确保默认角色存在且正确初始化（只检查这一个角色，不遍历所有角色）
-        if (dict.ContainsKey("0000"))
+        if (dict.TryGetValue("0000", out var defaultUnit))
         {
-            if (!dict["0000"].tire_unlocked[0])
+            // tire_unlocked 在老存档里可能为 null 或长度不对（BinaryFormatter 不跑字段初始化器，
+            // 只还原当时序列化进去的值）。GetDetails 里已经防过这一手，说明这种存档真实出现过；
+            // 但 Load 会先于 GetDetails 碰到它，不在这里归一就会在读档阶段就 NRE。
+            if (defaultUnit.tire_unlocked == null || defaultUnit.tire_unlocked.Length != 4)
             {
                 needsUpdate = true;
-                dict["0000"].tire_unlocked[0] = true;
+                defaultUnit.tire_unlocked = new bool[4];
             }
-            if (dict["0000"].upgraded_level < 1)
+            if (!defaultUnit.tire_unlocked[0])
             {
                 needsUpdate = true;
-                dict["0000"].upgraded_level = 1;
+                defaultUnit.tire_unlocked[0] = true;
+            }
+            if (defaultUnit.upgraded_level < 1)
+            {
+                needsUpdate = true;
+                defaultUnit.upgraded_level = 1;
             }
         }
         else
@@ -1031,18 +1250,23 @@ public static class CharacterUpgradeSave
             if (BundledAddressables.Exists("Units/Cat Units/0/000/0/data", typeof(CharacterData)))
             {
                 needsUpdate = true;
-                dict["0000"] = new UpgradeDetails
+                var created = new UpgradeDetails
                 {
                     tire_unlocked = new bool[4],
                     upgraded_level = 1
                 };
-                dict["0000"].tire_unlocked[0] = true;
+                created.tire_unlocked[0] = true;
+                dict["0000"] = created;
             }
         }
 
         if (needsUpdate) Save(dict);
+        migratedDict = dict;
         return dict;
     }
+
+    /// <summary>已经跑过结构迁移检查的那个字典实例。见 <see cref="Load"/> 里的引用比对。</summary>
+    private static Dictionary<string, UpgradeDetails> migratedDict;
     private static Dictionary<string, UpgradeDetails> Rebuild()
     {
         var oldDict = LoadSharded() ?? new Dictionary<string, UpgradeDetails>();
@@ -1057,14 +1281,20 @@ public static class CharacterUpgradeSave
                 Debug.Log($"new ID: {id}");
             }
         }
-        // The default cat may legitimately be absent when its asset is missing from the catalog;
-        // indexing it unconditionally would throw during Rebuild and take the whole boot with it.
-        if (newDict.TryGetValue("0000", out var starter))
+        // 不能直接 newDict["0000"] 索引：该键来自 EnumerateAllIds，而那里靠
+        // BundledAddressables.Exists 探测。catalog 没初始化好、或 0/000 资源缺失时键就不存在，
+        // 原写法会抛 KeyNotFoundException——而这条路径是「全新存档首启」，崩在这里等于进不了游戏。
+        if (!newDict.TryGetValue("0000", out var defaultUnit))
         {
-            starter.tire_unlocked[0] = true;
-            if (starter.upgraded_level < 1) starter.upgraded_level = 1;
+            defaultUnit = new UpgradeDetails();
+            newDict["0000"] = defaultUnit;
+            Debug.LogWarning("[CharacterUpgradeSave] Default unit 0000 was not discovered while rebuilding; " +
+                             "created its entry anyway so the save stays usable.");
         }
+        defaultUnit.tire_unlocked[0] = true;
+        if (defaultUnit.upgraded_level < 1) defaultUnit.upgraded_level = 1;
         Save(newDict);
+        migratedDict = newDict;   // Rebuild 建出来的本身就是规范结构，不必再走一遍迁移
         return newDict;
     }
 
@@ -1317,11 +1547,15 @@ public static class CharacterUpgradeSave
         var dict = Load();
         if (!dict.TryGetValue(id, out var ud))
         {
-            // 保底创建：新角色资源已存在但旧存档未包含该 ID 时，避免调用方拿到 null
+            // 保底创建：新角色资源已存在但旧存档未包含该 ID 时，避免调用方拿到 null。
+            //
+            // 刻意只入内存、不落盘：这里建出来的是一份纯默认值，没有任何需要持久化的信息，
+            // 而本方法被放在图鉴头像的绑定回调里（每个头像一次），落盘会变成「翻一次图鉴写一次档」。
+            // 玩家真的升级 / 进化 / 解锁本能时，那些方法自己会 Save(dict)，这条新条目会随之一起
+            // 落盘——也就是「有真实数据时才进存档」，比原来的无条件写盘更准确。
             ud = new UpgradeDetails();
             dict[id] = ud;
-            Save(dict);
-            Debug.LogWarning($"[CharacterUpgradeSave] Missing save entry for {id}, created default UpgradeDetails.");
+            Debug.LogWarning($"[CharacterUpgradeSave] Missing save entry for {id}, created default UpgradeDetails (in-memory only).");
         }
 
         bool changed = false;
@@ -1545,19 +1779,19 @@ public static class EnemyMeetSave
     }
     public static bool GetUnlocked(int x)
     {
+        if (x < 0 || x >= SIZE) return false;
+        // 不再为了读一个 bool 而克隆 1000 长的数组：本方法被放在敌人图鉴的列表构建循环里
+        // （每个敌人一次）。data 是私有的、也不会泄露给调用方，直读元素是安全的。
         var data = LoadOrCreate();
-        var clone = new bool[SIZE];
-        Array.Copy(data, clone, data.Length);
-        return clone[x];
+        return data[x];
     }
     public static void SetMetEnemyCode(int x)
     {
         if (x < 0 || x >= SIZE) return;
         var data = LoadOrCreate();
-        var clone = new bool[SIZE];
-        Array.Copy(data, clone, data.Length);
-        clone[x] = true;
-        Save(clone);
+        if (data[x]) return;      // 已经遇到过，不必重复写盘
+        data[x] = true;
+        Save(data);
     }
 }
 

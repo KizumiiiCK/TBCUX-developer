@@ -21,7 +21,8 @@ public class CatCharacter : AnimatorCachedCharacter
         realSpeed = Speed;
         realKBtimes = 0;
         CacheTopPositionY();
-        Debug.Log($"Deployed {NameCode}, lvl:{level}, atk:{realDamage[0]}, hp:{maxHealth}");
+        int shownAtk = realDamage != null && realDamage.Length > 0 ? realDamage[0] : 0;
+        Debug.Log($"Deployed {NameCode}, lvl:{level}, atk:{shownAtk}, hp:{maxHealth}");
     }
     public override void UpdateAnimation()
     {
@@ -47,7 +48,7 @@ public class CatCharacter : AnimatorCachedCharacter
         if (onKB) return;
         if (HasAttackStancePresence())
         {
-            if (realReload >= Reload) {
+            if (realReload >= EffectiveReload) {
                 SwitchAnimation(2);
                 Passive_OnStartAttack(); 
                 if (ConsumeAttackStartCancelRequest()) return;
@@ -153,6 +154,10 @@ public class CatCharacter : AnimatorCachedCharacter
         if (matchedTraits) DMG_DREeffects(ref DMG, dre);
         DMG_SubTraitsEffects(ref DMG, opponentSubtraits);
         DMG_CarrerEffects(attacker, ref DMG, opponentAC);
+        // 授予型闪避（光环）：读的是授予方的针对属性，所以必须在这里判（enemyTraits 还在手上）。
+        // 和 DodgePassive 一样只置 0 不提前 return：DMG=0 会让下面的 applyAttackEffects 自然为 false
+        // （附带 debuff 跳掉），同时不会污掉 HitEffect / Passive_OnAfterTakeDamage 这两条通知。
+        if (TryGrantedDodge(DMG, enemyTraits, atkTypes)) DMG = 0f;
         Passive_OnBeforeTakeDamage(ref DMG, atkTypes);
         // 效果先挂、伤害后落。毒伤是 Toxic 组件挂载时递归调 ReceiveAttack 打出来的，
         // 而 TakeDMG 可能就地把自己打进 KB（PerformKB 里的 onKB=true 是同步生效的），

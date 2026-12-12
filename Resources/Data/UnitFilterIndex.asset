@@ -1,0 +1,10818 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6a75f0828b6b72a40b8ea448d9be54e8, type: 3}
+  m_Name: UnitFilterIndex
+  m_EditorClassIdentifier: 
+  formatVersion: 1
+  sourceUnitCount: 470
+  builtAt: 2026-12-12 01:17:33
+  cats:
+  - rarity: 0
+    code: 000
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:23
+      - N:a:25
+      - N:re:3
+  - rarity: 0
+    code: 001
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:22
+      - N:a:23
+      - N:re:2
+  - rarity: 0
+    code: 002
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 32
+      subMask: 4
+      careerMask: 0
+      eaCodes:
+      - N:a:23
+      - N:a:24
+      - N:re:2
+  - rarity: 0
+    code: 003
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:23
+      - N:a:24
+      - N:ac:1
+      - N:re:3
+  - rarity: 0
+    code: 004
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+      - N:re:2
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:23
+      - N:a:24
+      - N:dre:s
+      - N:re:2
+  - rarity: 0
+    code: 005
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:re:2
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:23
+      - N:a:24
+      - N:a:25
+      - N:a:41
+  - rarity: 0
+    code: 006
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+      - N:dre:s
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:23
+      - N:a:24
+      - N:a:5
+      - N:ac:1
+  - rarity: 0
+    code: 007
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:23
+      - N:a:24
+      - N:a:4
+      - N:ra:1
+      - N:re:10
+      - N:re:9
+  - rarity: 0
+    code: 008
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:0
+      - N:ra:0
+      - N:re:0
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 1
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:15
+      - N:a:23
+      - N:a:24
+  - rarity: 1
+    code: 000
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+      - N:a:38
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 001
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:re:2
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 002
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:8
+      - N:e:1
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 003
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 65
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:s
+    - traitMask: 321
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:s
+    - traitMask: 323
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:6
+      - N:dre:s
+      - N:e:1
+      - N:re:3
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 004
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+      - N:s
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+      - N:s
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:e:1
+      - N:re:1
+      - N:re:3
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 005
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 006
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:38
+      - N:a:4
+      - N:dre:s
+      - N:e:2
+      - N:re:3
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 007
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:0
+      - N:dre:s
+      - N:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:s
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:dre:s
+      - N:re:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 008
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 009
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:3
+      - N:ra:2
+      - N:re:3
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 010
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:9
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:9
+      - N:re:0
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:9
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 011
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:8
+      - N:e:1
+      - N:e:6
+      - N:ra:1
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 012
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 8
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:re:1
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 013
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:s
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:4
+      - N:re:2
+      - N:re:5
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 014
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 1
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:dre:t
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 015
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 016
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:11
+      - N:a:14
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:11
+      - N:a:14
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 017
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 018
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:re:2
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 019
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:re:3
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 050
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 051
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 418
+      subMask: 8
+      careerMask: 0
+      eaCodes:
+      - N:a:31
+      - N:e:3
+      - N:e:4
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 418
+      subMask: 8
+      careerMask: 0
+      eaCodes:
+      - N:a:31
+      - N:e:3
+      - N:e:4
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 100
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:10
+      - N:a:39
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 101
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+      - N:re:10
+      - N:re:9
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+      - N:re:10
+      - N:re:9
+      - N:s
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+      - N:e:2
+      - N:re:1
+      - N:re:10
+      - N:re:9
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 102
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 103
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 512
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:s
+      - N:ra:2
+      - N:re:1
+    - traitMask: 512
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:s
+      - N:ra:2
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 104
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:15
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:15
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 105
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 520
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:35
+      - N:e:3
+      - N:re:2
+      - N:re:3
+      - N:s
+    - traitMask: 520
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:35
+      - N:a:55
+      - N:e:3
+      - N:ra:4
+      - N:re:2
+      - N:re:9
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 200
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 512
+      subMask: 4
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 201
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:31
+      - N:e:1
+      - N:re:2
+      - N:re:4
+      - N:re:5
+      - N:re:7
+    - traitMask: 2
+      subMask: 4
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:31
+      - N:e:1
+      - N:ra:2
+      - N:re:2
+      - N:re:4
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 202
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 256
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 256
+      subMask: 4
+      careerMask: 0
+      eaCodes:
+      - N:dre:s
+      - N:ra:2
+      - N:re:2
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 210
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 8
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:22
+      - N:e:7
+    - traitMask: 8
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:a:11
+      - N:e:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 300
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 301
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 308
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1015
+      subMask: 4
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+      - N:ra:1
+      - N:ra:2
+      - N:re:2
+      - N:re:3
+      - N:re:5
+    - traitMask: 1015
+      subMask: 4
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+      - N:ra:1
+      - N:ra:2
+      - N:re:2
+      - N:re:3
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 310
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 12
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:30
+      - N:ac:4
+      - N:dre:t
+      - N:e:3
+      - N:ra:4
+      - N:re:2
+    - traitMask: 12
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:3
+      - N:a:30
+      - N:ac:4
+      - N:dre:t
+      - N:e:3
+      - N:ra:4
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 350
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 33
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:ac:2
+      - N:e:3
+      - N:re:3
+      - N:re:9
+    - traitMask: 33
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:ac:2
+      - N:e:3
+      - N:re:3
+      - N:re:9
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 400
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:5
+      - N:e:3
+      - N:re:3
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:5
+      - N:e:3
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 401
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:14
+      - N:a:6
+      - N:e:2
+      - N:re:2
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:14
+      - N:a:6
+      - N:e:2
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 1
+    code: 402
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:10
+      - N:e:4
+      - N:re:1
+      - N:re:4
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:10
+      - N:e:4
+      - N:re:1
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 000
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 001
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 002
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 003
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 004
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:s
+      - N:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:s
+      - N:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:s
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 005
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+      - N:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+      - N:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 006
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:11
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:11
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:11
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 007
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 008
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 009
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 010
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 011
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 012
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 013
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 014
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 015
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 016
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:re:3
+      - N:re:4
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 017
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:dre:s
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:dre:s
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:5
+      - N:dre:s
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 018
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 32
+      subMask: 1
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 019
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:e:1
+      - N:s
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:e:1
+      - N:s
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:e:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 020
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:2
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:2
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 021
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:4
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:4
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 022
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:s
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:s
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:s
+      - N:re:1
+      - N:re:3
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 023
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:38
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:38
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:38
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 024
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:dre:t
+    - traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:dre:t
+    - traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:dre:t
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 100
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:dre:m
+    - traitMask: 1
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 101
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:re:3
+      - N:re:4
+      - N:re:5
+    - traitMask: 32
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 102
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 4
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:dre:s
+      - N:re:7
+    - traitMask: 4
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 103
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 32
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:e:4
+    - traitMask: 32
+      subMask: 4
+      careerMask: 0
+      eaCodes:
+      - N:a:38
+      - N:e:4
+      - N:re:2
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 104
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 16
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:dre:m
+      - N:ra:1
+    - traitMask: 16
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 105
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 64
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:i
+    - traitMask: 64
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:i
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 200
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:15
+      - N:e:1
+    - traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:15
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 201
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:t
+      - N:e:2
+      - N:e:4
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+    - traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:t
+      - N:e:2
+      - N:e:4
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 2
+    code: 202
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:12
+      - N:a:31
+      - N:e:3
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+    - traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:12
+      - N:a:31
+      - N:e:3
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+    - traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:12
+      - N:a:31
+      - N:a:55
+      - N:e:3
+      - N:e:4
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 000
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 001
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:re:2
+    - traitMask: 130
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:re:2
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 002
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 003
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:15
+      - N:dre:t
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 004
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 005
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 006
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 007
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 008
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 009
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 010
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 011
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 128
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 012
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:8
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 013
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:e:2
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:e:2
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 014
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:3
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:3
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 015
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:8
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:8
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:8
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 016
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 040
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 041
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 042
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 043
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 044
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 045
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 046
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:a:5
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 047
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:30
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 048
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 3
+    code: 050
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:t
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:t
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 000
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:re:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:s
+      - N:ra:1
+      - N:re:1
+      - N:s
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:a:3
+      - N:a:4
+      - N:dre:s
+      - N:e:2
+      - N:ra:1
+      - N:re:2
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 001
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 36
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:t
+      - N:e:0
+      - N:ra:0
+      - N:re:0
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:0
+      - N:e:1
+      - N:e:4
+      - N:ra:0
+      - N:re:0
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:dre:m
+      - N:e:1
+      - N:e:3
+      - N:e:4
+      - N:ra:0
+      - N:re:0
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 002
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 160
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:re:6
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 003
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 33
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:s
+    - traitMask: 33
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:s
+    - traitMask: 33
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+      - N:e:4
+      - N:re:5
+      - N:re:6
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 005
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+      - N:re:3
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:re:3
+    - traitMask: 320
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:a:9
+      - N:e:3
+      - N:e:4
+      - N:re:3
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 006
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 34
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:dre:s
+      - N:e:2
+    - traitMask: 96
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:6
+      - N:dre:s
+      - N:e:2
+    - traitMask: 64
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:6
+      - N:dre:s
+      - N:e:2
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 008
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 288
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:9
+      - N:e:2
+    - traitMask: 288
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:ra:1
+    - traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:a:9
+      - N:dre:m
+      - N:ra:1
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 009
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 48
+      subMask: 0
+      careerMask: 0
+      eaCodes:
+      - N:e:4
+      - N:re:1
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 015
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 016
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:10
+      - N:a:4
+      - N:e:3
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:10
+      - N:a:3
+      - N:a:4
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 017
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 018
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 019
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+      - N:e:2
+      - N:s
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:4
+      - N:e:1
+      - N:e:2
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 020
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:3
+      - N:a:4
+      - N:ra:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:3
+      - N:a:4
+      - N:ra:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 021
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 022
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:e:6
+      - N:ra:2
+      - N:re:6
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+      - N:a:4
+      - N:e:6
+      - N:ra:1
+      - N:ra:2
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 023
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:8
+      - N:a:9
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:16
+      - N:a:8
+      - N:a:9
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 025
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 1023
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:1
+      - N:re:4
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 030
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:4
+      - N:re:4
+    - traitMask: 2
+      subMask: 4
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:4
+      - N:re:4
+    - traitMask: 2
+      subMask: 4
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:4
+      - N:re:4
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 031
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:s
+    - traitMask: 10
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:s
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:e:3
+      - N:e:4
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 032
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:s
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:s
+    - traitMask: 20
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 033
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:t
+      - N:e:3
+      - N:e:4
+    - traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 034
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 035
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:re:3
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:3
+      - N:e:4
+      - N:re:3
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:8
+      - N:e:3
+      - N:e:4
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 036
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 96
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+    - traitMask: 96
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+    - traitMask: 96
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 037
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 038
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 257
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:9
+      - N:dre:t
+      - N:e:4
+    - traitMask: 257
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:9
+      - N:dre:t
+      - N:e:4
+    - traitMask: 257
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:9
+      - N:dre:t
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 039
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 18
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+      - N:re:4
+    - traitMask: 18
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:0
+      - N:a:10
+      - N:e:3
+      - N:re:4
+    - traitMask: 18
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:10
+      - N:e:3
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 045
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 20
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 20
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 20
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:a
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 046
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 18
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+      - N:e:4
+    - traitMask: 18
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:e:4
+    - traitMask: 18
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:e:4
+      - N:e:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 047
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 17
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 17
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 17
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 048
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 20
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 20
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 20
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 049
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 24
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 24
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 24
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 050
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 49
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+    - traitMask: 48
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+    - traitMask: 49
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 051
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 80
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+    - traitMask: 80
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:re:3
+    - traitMask: 80
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:re:1
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 052
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:e:3
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:e:3
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:e:3
+      - N:e:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 053
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 272
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:13
+      - N:e:4
+      - N:e:6
+    - traitMask: 272
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:13
+      - N:e:4
+      - N:e:6
+      - N:ra:2
+    - traitMask: 272
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:13
+      - N:e:4
+      - N:e:6
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 054
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 528
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:ra:2
+    - traitMask: 528
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:ra:2
+    - traitMask: 528
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:ra:1
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 060
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 061
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 062
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 063
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:t
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:t
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+      - N:dre:t
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 064
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:e:2
+    - traitMask: 66
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:e:2
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 065
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 066
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 36
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 36
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 36
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 067
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:14
+      - N:a:38
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:14
+      - N:a:38
+    - traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:14
+      - N:a:38
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 069
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 33
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:re:1
+      - N:re:2
+      - N:s
+    - traitMask: 33
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:e:3
+      - N:re:1
+      - N:re:2
+      - N:s
+    - traitMask: 33
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:dre:s
+      - N:e:3
+      - N:re:1
+      - N:re:2
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 075
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 80
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:a:7
+      - N:dre:t
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 076
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:32
+      - N:a:6
+      - N:ra:1
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:32
+      - N:a:6
+      - N:ra:1
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:32
+      - N:a:6
+      - N:ra:1
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 077
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:e:3
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:e:3
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 078
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:4
+      - N:dre:m
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 079
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:e:3
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:e:3
+    - traitMask: 1015
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:e:3
+      - N:ra:1
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 080
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 72
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:e:2
+    - traitMask: 72
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:e:2
+    - traitMask: 72
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 081
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+      - N:re:2
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+      - N:re:2
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+      - N:re:2
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 082
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 083
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 258
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 258
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 258
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 084
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:3
+    - traitMask: 0
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:3
+    - traitMask: 0
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:3
+      - N:re:2
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 090
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 091
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:t
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:t
+      - N:ra:1
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:t
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 092
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 093
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:4
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:4
+      - N:ra:1
+      - N:re:3
+    - traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+      - N:dre:s
+      - N:e:4
+      - N:ra:1
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 095
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:4
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:4
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 096
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:e:1
+    - traitMask: 4
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:e:1
+    - traitMask: 4
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 097
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 68
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:6
+      - N:e:3
+    - traitMask: 68
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:a:6
+      - N:e:3
+    - traitMask: 68
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:a:6
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 098
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 260
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+      - N:ra:2
+    - traitMask: 260
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+      - N:ra:2
+    - traitMask: 260
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 099
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 6
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:e:2
+      - N:re:2
+      - N:re:3
+    - traitMask: 6
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:e:2
+      - N:re:2
+      - N:re:3
+    - traitMask: 6
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+      - N:e:2
+      - N:re:2
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 105
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+    - traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+    - traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 106
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 33
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+    - traitMask: 33
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:ra:1
+    - traitMask: 33
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:ra:9
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 107
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 108
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 109
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+      - N:re:2
+    - traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+      - N:re:2
+    - traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:e:4
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 110
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 6
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 6
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 6
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 111
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 7
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:5
+      - N:e:1
+    - traitMask: 7
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:5
+      - N:e:1
+    - traitMask: 135
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:5
+      - N:e:1
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 112
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:3
+      - N:a:4
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:3
+      - N:a:4
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:3
+      - N:a:4
+      - N:ra:1
+      - N:ra:2
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:6
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 113
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 256
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:9
+      - N:e:3
+      - N:ra:2
+    - traitMask: 256
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:9
+      - N:e:3
+      - N:ra:2
+    - traitMask: 256
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:9
+      - N:e:3
+      - N:e:4
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 114
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 17
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:4
+      - N:ra:1
+      - N:re:1
+      - N:s
+    - traitMask: 17
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:s
+      - N:e:4
+      - N:ra:1
+      - N:re:1
+    - traitMask: 17
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:dre:s
+      - N:e:4
+      - N:ra:1
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 120
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:dre:t
+      - N:e:1
+    - traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:dre:t
+      - N:e:1
+    - traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:dre:t
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 121
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 65
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+    - traitMask: 65
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+    - traitMask: 65
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 122
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:4
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:4
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 123
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 511
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+    - traitMask: 511
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+    - traitMask: 511
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:38
+      - N:a:6
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 124
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:e:2
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:e:2
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 125
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:6
+      - N:dre:i
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:6
+      - N:dre:i
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:38
+      - N:a:4
+      - N:a:6
+      - N:dre:i
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 126
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 336
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+      - N:re:3
+    - traitMask: 336
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+      - N:re:3
+    - traitMask: 336
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+      - N:re:2
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 127
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 68
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:3
+      - N:e:6
+      - N:re:7
+    - traitMask: 68
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:3
+      - N:e:6
+      - N:re:7
+    - traitMask: 68
+      subMask: 2
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:dre:t
+      - N:e:3
+      - N:e:6
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 128
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 73
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:a:7
+      - N:dre:t
+      - N:e:1
+    - traitMask: 73
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:6
+      - N:a:7
+      - N:dre:t
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 129
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 320
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:a:6
+      - N:e:2
+      - N:ra:2
+      - N:re:7
+    - traitMask: 320
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:a:6
+      - N:e:2
+      - N:ra:2
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 135
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 18
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 18
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 18
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 136
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:t
+      - N:e:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 137
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 138
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 80
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 80
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 80
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 139
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 140
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:dre:m
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:dre:m
+    - traitMask: 4
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 141
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 511
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:e:1
+      - N:re:7
+    - traitMask: 511
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:dre:s
+      - N:e:1
+      - N:re:7
+    - traitMask: 511
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:e:1
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 142
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 768
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:ra:2
+    - traitMask: 768
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 145
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:m
+      - N:dre:t
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:m
+      - N:dre:t
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 146
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:t
+      - N:e:3
+      - N:e:4
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:t
+      - N:e:3
+      - N:e:4
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:t
+      - N:e:3
+      - N:e:4
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 147
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:t
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 148
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:t
+      - N:e:2
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:t
+      - N:e:2
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 149
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:ra:1
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:8
+      - N:dre:t
+      - N:ra:1
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:a:8
+      - N:dre:t
+      - N:ra:1
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 150
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 288
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+      - N:re:5
+    - traitMask: 288
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:8
+      - N:dre:t
+      - N:e:1
+      - N:re:5
+    - traitMask: 288
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:15
+      - N:a:8
+      - N:dre:t
+      - N:e:1
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 151
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 96
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:e:3
+      - N:re:3
+      - N:re:5
+    - traitMask: 96
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:a:8
+      - N:dre:t
+      - N:e:3
+      - N:re:3
+      - N:re:5
+    - traitMask: 96
+      subMask: 2
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:a:8
+      - N:dre:t
+      - N:e:3
+      - N:re:3
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 152
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 50
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:38
+      - N:ra:2
+      - N:re:5
+    - traitMask: 50
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:38
+      - N:a:8
+      - N:dre:t
+      - N:ra:2
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 171
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:re:3
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 172
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:a:4
+      - N:a:5
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:a:4
+      - N:a:5
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 173
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+    - traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:m
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 174
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+      - N:e:4
+      - N:re:1
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:1
+      - N:e:4
+      - N:re:1
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 175
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:1
+      - N:re:5
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:6
+      - N:e:1
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 176
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:16
+      - N:e:4
+      - N:e:6
+    - traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:16
+      - N:e:4
+      - N:e:6
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 180
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:15
+      - N:dre:t
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:15
+      - N:dre:t
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 181
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:a:6
+      - N:a:8
+      - N:dre:s
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:a:6
+      - N:a:8
+      - N:dre:s
+    - traitMask: 96
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:a:6
+      - N:a:8
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 182
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 12
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:12
+      - N:a:14
+      - N:a:31
+      - N:a:5
+      - N:e:4
+    - traitMask: 12
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:12
+      - N:a:14
+      - N:a:31
+      - N:a:5
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 183
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:dre:t
+      - N:e:3
+      - N:ra:2
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:dre:t
+      - N:e:3
+      - N:ra:2
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 184
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:10
+      - N:a:38
+      - N:dre:i
+      - N:e:3
+    - traitMask: 16
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:10
+      - N:a:38
+      - N:dre:i
+      - N:e:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 185
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:a:34
+      - N:dre:i
+      - N:e:2
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:a:2
+      - N:a:34
+      - N:dre:i
+      - N:e:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 186
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 513
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:ra:1
+      - N:re:4
+    - traitMask: 528
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+      - N:ra:1
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 187
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:m
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:ac:1
+      - N:dre:m
+    - traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:ac:1
+      - N:dre:m
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 188
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 609
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:52
+      - N:a:6
+      - N:e:3
+      - N:s
+    - traitMask: 611
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:41
+      - N:a:52
+      - N:a:6
+      - N:e:3
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 189
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:ac:2
+      - N:e:1
+      - N:e:2
+      - N:e:4
+      - N:s
+    - traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:ac:2
+      - N:e:1
+      - N:e:2
+      - N:e:4
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 190
+    tierExists: 01010100
+    tierTags:
+    - traitMask: 80
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:7
+      - N:dre:m
+    - traitMask: 80
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:7
+      - N:dre:m
+      - N:ra:1
+    - traitMask: 80
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:7
+      - N:dre:m
+      - N:ra:1
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 191
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:11
+      - N:a:13
+      - N:dre:m
+      - N:e:4
+      - N:re:2
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:11
+      - N:a:13
+      - N:dre:m
+      - N:e:4
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 192
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:ac:5
+      - N:dre:s
+      - N:e:1
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:17
+      - N:ac:5
+      - N:dre:s
+      - N:e:1
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 193
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 1023
+      subMask: 6
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:ac:3
+      - N:e:6
+      - N:re:2
+      - N:re:3
+      - N:re:7
+      - N:s
+    - traitMask: 1023
+      subMask: 6
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:ac:3
+      - N:e:6
+      - N:re:2
+      - N:re:3
+      - N:re:7
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 194
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 288
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:16
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 288
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:16
+      - N:a:9
+      - N:dre:s
+      - N:ra:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 200
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 260
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:35
+      - N:e:2
+      - N:re:4
+    - traitMask: 260
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:35
+      - N:a:41
+      - N:e:2
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 201
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 512
+      subMask: 2
+      careerMask: 17
+      eaCodes:
+      - N:a:1
+      - N:dre:m
+      - N:re:6
+    - traitMask: 512
+      subMask: 2
+      careerMask: 17
+      eaCodes:
+      - N:a:1
+      - N:a:30
+      - N:a:32
+      - N:dre:m
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 202
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 536
+      subMask: 0
+      careerMask: 20
+      eaCodes:
+      - N:a:30
+      - N:e:3
+      - N:ra:1
+      - N:re:3
+      - N:re:9
+    - traitMask: 536
+      subMask: 8
+      careerMask: 20
+      eaCodes:
+      - N:a:3
+      - N:a:30
+      - N:e:3
+      - N:ra:1
+      - N:re:3
+      - N:re:9
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 203
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:52
+      - N:a:6
+      - N:re:1
+      - N:re:2
+    - traitMask: 192
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:52
+      - N:a:6
+      - N:dre:m
+      - N:re:1
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 204
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:35
+      - N:ra:13
+      - N:re:5
+    - traitMask: 288
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:35
+      - N:a:8
+      - N:a:9
+      - N:e:3
+      - N:ra:13
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 205
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 33
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:51
+      - N:e:1
+      - N:re:5
+      - N:re:7
+    - traitMask: 33
+      subMask: 4
+      careerMask: 2
+      eaCodes:
+      - N:a:51
+      - N:e:1
+      - N:ra:2
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 215
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:101
+      - N:a:58
+      - N:ac:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:101
+      - N:a:58
+      - N:ac:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 216
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:38
+      - N:dre:m
+      - N:re:2
+    - traitMask: 32
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:200
+      - N:dre:m
+      - N:re:2
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 217
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:ac:1
+      - N:dre:t
+      - N:e:10
+      - N:e:9
+      - N:ra:1
+    - traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:38
+      - N:a:4
+      - N:ac:1
+      - N:dre:t
+      - N:e:10
+      - N:e:9
+      - N:ra:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 218
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 104
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:55
+      - N:a:6
+      - N:e:2
+      - N:re:5
+    - traitMask: 104
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:39
+      - N:a:55
+      - N:a:6
+      - N:a:7
+      - N:dre:s
+      - N:e:2
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 4
+    code: 219
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:dre:s
+      - N:e:4
+      - N:re:7
+    - traitMask: 64
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:13
+      - N:a:37
+      - N:a:6
+      - N:dre:s
+      - N:e:4
+      - N:ra:2
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 000
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 21
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:14
+      - N:e:2
+      - N:ra:1
+      - N:re:2
+      - N:s
+    - traitMask: 21
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:14
+      - N:a:30
+      - N:e:2
+      - N:ra:1
+      - N:re:2
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 001
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:i
+      - N:dre:t
+    - traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:i
+      - N:dre:t
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 002
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 3
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:i
+    - traitMask: 3
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:i
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 003
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 3
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:a
+      - N:re:2
+      - N:re:3
+    - traitMask: 3
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:a
+      - N:re:2
+      - N:re:3
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 004
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:i
+      - N:dre:t
+    - traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:i
+      - N:dre:t
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 005
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:22
+    - traitMask: 0
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:18
+      - N:a:57
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 006
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 20
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:dre:a
+    - traitMask: 36
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:dre:i
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 007
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:i
+    - traitMask: 511
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:i
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 008
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 8
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:5
+      - N:a:6
+      - N:a:8
+      - N:dre:a
+      - N:s
+    - traitMask: 8
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:a:5
+      - N:a:6
+      - N:a:8
+      - N:dre:a
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 009
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:8
+      - N:dre:a
+      - N:e:1
+      - N:re:3
+      - N:re:5
+    - traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:8
+      - N:dre:a
+      - N:e:1
+      - N:re:3
+      - N:re:5
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 010
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:15
+      - N:a:6
+      - N:dre:i
+      - N:dre:t
+    - traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:15
+      - N:a:6
+      - N:dre:i
+      - N:dre:t
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 011
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:e:3
+      - N:ra:1
+    - traitMask: 2
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:dre:s
+      - N:e:3
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 012
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 512
+      subMask: 8
+      careerMask: 4
+      eaCodes:
+      - N:dre:i
+      - N:ra:1
+      - N:ra:2
+      - N:re:3
+    - traitMask: 512
+      subMask: 8
+      careerMask: 4
+      eaCodes:
+      - N:dre:i
+      - N:e:4
+      - N:ra:1
+      - N:ra:2
+      - N:re:3
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 020
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 24
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+      - N:dre:s
+    - traitMask: 24
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+      - N:dre:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 025
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 800
+      subMask: 8
+      careerMask: 4
+      eaCodes:
+      - N:a:19
+      - N:dre:s
+      - N:e:2
+      - N:e:6
+      - N:re:10
+      - N:re:6
+      - N:re:7
+      - N:s
+    - traitMask: 800
+      subMask: 8
+      careerMask: 4
+      eaCodes:
+      - N:a:19
+      - N:a:37
+      - N:a:8
+      - N:a:9
+      - N:dre:s
+      - N:e:2
+      - N:e:6
+      - N:re:10
+      - N:re:6
+      - N:re:7
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 5
+    code: 026
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 516
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:103
+      - N:dre:m
+      - N:dre:t
+      - N:e:3
+      - N:re:1
+    - traitMask: 516
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:103
+      - N:a:17
+      - N:a:3
+      - N:dre:m
+      - N:dre:t
+      - N:e:3
+      - N:re:1
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 000
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 257
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:31
+      - N:dre:s
+      - N:e:2
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:3
+      - N:re:5
+      - N:re:6
+      - N:re:7
+    - traitMask: 257
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:31
+      - N:dre:s
+      - N:e:2
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:3
+      - N:re:5
+      - N:re:6
+      - N:re:7
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 001
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 513
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:31
+      - N:e:1
+      - N:e:2
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:3
+      - N:re:6
+    - traitMask: 577
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:31
+      - N:e:1
+      - N:e:2
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:3
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 010
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 9
+      eaCodes:
+      - N:a:35
+      - N:a:500
+      - N:ac:2
+    - traitMask: 168
+      subMask: 0
+      careerMask: 9
+      eaCodes:
+      - N:a:35
+      - N:a:500
+      - N:ac:2
+      - N:e:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 100
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:31
+      - N:e:5
+      - N:ra:1
+      - N:ra:2
+      - N:re:1
+      - N:re:2
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:31
+      - N:e:5
+      - N:ra:1
+      - N:ra:2
+      - N:re:1
+      - N:re:2
+      - N:re:4
+      - N:re:5
+      - N:re:6
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 101
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 511
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:101
+      - N:a:103
+      - N:a:34
+      - N:ac:4
+      - N:e:10
+      - N:re:3
+      - N:re:9
+    - traitMask: 511
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:101
+      - N:a:103
+      - N:a:34
+      - N:ac:4
+      - N:e:10
+      - N:re:3
+      - N:re:9
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 102
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 68
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:ac:2
+      - N:e:1
+      - N:e:4
+      - N:re:10
+      - N:s
+    - traitMask: 68
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:6
+      - N:ac:2
+      - N:e:1
+      - N:e:4
+      - N:re:10
+      - N:s
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 103
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 343
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:30
+      - N:a:6
+      - N:a:9
+      - N:e:9
+      - N:ra:1
+      - N:re:4
+      - N:re:9
+    - traitMask: 343
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:30
+      - N:a:6
+      - N:a:9
+      - N:e:9
+      - N:ra:1
+      - N:re:4
+      - N:re:9
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  - rarity: 6
+    code: 105
+    tierExists: 01010000
+    tierTags:
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:21
+      - N:ra:1
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:a:21
+      - N:a:32
+      - N:ra:1
+      - N:re:4
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    - traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+    talentExists: 0
+    talentTags:
+      traitMask: 0
+      subMask: 0
+      careerMask: 0
+      eaCodes: []
+  enemies:
+  - code: e002
+    number: 2
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e003
+    number: 3
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+  - code: e004
+    number: 4
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e005
+    number: 5
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:ra:1
+  - code: e006
+    number: 6
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e007
+    number: 7
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e008
+    number: 8
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+  - code: e009
+    number: 9
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e010
+    number: 10
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e011
+    number: 11
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:3
+  - code: e012
+    number: 12
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e013
+    number: 13
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e014
+    number: 14
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:3
+  - code: e015
+    number: 15
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:re:3
+  - code: e016
+    number: 16
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e017
+    number: 17
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e018
+    number: 18
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e019
+    number: 19
+    categoryId: 0
+    tags:
+      traitMask: 3
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e020
+    number: 20
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:13
+  - code: e023
+    number: 23
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 4
+      eaCodes: []
+  - code: e024
+    number: 24
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e025
+    number: 25
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes: []
+  - code: e026
+    number: 26
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e027
+    number: 27
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:38
+  - code: e028
+    number: 28
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+  - code: e029
+    number: 29
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e030
+    number: 30
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+  - code: e031
+    number: 31
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e032
+    number: 32
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e033
+    number: 33
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e034
+    number: 34
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:14
+  - code: e035
+    number: 35
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e036
+    number: 36
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+  - code: e037
+    number: 37
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes: []
+  - code: e038
+    number: 38
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e039
+    number: 39
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 16
+      eaCodes: []
+  - code: e040
+    number: 40
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 8
+      eaCodes: []
+  - code: e041
+    number: 41
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e042
+    number: 42
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e043
+    number: 43
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e044
+    number: 44
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e045
+    number: 45
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e046
+    number: 46
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:12
+  - code: e047
+    number: 47
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:12
+  - code: e048
+    number: 48
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e049
+    number: 49
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:1
+  - code: e050
+    number: 50
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e051
+    number: 51
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e052
+    number: 52
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 16
+      eaCodes: []
+  - code: e053
+    number: 53
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+      - N:ra:2
+  - code: e054
+    number: 54
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:ra:2
+      - N:re:2
+      - N:re:3
+  - code: e055
+    number: 55
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:re:1
+      - N:re:3
+  - code: e056
+    number: 56
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+  - code: e057
+    number: 57
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+  - code: e058
+    number: 58
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:4
+  - code: e059
+    number: 59
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e060
+    number: 60
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e061
+    number: 61
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e062
+    number: 62
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e063
+    number: 63
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e064
+    number: 64
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e065
+    number: 65
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:12
+  - code: e066
+    number: 66
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e067
+    number: 67
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+  - code: e068
+    number: 68
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e069
+    number: 69
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e070
+    number: 70
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+  - code: e071
+    number: 71
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+  - code: e072
+    number: 72
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e073
+    number: 73
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+  - code: e074
+    number: 74
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:3
+  - code: e075
+    number: 75
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:14
+  - code: e076
+    number: 76
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+  - code: e077
+    number: 77
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+  - code: e078
+    number: 78
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e079
+    number: 79
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:4
+  - code: e080
+    number: 80
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:12
+  - code: e081
+    number: 81
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+  - code: e082
+    number: 82
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e083
+    number: 83
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:4
+  - code: e084
+    number: 84
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+  - code: e085
+    number: 85
+    categoryId: 0
+    tags:
+      traitMask: 257
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+  - code: e086
+    number: 86
+    categoryId: 0
+    tags:
+      traitMask: 6
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e087
+    number: 87
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:e:4
+  - code: e088
+    number: 88
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:5
+  - code: e089
+    number: 89
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e090
+    number: 90
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e091
+    number: 91
+    categoryId: 0
+    tags:
+      traitMask: 3
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e092
+    number: 92
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:14
+  - code: e093
+    number: 93
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+  - code: e094
+    number: 94
+    categoryId: 0
+    tags:
+      traitMask: 5
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+  - code: e095
+    number: 95
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 2
+      eaCodes: []
+  - code: e096
+    number: 96
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 4
+      eaCodes: []
+  - code: e097
+    number: 97
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+  - code: e098
+    number: 98
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:a:33
+      - N:a:4
+      - N:ac:2
+      - N:re:2
+  - code: e099
+    number: 99
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:30
+      - N:e:2
+      - N:re:2
+  - code: e100
+    number: 100
+    categoryId: 0
+    tags:
+      traitMask: 3
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:e:3
+      - N:e:4
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:9
+  - code: e103
+    number: 103
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:22
+  - code: e104
+    number: 104
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:ac:1
+      - N:ra:1
+  - code: e105
+    number: 105
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:9
+      - N:re:3
+      - N:re:6
+  - code: e106
+    number: 106
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:1
+      - N:a:30
+      - N:a:32
+      - N:ac:3
+      - N:e:3
+      - N:ra:1
+      - N:ra:2
+      - N:re:1
+      - N:re:3
+  - code: e107
+    number: 107
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 2
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:ra:1
+      - N:re:1
+      - N:re:2
+  - code: e108
+    number: 108
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:1
+      - N:ra:1
+      - N:re:1
+  - code: e109
+    number: 109
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:31
+      - N:ac:5
+      - N:e:1
+      - N:ra:1
+      - N:ra:2
+      - N:re:3
+  - code: e110
+    number: 110
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:16
+      - N:a:31
+      - N:a:38
+      - N:e:1
+      - N:re:2
+      - N:re:6
+  - code: e111
+    number: 111
+    categoryId: 0
+    tags:
+      traitMask: 66
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:16
+      - N:a:31
+      - N:a:38
+      - N:e:7
+      - N:re:2
+      - N:re:6
+  - code: e112
+    number: 112
+    categoryId: 0
+    tags:
+      traitMask: 130
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:16
+      - N:a:31
+      - N:a:38
+      - N:e:6
+      - N:re:2
+      - N:re:6
+  - code: e113
+    number: 113
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:16
+      - N:a:31
+      - N:a:38
+      - N:e:3
+      - N:re:2
+      - N:re:6
+  - code: e114
+    number: 114
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:ac:3
+      - N:e:3
+      - N:e:4
+  - code: e115
+    number: 115
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:ac:2
+      - N:e:2
+  - code: e116
+    number: 116
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 1
+      careerMask: 16
+      eaCodes:
+      - N:a:8
+      - N:e:2
+  - code: e117
+    number: 117
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 1
+      careerMask: 4
+      eaCodes:
+      - N:a:15
+      - N:ac:4
+      - N:e:4
+      - N:re:2
+  - code: e118
+    number: 118
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+      - N:e:3
+      - N:re:4
+      - N:re:6
+  - code: e119
+    number: 119
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 1
+      careerMask: 4
+      eaCodes:
+      - N:a:38
+      - N:ra:0
+      - N:ra:1
+      - N:ra:13
+      - N:ra:2
+      - N:re:1
+      - N:re:10
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+      - N:re:7
+  - code: e120
+    number: 120
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:36
+      - N:a:37
+  - code: e121
+    number: 121
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:36
+      - N:a:37
+  - code: e122
+    number: 122
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:36
+      - N:a:37
+      - N:e:3
+  - code: e123
+    number: 123
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:36
+      - N:a:37
+      - N:e:4
+  - code: e124
+    number: 124
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:36
+      - N:a:37
+  - code: e125
+    number: 125
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:36
+      - N:a:37
+  - code: e126
+    number: 126
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:36
+      - N:a:37
+      - N:e:2
+  - code: e127
+    number: 127
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:36
+      - N:a:37
+  - code: e128
+    number: 128
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:36
+      - N:a:37
+      - N:e:1
+  - code: e129
+    number: 129
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:37
+      - N:e:4
+  - code: e130
+    number: 130
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 4
+      careerMask: 2
+      eaCodes:
+      - N:e:2
+      - N:re:3
+      - N:re:4
+  - code: e131
+    number: 131
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:re:2
+  - code: e132
+    number: 132
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:ra:1
+      - N:ra:2
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+      - N:re:5
+  - code: e133
+    number: 133
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e134
+    number: 134
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+  - code: e135
+    number: 135
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 3
+      eaCodes:
+      - N:a:14
+  - code: e136
+    number: 136
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:e:1
+  - code: e137
+    number: 137
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 4
+      eaCodes: []
+  - code: e138
+    number: 138
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+  - code: e139
+    number: 139
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:2
+  - code: e140
+    number: 140
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e141
+    number: 141
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:12
+      - N:e:4
+  - code: e142
+    number: 142
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:36
+      - N:a:37
+  - code: e143
+    number: 143
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+  - code: e144
+    number: 144
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+      - N:ra:1
+      - N:ra:2
+  - code: e145
+    number: 145
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:e:7
+      - N:ra:2
+      - N:re:1
+      - N:re:2
+  - code: e146
+    number: 146
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 4
+      careerMask: 4
+      eaCodes:
+      - N:a:36
+      - N:a:37
+      - N:re:1
+      - N:re:2
+      - N:re:4
+  - code: e147
+    number: 147
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes: []
+  - code: e148
+    number: 148
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 4
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+      - N:ra:1
+      - N:ra:2
+      - N:re:2
+      - N:re:3
+      - N:re:5
+  - code: e149
+    number: 149
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 4
+      careerMask: 2
+      eaCodes:
+      - N:a:50
+      - N:e:4
+      - N:re:4
+      - N:re:5
+  - code: e150
+    number: 150
+    categoryId: 0
+    tags:
+      traitMask: 3
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e151
+    number: 151
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e152
+    number: 152
+    categoryId: 0
+    tags:
+      traitMask: 6
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:4
+  - code: e153
+    number: 153
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:12
+  - code: e154
+    number: 154
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes: []
+  - code: e155
+    number: 155
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:3
+      - N:e:1
+  - code: e156
+    number: 156
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e157
+    number: 157
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:37
+  - code: e158
+    number: 158
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 1
+      careerMask: 4
+      eaCodes:
+      - N:e:5
+  - code: e159
+    number: 159
+    categoryId: 0
+    tags:
+      traitMask: 128
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+      - N:e:6
+  - code: e160
+    number: 160
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:41
+  - code: e161
+    number: 161
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 4
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:ra:1
+  - code: e162
+    number: 162
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 4
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+      - N:ra:2
+  - code: e180
+    number: 180
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:e:1
+  - code: e181
+    number: 181
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:3
+      - N:a:4
+  - code: e182
+    number: 182
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:4
+  - code: e183
+    number: 183
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+  - code: e184
+    number: 184
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+  - code: e185
+    number: 185
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:14
+  - code: e186
+    number: 186
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:4
+  - code: e190
+    number: 190
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 1
+      careerMask: 16
+      eaCodes:
+      - N:e:9
+      - N:re:4
+  - code: e200
+    number: 200
+    categoryId: 0
+    tags:
+      traitMask: 128
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:31
+      - N:a:5
+      - N:ac:2
+      - N:ra:1
+      - N:ra:2
+  - code: e220
+    number: 220
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:1
+  - code: e221
+    number: 221
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:3
+  - code: e222
+    number: 222
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 1
+      eaCodes: []
+  - code: e223
+    number: 223
+    categoryId: 0
+    tags:
+      traitMask: 34
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+  - code: e224
+    number: 224
+    categoryId: 0
+    tags:
+      traitMask: 64
+      subMask: 0
+      careerMask: 6
+      eaCodes:
+      - N:a:37
+      - N:e:3
+      - N:re:1
+      - N:re:2
+      - N:re:3
+      - N:re:4
+  - code: e225
+    number: 225
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 17
+      eaCodes:
+      - N:e:4
+  - code: e226
+    number: 226
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:3
+  - code: e227
+    number: 227
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:2
+  - code: e228
+    number: 228
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:1
+  - code: e229
+    number: 229
+    categoryId: 0
+    tags:
+      traitMask: 130
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:e:6
+  - code: e250
+    number: 250
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:41
+  - code: e251
+    number: 251
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:18
+  - code: e252
+    number: 252
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:2
+  - code: e253
+    number: 253
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:18
+      - N:e:3
+  - code: e254
+    number: 254
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+  - code: e255
+    number: 255
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:41
+  - code: e256
+    number: 256
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:18
+      - N:a:41
+  - code: e257
+    number: 257
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:13
+      - N:a:41
+      - N:e:2
+  - code: e258
+    number: 258
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:41
+      - N:e:1
+  - code: e259
+    number: 259
+    categoryId: 0
+    tags:
+      traitMask: 256
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:18
+  - code: e260
+    number: 260
+    categoryId: 0
+    tags:
+      traitMask: 1
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:17
+  - code: e270
+    number: 270
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:e:1
+  - code: e271
+    number: 271
+    categoryId: 0
+    tags:
+      traitMask: 16
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:16
+  - code: e280
+    number: 280
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 2
+      eaCodes:
+      - N:a:12
+  - code: e281
+    number: 281
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:12
+  - code: e282
+    number: 282
+    categoryId: 0
+    tags:
+      traitMask: 8
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:12
+      - N:a:14
+  - code: e350
+    number: 350
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:e:3
+      - N:re:2
+      - N:re:3
+      - N:re:4
+  - code: e351
+    number: 351
+    categoryId: 0
+    tags:
+      traitMask: 32
+      subMask: 0
+      careerMask: 8
+      eaCodes:
+      - N:a:13
+      - N:e:4
+      - N:re:2
+      - N:re:3
+      - N:re:4
+  - code: e700
+    number: 700
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:35
+      - N:e:1
+  - code: e701
+    number: 701
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 18
+      eaCodes:
+      - N:a:13
+      - N:a:30
+      - N:a:51
+      - N:e:3
+      - N:re:10
+  - code: e705
+    number: 705
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:35
+      - N:e:3
+      - N:re:2
+      - N:re:3
+  - code: e706
+    number: 706
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 16
+      eaCodes:
+      - N:a:30
+      - N:a:35
+      - N:a:4
+      - N:a:8
+      - N:a:9
+      - N:re:4
+  - code: e707
+    number: 707
+    categoryId: 0
+    tags:
+      traitMask: 6
+      subMask: 0
+      careerMask: 4
+      eaCodes:
+      - N:a:54
+      - N:re:2
+  - code: e708
+    number: 708
+    categoryId: 0
+    tags:
+      traitMask: 2
+      subMask: 0
+      careerMask: 20
+      eaCodes:
+      - N:a:20
+      - N:a:30
+      - N:e:2
+      - N:ra:1
+      - N:ra:2
+      - N:re:2
+      - N:re:9
+  - code: e720
+    number: 720
+    categoryId: 0
+    tags:
+      traitMask: 4
+      subMask: 0
+      careerMask: 17
+      eaCodes:
+      - N:a:35
+      - N:e:4
+      - N:re:10
+      - N:re:3
+      - N:re:9
+  - code: e800
+    number: 800
+    categoryId: 0
+    tags:
+      traitMask: 512
+      subMask: 0
+      careerMask: 1
+      eaCodes:
+      - N:a:10
+      - N:e:10
+      - N:e:9
+      - N:re:10
+      - N:re:2

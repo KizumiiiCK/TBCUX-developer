@@ -382,7 +382,8 @@ public class UserRestoreAccountPage : MonoBehaviour
             {
                 SectionName = section,
                 cleared = GetBool(row, "cleared", false),
-                reward_gained = ToBoolArray(GetValue(row, "reward_gained"), 0),
+                reward_gained = RewardGainedLegacy(GetValue(row, "reward_gained")),
+                reward_gained_by_diff = ToBool2D(GetValue(row, "reward_gained")),
                 clear_times = ToInt2D(GetValue(row, "clear_times")),
                 level_score = ToInt2D(GetValue(row, "level_score")),
                 cleared_teams = ToString2D(GetValue(row, "cleared_teams")),
@@ -1014,6 +1015,40 @@ public class UserRestoreAccountPage : MonoBehaviour
             return arr;
         }
         return fallbackLength > 0 ? new bool[fallbackLength] : Array.Empty<bool>();
+    }
+
+    /// <summary>
+    /// 云端已经是 [难度, 关卡] 时返回二维数组。仍是旧的一维数组时返回 null，
+    /// 由 <see cref="RewardGainedLegacy"/> 收下，进游戏后再迁到难度 0。
+    /// </summary>
+    private static bool[,] ToBool2D(object obj)
+    {
+        if (!(obj is List<object> rows) || rows.Count == 0) return null;
+        if (!(rows[0] is List<object>)) return null;
+
+        int rowCount = rows.Count;
+        int colCount = 0;
+        for (int r = 0; r < rowCount; r++)
+            if (rows[r] is List<object> line && line.Count > colCount) colCount = line.Count;
+
+        bool[,] data = new bool[rowCount, colCount];
+        for (int r = 0; r < rowCount; r++)
+        {
+            if (!(rows[r] is List<object> cols)) continue;
+            for (int c = 0; c < cols.Count && c < colCount; c++)
+            {
+                object v = cols[c];
+                if (v is bool b) data[r, c] = b;
+                else if (bool.TryParse(v?.ToString() ?? "false", out bool parsed)) data[r, c] = parsed;
+            }
+        }
+        return data;
+    }
+
+    private static bool[] RewardGainedLegacy(object obj)
+    {
+        if (ToBool2D(obj) != null) return null;
+        return ToBoolArray(obj, 0);
     }
 
     private static string[] ToStringArray(object obj, int expectedSize)

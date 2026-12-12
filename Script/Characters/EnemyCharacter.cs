@@ -43,7 +43,7 @@ public class EnemyCharacter : AnimatorCachedCharacter
         if (onKB) return;
         if (HasAttackStancePresence())
         {
-            if (realReload >= Reload) {
+            if (realReload >= EffectiveReload) {
                 Passive_OnStartAttack();
                 if (ConsumeAttackStartCancelRequest()) return;
                 SwitchAnimation(2);
@@ -120,6 +120,8 @@ public class EnemyCharacter : AnimatorCachedCharacter
         if (matchedTraits) DMG_DREeffects(ref DMG, dre);
         DMG_SubTraitsEffects(ref DMG, opponentSubtraits);
         DMG_CarrerEffects(attacker, ref DMG, opponentAC);
+        // 授予型闪避（光环），理由见 CatCharacter.ReceiveAttack。
+        if (TryGrantedDodge(DMG, enemyTraits, atkTypes)) DMG = 0f;
         Passive_OnBeforeTakeDamage(ref DMG, atkTypes);
         // 效果先挂、伤害后落，理由见 CatCharacter.ReceiveAttack。
         ApplyOnHitEffectsThenTakeDamage(DMG, enemyEffect, subtraits.Sage, atkTypes, matchedTraits && DMG > 0);

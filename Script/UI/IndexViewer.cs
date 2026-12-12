@@ -15,6 +15,8 @@ public class IndexViewer : MonoBehaviour
         public int Probability;
         public int Duration;
         public int Intensity;
+        public int Radius;
+        public int Scope;
     }
 
     private const string IconUnitPrefabPath = "UI/IconUnit";
@@ -161,7 +163,9 @@ public class IndexViewer : MonoBehaviour
                         $"D:a:{ibenum}",
                         cd.abilities[i].probability,
                         cd.abilities[i].duration,
-                        cd.abilities[i].intensity
+                        cd.abilities[i].intensity,
+                        cd.abilities[i].radius,
+                        cd.abilities[i].scope
                     ));
                 }
                 catch { Debug.Log($"Setup ability slot {i} error!"); }
@@ -223,7 +227,9 @@ public class IndexViewer : MonoBehaviour
                     payloads[i].DescriptionCode,
                     payloads[i].Probability,
                     payloads[i].Duration,
-                    payloads[i].Intensity
+                    payloads[i].Intensity,
+                    payloads[i].Radius,
+                    payloads[i].Scope
                 );
             }
         }
@@ -329,7 +335,9 @@ public class IndexViewer : MonoBehaviour
         string descriptionCode,
         int probability = 0,
         int duration = 0,
-        int intensity = 0)
+        int intensity = 0,
+        int radius = 0,
+        int scope = 0)
     {
         return new IconPayload
         {
@@ -338,7 +346,9 @@ public class IndexViewer : MonoBehaviour
             DescriptionCode = descriptionCode,
             Probability = probability,
             Duration = duration,
-            Intensity = intensity
+            Intensity = intensity,
+            Radius = radius,
+            Scope = scope
         };
     }
     private IconPayload NewPayloadByCode(
@@ -346,7 +356,9 @@ public class IndexViewer : MonoBehaviour
         string descriptionCode,
         int probability = 0,
         int duration = 0,
-        int intensity = 0)
+        int intensity = 0,
+        int radius = 0,
+        int scope = 0)
     {
         return NewPayload(
             EAIconResolver.LoadByNameCode(nameCode),
@@ -354,7 +366,9 @@ public class IndexViewer : MonoBehaviour
             descriptionCode,
             probability,
             duration,
-            intensity);
+            intensity,
+            radius,
+            scope);
     }
 
     private void RebuildIconUnits(int requiredCount)
@@ -503,14 +517,49 @@ public class IndexViewer : MonoBehaviour
 public static class EAIconResolver
 {
     private const string RootPath = "EAIcons/";
+    /// <summary>Traits / SubTraits / Career 三组图标在子目录里。</summary>
+    private const string TraitsPath = "EAIcons/traits/";
     private const string FallbackPath = "EAIcons/null";
     private static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
+    /// <summary>
+    /// 已知没有图的路径。
+    ///
+    /// <para>
+    /// 不能把 null 存进 <see cref="cache"/>：<see cref="LoadSpriteOrFallback"/> 对缓存里的 null
+    /// 会当成未缓存处理，重新 Load 失败后把问号占位图写进同一个 key，
+    /// 那之后 <see cref="TryLoadByNameCode"/> 就会拿到一个非 null 的问号图，彻底失效。
+    /// </para>
+    /// </summary>
+    private static readonly HashSet<string> knownMissing = new HashSet<string>();
     private static Sprite fallbackSprite;
 
     public static Sprite LoadByNameCode(string nameCode)
     {
         string iconPath = NameCodeToPath(nameCode);
         return LoadSpriteOrFallback(iconPath);
+    }
+
+    /// <summary>
+    /// 按 nameCode 取图，<b>取不到就返回 null</b>（而不是问号占位图）。
+    ///
+    /// <para>
+    /// 给过滤面板用：面板要根据「有没有图」决定要不要生成这个按钮，
+    /// 而 <see cref="LoadByNameCode"/> 永远不返回 null，没办法区分。
+    /// 生成一排长得一模一样的问号按钮，玩家根本没法用。
+    /// </para>
+    /// </summary>
+    public static Sprite TryLoadByNameCode(string nameCode)
+    {
+        string iconPath = NameCodeToPath(nameCode);
+        if (string.IsNullOrEmpty(iconPath) || iconPath == FallbackPath) return null;
+        if (knownMissing.Contains(iconPath)) return null;
+        if (cache.TryGetValue(iconPath, out var cached) && cached != null) return cached;
+
+        Sprite sprite = Resources.Load<Sprite>(iconPath);
+        // 缺图是常态（有十几个枚举值没配图），记下来免得反复走 Resources.Load 的失败路径。
+        if (sprite == null) { knownMissing.Add(iconPath); return null; }
+        cache[iconPath] = sprite;
+        return sprite;
     }
 
     public static Sprite LoadSpriteOrFallback(string iconPath)
@@ -561,6 +610,13 @@ public static class EAIconResolver
             "re" => RootPath + "re-" + id,
             "dre" => RootPath + "dre-" + id,
             "ac" => RootPath + "ac-" + id,
+            // 下面四种是过滤面板用的。角色详情页里 Traits / SubTraits / Career
+            // 是预制体里的固定子物体（图在 Inspector 上配好），用不到这条路；
+            // 过滤器的「已选条件标签条」要按 code 反查图，所以得有。
+            "t" => TraitsPath + "t-" + id,
+            "st" => TraitsPath + "st-" + id,
+            "ste" => TraitsPath + "st-e-" + id,
+            "c" => TraitsPath + "c-" + id,
             _ => FallbackPath
         };
     }

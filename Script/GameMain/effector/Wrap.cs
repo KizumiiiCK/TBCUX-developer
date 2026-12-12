@@ -242,7 +242,7 @@ public class Wrap : E
     /// BCU 外形在 AnimationDisplayer.Target（main）；UA/Spine 在后来挂上的 uaunit。
     /// 宿主上那个空 main 不能当视觉根。
     /// </summary>
-    private static Transform ResolveVisualRoot(Character character)
+    public static Transform ResolveVisualRoot(Character character)
     {
         if (character == null) return null;
         Transform host = character.transform;

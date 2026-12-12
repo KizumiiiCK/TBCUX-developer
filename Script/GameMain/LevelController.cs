@@ -60,10 +60,8 @@ public class LevelController : MonoBehaviour
     private const string OptionPagePath = "UI/Pages/Options";
 
     // Props
-    /// <summary>狙击手猫的单位编号。单位尚未导入，填上之后道具才会真的放人。</summary>
-    private const string SniperUnitCode = "";
-    /// <summary>狙击手的出场位置：同部署器放猫一样，落在猫咪基地右侧半格。</summary>
-    private const float SNIPER_SPAWN_X_OFFSET = 0.5f;
+    /// <summary>狙击手猫的单位编号（Bundled/Units/Cat Units/9/100/0）。稀有度 9 不进图鉴/卡池索引。</summary>
+    private const string SniperUnitCode = "91000";
 
     // Accounter
     private const float XP_TREASURE_MULTIPLIER = 1.5f;
@@ -125,6 +123,7 @@ public class LevelController : MonoBehaviour
     protected static int maxMoney_bonus = MAX_MONEY_BONUS;
     protected float multiplier = MIN_MULTIPLIER;
     protected int treasureCount = 0;
+    public int BattleTreasureCount => treasureCount;
 
     #endregion
 
@@ -248,6 +247,8 @@ public class LevelController : MonoBehaviour
     {
         Application.targetFrameRate = DEFAULT_TARGET_FPS;
         GameOptions.Refresh();
+        // 挑战选项在这里定格：之后从暂停菜单进设置页再拨，只改设置值，这一关照旧。
+        GameOptions.BeginBattle();
 
         // 加载入场UI
         try
@@ -852,6 +853,21 @@ public class LevelController : MonoBehaviour
     #region Props System - 道具系统
 
     /// <summary>
+    /// 测试关卡用勾选代替选关页的道具标记和库存复核，其余结算仍走这里。
+    /// </summary>
+    protected virtual bool ResolveWorkerCatActive()
+    {
+        return PlayerPrefs.GetInt(UXPref.UseWorkerCat, 0) == 1
+            && RewardingSystem.GetAmount(RewardName.Prop_max) > 0;
+    }
+
+    protected virtual bool ResolveSniperActive()
+    {
+        return PlayerPrefs.GetInt(UXPref.UseSniper, 0) == 1
+            && RewardingSystem.GetAmount(RewardName.Prop_Sniper) > 0;
+    }
+
+    /// <summary>
     /// 把选关页写下的道具标记落实成本关的实际状态。
     /// 标记本身不由关卡删除（同 UseClearedTeam：删了重开本关就带不上道具了），
     /// 所以这里必须拿库存复核一遍 —— 胜利时已经结算过、玩家又从结算页重开本关的话，
@@ -859,10 +875,8 @@ public class LevelController : MonoBehaviour
     /// </summary>
     private void ResolveProps()
     {
-        workerCatActive = PlayerPrefs.GetInt(UXPref.UseWorkerCat, 0) == 1
-            && RewardingSystem.GetAmount(RewardName.Prop_max) > 0;
-        sniperActive = PlayerPrefs.GetInt(UXPref.UseSniper, 0) == 1
-            && RewardingSystem.GetAmount(RewardName.Prop_Sniper) > 0;
+        workerCatActive = ResolveWorkerCatActive();
+        sniperActive = ResolveSniperActive();
 
         if (WorkerCat_icon != null) WorkerCat_icon.SetActive(workerCatActive);
         sniperBtnAvailable = sniperActive;
@@ -871,8 +885,14 @@ public class LevelController : MonoBehaviour
     }
 
     /// <summary>
-    /// 开局生成狙击手。单位还没导入，SniperUnitCode 留空，这条路径现在只会走到「隐掉按钮」那一步；
-    /// 等编号填上就按部署器那套管线放人（TryParse → LoadData → Decrypt → Place）。
+    /// 开局生成狙击手，走部署器那套管线（TryParse → LoadData → Decrypt → Place）。
+    /// 资源缺失（没进 Addressables、编号对不上）就降级成「道具不生效」，不会留个死按钮。
+    /// <para>
+    /// 位置和渲染层级这里不管：狙击手的 data 带 BaseCharacter 能力，那条被动会每帧把它钉在
+    /// 猫咪基地中心，并改用 <see cref="NextBaseCharacterSortOrder"/> 的序号重排层级。所以不抽深度线、
+    /// 不发席位号（发了也会被覆写，反而白占一个席位），出场点直接给基地位置。
+    /// 立绘的精确位置靠 mamodel 调。
+    /// </para>
     /// 计入 catDeployed 但不受上限阻挡：它不是常规部署，不该被 CC 挡下；
     /// 但 CatCharacter.OnDestroy 是无条件 RemoveACat 的，不记这一笔它一死就会把别人的名额凭空多让出一个。
     /// 按钮来回 SetActive 不销毁对象，不影响计数。
@@ -901,19 +921,17 @@ public class LevelController : MonoBehaviour
             return;
         }
 
-        int visualLayer = Random.Range(0, VisualLayerCount);
-        int visualOrder = visualLayer * VisualLayerStride + NextVisualSlot(visualLayer);
         sniperUnit = CharacterPlacer.Place(
             identity,
             data,
             CharacterPlacer.Decrypt(identity, data),
-            catBase.transform.position + new Vector3(SNIPER_SPAWN_X_OFFSET, -visualLayer / 10f, 0),
+            catBase.transform.position,
             this,
             1,
             treasureCount,
             1f,
-            visualOrder,
-            visualOrder);
+            0,
+            0);
         sniperDeployed = sniperUnit != null;
         sniperBtnAvailable = sniperUnit != null;
         if (sniperUnit != null) ForceCountCatDeploy();
@@ -924,6 +942,11 @@ public class LevelController : MonoBehaviour
     /// 狙击手开关。SetActive(false) 足够让它从战场上消失：CharacterTargetManager 的每条查询
     /// 都过滤 activeInHierarchy，所以关掉之后既不会被索敌也不会参战。
     /// 单位被打死后对象就销毁了，这时按钮自隐；道具的这一次使用照样算在头上（胜利仍结算）。
+    /// <para>
+    /// 重新启用时必须把 BaseCharacter 的监视协程拉起来：停用 GameObject 会把协程杀死，
+    /// 而那条协程是狙击手唯一的目标来源（它不在 allCats 里，没有全局 tick）。
+    /// 不补这一下的话，收起再放出来的狙击手会变成一个永远不开火的摆设。
+    /// </para>
     /// </summary>
     private void ToggleSniper()
     {
@@ -936,6 +959,11 @@ public class LevelController : MonoBehaviour
         }
         sniperDeployed = !sniperDeployed;
         sniperUnit.SetActive(sniperDeployed);
+        if (sniperDeployed)
+        {
+            Character sniper = sniperUnit.GetComponent<Character>();
+            sniper?.GetPassive<BaseCharacter>()?.ResumeAfterReactivation(sniper);
+        }
         RefreshSniperButton();
     }
 
@@ -1098,7 +1126,7 @@ public class LevelController : MonoBehaviour
     private bool ProcessRewards(ClearCanvas clearCanvas)
     {
         GameProgressSave.SectionClearList sectionClearList = GameProgressSave.LoadSectionProgress(chapterName, sectionName);
-        bool gainedReward = sectionClearList.reward_gained[levelNum];
+        bool gainedReward = GameProgressSave.RewardAlreadyGained(sectionClearList, diff, levelNum);
         bool hasNewReward = false;
         var rewardList = LD.rewardlist;
         int rewardPenalty = PlayerPrefs.GetInt(UXPref.RewardPenalty, 0);
@@ -1170,7 +1198,7 @@ public class LevelController : MonoBehaviour
     private bool HasNewReward()
     {
         GameProgressSave.SectionClearList sectionClearList = GameProgressSave.LoadSectionProgress(chapterName, sectionName);
-        bool gainedReward = sectionClearList.reward_gained[levelNum];
+        bool gainedReward = GameProgressSave.RewardAlreadyGained(sectionClearList, diff, levelNum);
 
         foreach (var reward in LD.rewardlist)
         {
@@ -1220,6 +1248,7 @@ public class LevelController : MonoBehaviour
         TryUseClearedTeam(ref characters_code);
         LevelRestrictionHelper.TryApplyForcedSlots(levelRestrictions, ref characters_code);
         int[] proficiencyLevels = LPU.SetUp(characters_code);
+        ApplyNoProficiencyChallenge(proficiencyLevels);
         int teamProficiencyBonus = CalculateTeamProficiencyBonus(proficiencyLevels);
         RefreshTeamRestrictionState();
 
@@ -1320,6 +1349,19 @@ public class LevelController : MonoBehaviour
             }
         }
         return bonus;
+    }
+
+    /// <summary>
+    /// 「战斗时不使用熟练度」挑战选项：把发给部署器的等级抹成 0。
+    /// 单位加成、团队加成、徽章全都照着这个数组走，清零即可全部失效。
+    ///
+    /// 刻意放在 LPU.SetUp 之后而不是跳过它：进度记录和通关结算照常进行，
+    /// 玩家这一关该涨的熟练度一点不少，只是打的时候没有加成。
+    /// </summary>
+    protected void ApplyNoProficiencyChallenge(int[] proficiencyLevels)
+    {
+        if (!GameOptions.BattleNoProficiency || proficiencyLevels == null) return;
+        for (int i = 0; i < proficiencyLevels.Length; i++) proficiencyLevels[i] = 0;
     }
 
     private void SetupEnemySummoner()

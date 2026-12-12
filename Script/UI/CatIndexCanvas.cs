@@ -16,15 +16,19 @@ public class CatIndexCanvas : UICanvasMain
     public int current_level = 1;
     public CharacterProficiency current_prof = null;
     private GameObject current_display_character;
-    private RalityOption ralityOption;
     [SerializeField] private Image[] Char_Rarity_Btns = new Image[4];
     [SerializeField] private Button Animation_switch_btn;
     [SerializeField] private Button Show_info_btn;
     [SerializeField] private Button GoToEquip_btn;
+    /// <summary>
+    /// 打开过滤面板。
+    ///
+    /// <para>
+    /// 字段名没改：它原本是「隐藏未拥有」按钮，过滤器把那个功能吸收了。
+    /// Unity 的 Inspector 引用按字段名存，改名会丢引用，而这个按钮在三个页面上都要重拖一次。
+    /// </para>
+    /// </summary>
     [SerializeField] private Button ToggleUnowned_btn;
-    [SerializeField] private Image ToggleUnowned_image;
-    [SerializeField] private Sprite ToggleShowUnowned_sprite;
-    [SerializeField] private Sprite ToggleHideUnowned_sprite;
     //Upgrade
     [SerializeField] private KiButton Upgrade_btn;
     private RewardName cateyeConsuming = RewardName.Cateye_EX;
@@ -64,6 +68,8 @@ public class CatIndexCanvas : UICanvasMain
     [SerializeField] private float iconStepX = 200f;
     [SerializeField] private float iconStepY = 200f;
     [SerializeField] private int preloadRows = 2;
+    [Tooltip("分帧绑定时每帧最多新绑几个头像。调小更顺但铺满更慢。")]
+    [SerializeField] private int headIconBindPerFrame = 8;
     //[SerializeField] private CustomScrollbar scrollbar_setting;
     [SerializeField] private GameObject indexUnit;
     [SerializeField] private GameObject ProficiencyTable;
@@ -79,16 +85,24 @@ public class CatIndexCanvas : UICanvasMain
     /// <summary>当前角色的 upgrade 资源。ShowCertainCharacter 已经加载过一份，别再 LoadSync 第二次。</summary>
     private TotalUpgradeCost currentUpgradeCost;
     private readonly List<int> runtimeExtraCurrencyIds = new List<int>();
-    private RectTransform headIconViewport;
-    private readonly List<string> currentRarityCodes = new List<string>();
-    private readonly Dictionary<int, List<string>> rarityCodesCache = new Dictionary<int, List<string>>();
-    private readonly Dictionary<string, bool> unlockedBaseTireCache = new Dictionary<string, bool>();
-    private readonly Dictionary<int, GameObject> activeHeadIcons = new Dictionary<int, GameObject>();
-    private readonly Stack<GameObject> pooledHeadIcons = new Stack<GameObject>();
-    private int lastVisibleStart = -1;
-    private int lastVisibleEnd = -1;
+
+    /// <summary>
+    /// 当前列表里的角色。条目自带 rarity，所以列表天然支持混排（PR2 的过滤结果需要）；
+    /// PR1 阶段里它的内容仍然是单一稀有度，行为与以前一致。
+    /// </summary>
+    private readonly List<UnitFilterIndexAsset.CatEntry> currentListEntries = new List<UnitFilterIndexAsset.CatEntry>();
+
+    /// <summary>上一次推给 FrameUI 的额外货币 id，用来跳过内容没变的刷新。</summary>
+    private readonly List<int> lastPushedCurrencyIds = new List<int>();
+
     private bool virtualListReady = false;
-    private VirtualizedScrollGrid<string> headIconGrid;
+
+    /// <summary>
+    /// OnEnter 在「首次打开」和「从子页面返回」两种时机都会调，得自己区分。
+    /// </summary>
+    private bool hasEnteredOnce = false;
+
+    private VirtualizedScrollGrid<UnitFilterIndexAsset.CatEntry> headIconGrid;
     private CatBackgroundSwitcher backgroundSwitcher;
     private static readonly Color CostEnoughColor = new Color(1f, 1f, 0.5f, 1f);
     private static readonly Color CostInsufficientColor = new Color(1f, 0f, 0f, 1f);
@@ -109,7 +123,6 @@ public class CatIndexCanvas : UICanvasMain
     /// <summary>已经点过一次、正在等第二次确认。任何一次刷新（换角色/换稀有度/兑换完成）都会清掉。</summary>
     private bool legendExchangeArmed = false;
     private bool returnToEquipMode = false;
-    private bool showUnownedCharacters = true;
     private bool isLoadingRarityCharacters = false;
     private Coroutine loadRarityRoutine;
     private Coroutine showCharacterRoutine;
@@ -136,75 +149,86 @@ public class CatIndexCanvas : UICanvasMain
         baseCanvas=GameObject.Find("BaseCanvas").GetComponent<BaseCanvas>();
         InitializeVirtualizedHeadIconList();
         InitializeButtons();
-        InitializeRalityOption();
         InitializeBackgroundSwitcher();
         UpdateBackground();
-        LoadCharatersFromRality(0);
+        ReloadFilteredCharacters();
     }
 
-    public void LoadCharatersFromRality(int R)
+    /// <summary>
+    /// 按当前过滤条件重建列表。
+    /// </summary>
+    /// <param name="resetScrollPosition">
+    /// 条件变了就该回顶（列表内容已经不是同一批角色了），
+    /// 但从别的页面返回时要保住滚动位置。
+    /// </param>
+    public void ReloadFilteredCharacters(bool resetScrollPosition = true)
     {
         if (isLoadingRarityCharacters) return;
         if (loadRarityRoutine != null) StopCoroutine(loadRarityRoutine);
-        loadRarityRoutine = StartCoroutine(LoadCharatersFromRalityRoutine(R));
+        loadRarityRoutine = StartCoroutine(ReloadFilteredCharactersRoutine(resetScrollPosition));
     }
 
-    private IEnumerator LoadCharatersFromRalityRoutine(int R)
+    private IEnumerator ReloadFilteredCharactersRoutine(bool resetScrollPosition)
     {
         SetRarityLoadingState(true);
-        rality = R;
-        RefreshFrameUICurrenciesForRarity();
-        yield return EnsureRarityCacheBuilt(rality);
-        currentRarityCodes.Clear();
-        List<string> sourceCodes = GetVisibleCodesForCurrentRarity();
-        for (int i = 0; i < sourceCodes.Count; i++)
-        {
-            currentRarityCodes.Add(sourceCodes[i]);
-        }
+
+        // 第一次进页会在这里读一次索引资源（几毫秒），之后恒为空操作。
+        // 原先是每个稀有度都要 1000 次 LoadSync 试探图标才能凑出列表。
+        yield return UnitFilterIndex.EnsureBuilt();
+
+        CharacterFilterQuery.CollectCats(CharacterFilterSession.Cat, currentListEntries);
 
         if (virtualListReady)
         {
-            headIconGrid.SetData(currentRarityCodes, true);
-        }
-        else
-        {
-            RebuildHeadIconsLegacy();
+            // 分帧绑定：首屏同步，其余逐帧补。整个过程里 ScrollRect 是关的
+            // （SetRarityLoadingState），玩家滚不动，不会看到铺到一半的列表。
+            yield return headIconGrid.SetDataStaggered(currentListEntries, headIconBindPerFrame, resetScrollPosition);
         }
 
         loadRarityRoutine = null;
         // 必须先结束加载态：ShowCertainCharacter / ShowCertainCharInTire 在 isLoadingRarityCharacters 为 true 时会直接 return
         SetRarityLoadingState(false);
-        if (currentRarityCodes.Count > 0)
+        if (currentListEntries.Count > 0)
         {
-            // 详情页需要该角色的完整资源，先异步拉好再显示，避免同步读缓存未命中
-            yield return ShowCertainCharacterRoutine(currentRarityCodes[0]);
+            // 过滤后列表里稀有度是混排的，该展示哪一只只能看首项。
+            // RefreshFrameUICurrenciesForRarity 不在这里调：顶栏货币跟的是
+            // 「当前展示角色的稀有度」，由 ShowCertainCharacter 负责。
+            var first = currentListEntries[0];
+            yield return ShowCertainCharacterRoutine(first.rarity, first.code);
         }
         else
         {
-            // 这一档没有可显示的角色（例如开了"隐藏未获得"且该档一个都没有）。rality 已经换了，
-            // 若继续留着上一档的 current_code，后面任何 ShowCertainCharInTire 都会拼出
-            // {新rality}/{旧code} 这种从未预热、通常也不存在的地址。
             current_code = string.Empty;
         }
-        // 空稀有度时上面两步不会跑，按钮状态得在这里兜一次
+        // 空列表时上面两步不会跑，按钮状态得在这里兜一次
         RefreshLegendExchangeButton();
     }
+
     /// <summary>
-    /// 显示某个角色的详情。资源改为异步按需拉取，因此对外入口只负责启动协程。
+    /// 切换当前展示的角色。
+    ///
+    /// <para>
+    /// <paramref name="rarity"/> 是显式传进来的，而不是用字段 rality：
+    /// PR2 的过滤结果里不同稀有度的角色会混在一个列表里，那时 rality 就不再是
+    /// 「当前页的稀有度」而是「当前展示角色的稀有度」。现在先把入口改对，
+    /// PR1 里两者恒等，行为不变。
+    /// </para>
     /// </summary>
-    public void ShowCertainCharacter(string char_code)
+    public void ShowCertainCharacter(int rarity, string char_code)
     {
         if (isLoadingRarityCharacters) return;
         if (showCharacterRoutine != null) StopCoroutine(showCharacterRoutine);
-        showCharacterRoutine = StartCoroutine(ShowCertainCharacterRoutine(char_code));
+        showCharacterRoutine = StartCoroutine(ShowCertainCharacterRoutine(rarity, char_code));
     }
 
-    private IEnumerator ShowCertainCharacterRoutine(string char_code)
+    private IEnumerator ShowCertainCharacterRoutine(int rarity, string char_code)
     {
+        rality = rarity;
         current_code = char_code;
+        // 猫眼种类和传说票都跟稀有度走，所以跟着「换展示角色」而不是「换页」刷。
+        // 内部有 id 列表未变就跳过的短路，所以连点同稀有度的角色不会反复刷货币条。
+        RefreshFrameUICurrenciesForRarity();
 
-        // 该角色的详情资源（升级表、4 个 tire 图标、以及展示用的完整单位资源）在这里一次性预热，
-        // 之后 ShowCertainCharInTire 里的同步读取才能命中缓存。
         var list = new BundledAddressables.PrewarmList();
         list.Add<TotalUpgradeCost>($"Units/Cat Units/{rality}/{current_code}/upgrade");
         for (int t = 0; t < 4; t++) list.Add<Sprite>(GetDeployIconAddress(rality, current_code, t));
@@ -262,10 +286,7 @@ public class CatIndexCanvas : UICanvasMain
         CharacterUpgradeSave.UpgradeDetails ud = CharacterUpgradeSave.GetDetails($"{rality}{current_code}");
         return GetDefaultDisplayTire(ud.tire_unlocked);
     }
-    /// <summary>
-    /// 切换到某个 tire 的展示。单位资源需异步拉取，对外入口只启动协程。
-    /// </summary>
-    public void ShowCertainCharInTire(int tire, bool resetAnimation = true)
+    public void ShowCertainCharInTire(int tire, bool resetAnimation=true)
     {
         if (isLoadingRarityCharacters) return;
         if (showTireRoutine != null) StopCoroutine(showTireRoutine);
@@ -274,7 +295,6 @@ public class CatIndexCanvas : UICanvasMain
 
     private IEnumerator ShowCertainCharInTireRoutine(int tire, bool resetAnimation = true)
     {
-        // 没有选中角色时（换档后该档为空）直接退出，否则会拿旧 code 去拼地址。
         if (string.IsNullOrEmpty(current_code))
         {
             showTireRoutine = null;
@@ -285,13 +305,8 @@ public class CatIndexCanvas : UICanvasMain
         string unitCode = $"{rality}{current_code}{tire}";
         string loadPath = $"Units/Cat Units/{rality}/{current_code}/{tire}/";
 
-        // 展示一个单位需要 data + 动画资源全套，这里按需拉取（图鉴不预热全部角色）
         var list = new BundledAddressables.PrewarmList();
         BattlePrewarm.AddUnit(list, true, unitCode);
-        // 升级表：末尾的 CheckUpgradeAvailable -> CheckTireUpAvailable 会同步读它。
-        // 不能依赖 ShowCertainCharacterRoutine 已经预热好：本协程还会从 tire 按钮、UpgradeCharacter、
-        // TireUpCurrentCharacter 直接进入，而 IndexCatButton 更是同一帧并发启动两条协程，谁先下载完
-        // 没有保证。漏掉时 TUC 为 null，进化按钮会静默地一直灰着。
         list.Add<TotalUpgradeCost>($"Units/Cat Units/{rality}/{current_code}/upgrade");
         yield return BundledAddressables.PrewarmRoutine(list);
 
@@ -323,9 +338,8 @@ public class CatIndexCanvas : UICanvasMain
             }
             LocalizationHelper.GetLocalizedText("UnitNames", unitCode, localizedText => name_txt.text = localizedText ?? unitCode);
         }
-        //
+
         CharacterUpgradeSave.UpgradeDetails ud = CharacterUpgradeSave.GetDetails($"{rality}{current_code}");
-        // 和出战一致：本能从三阶段才叠进数值/图标高亮。一、二阶段即使已经解锁也不带。
         string formCode = $"{rality}{current_code}{tire}";
         TalentData talent = ud.talent_unlocked && TalentData.CanApplyToForm(formCode)
             ? TalentData.Load(formCode)
@@ -350,29 +364,36 @@ public class CatIndexCanvas : UICanvasMain
         EvolveComfirmCanvas.SetController(this);
         Show_info_btn.onClick.AddListener(InfoBoardDisplay);
         if (GoToEquip_btn != null) GoToEquip_btn.onClick.AddListener(OpenEquipFromCatIndex);
-        if (ToggleUnowned_btn != null) ToggleUnowned_btn.onClick.AddListener(ToggleUnownedCharacters);
+        if (ToggleUnowned_btn != null) ToggleUnowned_btn.onClick.AddListener(OpenCharacterFilter);
         if (LegendExchange_btn != null) LegendExchange_btn.onClick.AddListener(OnLegendExchangeClicked);
         if (Talent_btn != null) Talent_btn.onClick.AddListener(OnTalentClicked);
         // 普通 Button 没有自带 label，文字框没在 Inspector 里指就自己往子物体找一个。
         if (LegendExchange_text == null && LegendExchange_btn != null)
             LegendExchange_text = LegendExchange_btn.GetComponentInChildren<TMP_Text>(true);
-        RefreshUnownedToggleVisual();
         CacheLegendExchangeTexts();
         RefreshLegendExchangeButton();
     }
 
-    private void ToggleUnownedCharacters()
+    private void OpenCharacterFilter()
     {
         if (isLoadingRarityCharacters) return;
-        showUnownedCharacters = !showUnownedCharacters;
-        RefreshUnownedToggleVisual();
-        LoadCharatersFromRality(rality);
-    }
-
-    private void RefreshUnownedToggleVisual()
-    {
-        if (ToggleUnowned_image == null) return;
-        ToggleUnowned_image.sprite = showUnownedCharacters ? ToggleShowUnowned_sprite : ToggleHideUnowned_sprite;
+        CharacterFilterBoard.Open(
+            transform,
+            this,
+            CharacterFilterSession.Cat,
+            new CharacterFilterBoard.Options
+            {
+                ShowRarityGroup = true,
+                AllowUnlockedToggle = true,
+                UseEnemySubTraitIcons = false,
+                TotalCount = UnitFilterIndex.Cats.Count,
+                HitCounter = c => CharacterFilterQuery.CountCats(c),
+            },
+            confirmed =>
+            {
+                CharacterFilterSession.Cat.CopyFrom(confirmed);
+                ReloadFilteredCharacters();
+            });
     }
 
     private void SetRarityLoadingState(bool loading)
@@ -382,69 +403,12 @@ public class CatIndexCanvas : UICanvasMain
         if (HeadIconScrollRect != null) HeadIconScrollRect.enabled = !loading;
     }
 
-    private IEnumerator EnsureRarityCacheBuilt(int rarity)
-    {
-        if (rarityCodesCache.ContainsKey(rarity)) yield break;
-        List<string> codes = new List<string>();
-        for (int i = 0; i < 1000; i++)
-        {
-            string code = i.ToString("000");
-            // Catalog lookup only - no download. This is what lets the list be structured instantly;
-            // the icon pixels are fetched per-cell by AsyncIconLoader once a row is on screen.
-            if (!BundledAddressables.Exists(GetDeployIconAddress(rarity, code, 0), typeof(Sprite))) continue;
-            codes.Add(code);
-            if ((i + 1) % 200 == 0) yield return null;
-        }
-        rarityCodesCache[rarity] = codes;
-    }
-
-    private static string GetDeployIconAddress(int rarity, string code, int tire)
-        => $"Units/Cat Units/{rarity}/{code}/{tire}/icon_deploy";
-
-    private List<string> GetVisibleCodesForCurrentRarity()
-    {
-        var result = new List<string>();
-        if (!rarityCodesCache.TryGetValue(rality, out var allCodes)) return result;
-        if (showUnownedCharacters) return new List<string>(allCodes);
-        for (int i = 0; i < allCodes.Count; i++)
-        {
-            string code = allCodes[i];
-            string key = $"{rality}{code}";
-            if (!unlockedBaseTireCache.TryGetValue(key, out bool unlocked))
-            {
-                unlocked = CharacterUpgradeSave.GetDetails(key).tire_unlocked[0];
-                unlockedBaseTireCache[key] = unlocked;
-            }
-            if (unlocked) result.Add(code);
-        }
-        return result;
-    }
-
     private void OpenEquipFromCatIndex()
     {
         if (FrameUI == null) return;
         FrameUI.OpenPage(EquipCanvasPrefab, null, null, FrameUIDisplayer.DoorAction.None);
     }
 
-    private void InitializeRalityOption()
-    {
-        ralityOption = GetComponentInChildren<RalityOption>(true);
-        // if (ralityOption != null)
-        if (ralityOption != null)
-        {
-            ralityOption.Initialize(OnRalitySelected, 0);
-        }
-        else
-        {
-            LoadCharatersFromRality(0);
-        }
-    }
-
-    private void OnRalitySelected(int selectedRarity)
-    {
-        if (isLoadingRarityCharacters) return;
-        LoadCharatersFromRality(selectedRarity);
-    }
     private void SwitchAnimation()
     {
         if (current_display_character == null) return;
@@ -636,8 +600,8 @@ public class CatIndexCanvas : UICanvasMain
         }
 
         CharacterUpgradeSave.UpgradeCharacterByDraw(id);
-        // 隐藏未拥有角色时用的是这个缓存，刚解锁的角色要同步，否则切一次筛选才会出现
-        unlockedBaseTireCache[id] = true;
+        // 刚解锁的角色要把列表里的锁图标去掉。解锁状态现在直接问 CharacterUpgradeSave
+        // （存档层已有内存缓存），不再自建一份容易读脏的副本。
         if (virtualListReady && headIconGrid != null) headIconGrid.RebindVisible();
 
         baseCanvas.UpdateCurrencies();
@@ -646,7 +610,7 @@ public class CatIndexCanvas : UICanvasMain
 
         // ShowCertainCharacter 负责刷新阶段按钮上的锁和 upgradeLock（刚解锁的角色要解开升级按钮），
         // 随后 ShowCertainCharInTire 不重播动画，只更新数值面板，并回头把本按钮刷成新状态。
-        ShowCertainCharacter(current_code);
+        ShowCertainCharacter(rality, current_code);
         ShowCertainCharInTire(current_tire, false);
     }
 
@@ -685,8 +649,19 @@ public class CatIndexCanvas : UICanvasMain
         if (rality != LegendExchangeRarity) return false;
         if (RewardingSystem.GetAmount(LegendExchangeTicket) < LegendExchangeCost) return false;
         // current_code 还停在上一个稀有度时不能继续往下查：
-        // CharacterUpgradeSave.GetDetails 碰到不存在的 id 会直接建一条并存盘，会污染存档。
-        return currentRarityCodes.Contains(current_code);
+        // CharacterUpgradeSave.GetDetails 碰到不存在的 id 会直接建一条，污染内存里的存档表。
+        return CurrentCharacterInList();
+    }
+
+    private bool CurrentCharacterInList()
+    {
+        for (int i = 0; i < currentListEntries.Count; i++)
+        {
+            var e = currentListEntries[i];
+            if (e != null && e.rarity == rality && string.Equals(e.code, current_code, System.StringComparison.Ordinal))
+                return true;
+        }
+        return false;
     }
 
     private bool LegendExchangeUsable(out string id)
@@ -765,17 +740,64 @@ public class CatIndexCanvas : UICanvasMain
         Instantiate(ProficiencyTable).GetComponent<ProficientTable>().Initialize(current_prof);
     }
 
+    /// <summary>
+    /// 把当前展示的立绘重建一遍。立绘是 Instantiate 到场景根的，不跟着 Canvas 走，
+    /// 所以凡是为了避让其它面板把它销毁掉的地方，都要在面板关闭后调这个。
+    /// </summary>
+    public void RefreshDisplayCharacter()
+    {
+        if (isLoadingRarityCharacters || string.IsNullOrEmpty(current_code)) return;
+        ShowCertainCharInTire(current_tire, true);
+    }
+
+    /// <summary>
+    /// 页面进入。首次打开由 Start 负责初始化，这里只开门；
+    /// 从编队页返回时负责把被 OnExit 销毁的立绘重建回来。
+    /// </summary>
     public override IEnumerator OnEnter()
     {
+        // 必须在第一个 yield 之前读并置位：首次打开时 OnEnter 先跑了一步再轮到 Start。
+        bool isReturning = hasEnteredOnce;
+        hasEnteredOnce = true;
+
         if (FrameUI != null)
         {
             FrameUI.OpenDoor();
             yield return new WaitForSecondsRealtime(FrameUIAnimations.DoorDuration);
         }
+
+        // 编队页改不了角色的解锁/等级，所以列表和数值面板都不用重建，
+        // 只要把立绘召回来。resetAnimation: true 就是重建立绘的那条路。
+        if (!isReturning) yield break;
+
+        if (isLoadingRarityCharacters)
+        {
+            // Unity 在 SetActive(false) 时会杀掉协程。如果上次是在分帧铺列表的中途
+            // 被「打开编队页」打断的，isLoadingRarityCharacters 会永远停在 true，
+            // 而它是 ShowCertainCharacter / ShowCertainCharInTire / ReloadFilteredCharacters
+            // 的总闸，整页就彻底点不动了。这里负责把它救回来。
+            SetRarityLoadingState(false);
+            loadRarityRoutine = null;
+            ReloadFilteredCharacters(false);
+            yield break;
+        }
+
+        if (!string.IsNullOrEmpty(current_code))
+        {
+            RefreshDisplayCharacter();
+        }
     }
 
     public override IEnumerator OnExit()
     {
+        // 立绘是 Instantiate 到场景根的，不跟着 Canvas 一起隐藏。
+        // 以前这里不管它，所以「图鉴 → 编队」时图鉴这只猫会留在场景里，
+        // 和编队页自己召的那只叠在一起。
+        if (current_display_character != null)
+        {
+            Destroy(current_display_character);
+            current_display_character = null;
+        }
         if (FrameUI != null)
         {
             FrameUI.CloseDoor();
@@ -808,8 +830,8 @@ public class CatIndexCanvas : UICanvasMain
         if (iconWidth <= 1f && itemRect != null) iconWidth = itemRect.sizeDelta.x;
         iconWidth = Mathf.Max(1f, iconWidth);
 
-        headIconGrid = new VirtualizedScrollGrid<string>(
-            new VirtualizedScrollGrid<string>.Settings
+        headIconGrid = new VirtualizedScrollGrid<UnitFilterIndexAsset.CatEntry>(
+            new VirtualizedScrollGrid<UnitFilterIndexAsset.CatEntry>.Settings
             {
                 Content = HeadIcon_ScrollingArea,
                 ScrollRect = HeadIconScrollRect,
@@ -827,196 +849,20 @@ public class CatIndexCanvas : UICanvasMain
         virtualListReady = true;
     }
 
-    private void BindHeadIconData(GameObject iconGO, int _, string code)
+    private static string GetDeployIconAddress(int rarity, string code, int tire)
+        => $"Units/Cat Units/{rarity}/{code}/{tire}/icon_deploy";
+
+    private void BindHeadIconData(GameObject iconGO, int _, UnitFilterIndexAsset.CatEntry entry)
     {
-        if (iconGO == null) return;
+        if (iconGO == null || entry == null) return;
         var icb = iconGO.GetComponent<IndexCatButton>();
-        if (icb != null)
-        {
-            icb.SetCharacterCode(rality, code);
-            icb.CIC = this;
+        if (icb == null) return;
 
-            // 缩略图按需异步加载：格子先留空，图标到位后再填充。
-            // 传 iconGO 作为 owner，格子被回收复用时旧请求会自动作废。
-            AsyncIconLoader.Instance.Load(iconGO, GetDeployIconAddress(rality, code, 0),
-                sprite => { if (icb != null) icb.SetCatHead(sprite); });
-
-            bool unlocked = CharacterUpgradeSave.GetDetails($"{rality}{code}").tire_unlocked[0];
-            icb.SetUnlocked(unlocked);
-        }
-    }
-
-    private void OnHeadIconScrolled(Vector2 _)
-    {
-        RefreshVisibleHeadIcons(false);
-    }
-
-    private void ResetVirtualizedIcons()
-    {
-        RecycleAllActiveHeadIcons();
-        lastVisibleStart = -1;
-        lastVisibleEnd = -1;
-        if (HeadIcon_ScrollingArea != null) HeadIcon_ScrollingArea.anchoredPosition = new Vector2(HeadIcon_ScrollingArea.anchoredPosition.x, 0f);
-        if (HeadIconScrollRect != null)
-        {
-            Vector2 n = HeadIconScrollRect.normalizedPosition;
-            HeadIconScrollRect.normalizedPosition = new Vector2(n.x, 1f);
-        }
-    }
-
-    private void RefreshVirtualizedContentSize()
-    {
-        if (!virtualListReady || HeadIcon_ScrollingArea == null) return;
-        float viewportHeight = headIconViewport != null ? headIconViewport.rect.height : 0f;
-        float contentHeight = Mathf.Max(viewportHeight, currentRarityCodes.Count * iconStepY);
-        Vector2 size = HeadIcon_ScrollingArea.sizeDelta;
-        HeadIcon_ScrollingArea.sizeDelta = new Vector2(size.x, contentHeight);
-    }
-
-    private void RefreshVisibleHeadIcons(bool forceRefresh)
-    {
-        if (!virtualListReady || HeadIcon_ScrollingArea == null) return;
-        if (currentRarityCodes.Count == 0)
-        {
-            RecycleAllActiveHeadIcons();
-            return;
-        }
-
-        float viewportHeight = headIconViewport != null ? headIconViewport.rect.height : 0f;
-        float contentY = Mathf.Max(0f, HeadIcon_ScrollingArea.anchoredPosition.y);
-        int startIndex = Mathf.FloorToInt(contentY / iconStepY) - preloadRows;
-        int visibleCount = Mathf.CeilToInt(Mathf.Max(iconStepY, viewportHeight) / iconStepY) + preloadRows * 2 + 1;
-        startIndex = Mathf.Clamp(startIndex, 0, Mathf.Max(0, currentRarityCodes.Count - 1));
-        int endIndex = Mathf.Clamp(startIndex + visibleCount - 1, 0, currentRarityCodes.Count - 1);
-
-        if (!forceRefresh && startIndex == lastVisibleStart && endIndex == lastVisibleEnd) return;
-        lastVisibleStart = startIndex;
-        lastVisibleEnd = endIndex;
-
-        var recycleList = new List<int>();
-        foreach (var kv in activeHeadIcons)
-        {
-            if (kv.Key < startIndex || kv.Key > endIndex) recycleList.Add(kv.Key);
-        }
-        for (int i = 0; i < recycleList.Count; i++)
-        {
-            int idx = recycleList[i];
-            if (!activeHeadIcons.TryGetValue(idx, out var go)) continue;
-            activeHeadIcons.Remove(idx);
-            RecycleHeadIcon(go);
-        }
-
-        for (int i = startIndex; i <= endIndex; i++)
-        {
-            if (activeHeadIcons.ContainsKey(i)) continue;
-            var iconGO = GetOrCreateHeadIcon();
-            BindHeadIcon(iconGO, i);
-            activeHeadIcons[i] = iconGO;
-        }
-    }
-
-    private GameObject GetOrCreateHeadIcon()
-    {
-        if (pooledHeadIcons.Count > 0)
-        {
-            var go = pooledHeadIcons.Pop();
-            go.SetActive(true);
-            return go;
-        }
-
-        var icon = Instantiate(CatHeadIcon, HeadIcon_ScrollingArea);
-        icon.transform.localScale = Vector3.one;
-        return icon;
-    }
-
-    private void RecycleHeadIcon(GameObject iconGO)
-    {
-        if (iconGO == null) return;
-        iconGO.SetActive(false);
-        pooledHeadIcons.Push(iconGO);
-    }
-
-    private void RecycleAllActiveHeadIcons()
-    {
-        foreach (var kv in activeHeadIcons)
-        {
-            RecycleHeadIcon(kv.Value);
-        }
-        activeHeadIcons.Clear();
-    }
-
-    private void DestroyAllHeadIconPoolObjects()
-    {
-        foreach (var kv in activeHeadIcons)
-        {
-            if (kv.Value != null) Destroy(kv.Value);
-        }
-        activeHeadIcons.Clear();
-
-        while (pooledHeadIcons.Count > 0)
-        {
-            var go = pooledHeadIcons.Pop();
-            if (go != null) Destroy(go);
-        }
-    }
-
-    private void BindHeadIcon(GameObject iconGO, int dataIndex)
-    {
-        if (iconGO == null || dataIndex < 0 || dataIndex >= currentRarityCodes.Count) return;
-
-        string code = currentRarityCodes[dataIndex];
-        var rt = iconGO.GetComponent<RectTransform>();
-        if (rt != null)
-        {
-            rt.SetParent(HeadIcon_ScrollingArea, false);
-            rt.localScale = Vector3.one;
-            rt.anchorMin = new Vector2(0.5f, 1f);
-            rt.anchorMax = new Vector2(0.5f, 1f);
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = new Vector2(0f, -(dataIndex * iconStepY + iconStepY * 0.5f));
-        }
-
-        var icb = iconGO.GetComponent<IndexCatButton>();
-        if (icb != null)
-        {
-            icb.SetCharacterCode(rality, code);
-            icb.CIC = this;
-            AsyncIconLoader.Instance.Load(iconGO, GetDeployIconAddress(rality, code, 0),
-                sprite => { if (icb != null) icb.SetCatHead(sprite); });
-
-            bool unlocked = CharacterUpgradeSave.GetDetails($"{rality}{code}").tire_unlocked[0];
-            icb.SetUnlocked(unlocked);
-        }
-    }
-
-    private void RebuildHeadIconsLegacy()
-    {
-        if (HeadIcon_ScrollingArea == null || CatHeadIcon == null) return;
-
-        for (int i = HeadIcon_ScrollingArea.childCount - 1; i >= 0; i--)
-        {
-            DestroyImmediate(HeadIcon_ScrollingArea.GetChild(i).gameObject);
-        }
-
-        for (int i = 0; i < currentRarityCodes.Count; i++)
-        {
-            string code = currentRarityCodes[i];
-            GameObject uicon = Instantiate(CatHeadIcon);
-            uicon.GetComponent<RectTransform>().SetParent(HeadIcon_ScrollingArea);
-            uicon.GetComponent<RectTransform>().localScale = Vector3.one;
-
-            var icb = uicon.GetComponent<IndexCatButton>();
-            if (icb != null)
-            {
-                icb.SetCharacterCode(rality, code);
-                icb.CIC = this;
-                AsyncIconLoader.Instance.Load(uicon, GetDeployIconAddress(rality, code, 0),
-                    sprite => { if (icb != null) icb.SetCatHead(sprite); });
-
-                bool unlocked = CharacterUpgradeSave.GetDetails($"{rality}{code}").tire_unlocked[0];
-                icb.SetUnlocked(unlocked);
-            }
-        }
+        icb.SetCharacterCode(entry.rarity, entry.code);
+        icb.CIC = this;
+        AsyncIconLoader.Instance.Load(iconGO, GetDeployIconAddress(entry.rarity, entry.code, 0),
+            sprite => { if (icb != null) icb.SetCatHead(sprite); });
+        icb.SetUnlocked(CharacterUpgradeSave.GetDetails(entry.SaveId).tire_unlocked[0]);
     }
 
     #region Talent Operation
@@ -1137,7 +983,23 @@ public class CatIndexCanvas : UICanvasMain
             if (!runtimeExtraCurrencyIds.Contains(legendTicketId)) runtimeExtraCurrencyIds.Add(legendTicketId);
         }
 
+        // 这个方法现在跟着「换展示角色」走，而换角色很容易连点。
+        // FrameUI.SetCurrentExtraCurrencies 会重建货币条的子物体，所以 id 列表没变就别叫。
+        if (CurrencyIdsUnchanged()) return;
+
+        lastPushedCurrencyIds.Clear();
+        lastPushedCurrencyIds.AddRange(runtimeExtraCurrencyIds);
         if (FrameUI != null) FrameUI.SetCurrentExtraCurrencies(runtimeExtraCurrencyIds);
+    }
+
+    private bool CurrencyIdsUnchanged()
+    {
+        if (lastPushedCurrencyIds.Count != runtimeExtraCurrencyIds.Count) return false;
+        for (int i = 0; i < runtimeExtraCurrencyIds.Count; i++)
+        {
+            if (lastPushedCurrencyIds[i] != runtimeExtraCurrencyIds[i]) return false;
+        }
+        return true;
     }
     private void InfoBoardDisplay()=>character_info_board.SetActive(!character_info_board.activeSelf);
 }

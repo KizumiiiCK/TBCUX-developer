@@ -45,7 +45,7 @@ public class Pool
 
 public static class PoolSystemTime
 {
-    public static readonly DateTime openTime = new DateTime(year: 2026, month: 8, day: 18);
+    public static readonly DateTime openTime = new DateTime(year: 2026, month: 12, day: 9);
     public static DateTime Now =>
         CheckInSystem.GetVerifiedToday()
         ?? openTime.AddDays(-(CapsulePreviewHorizonDays + 1));
@@ -118,12 +118,32 @@ public static class PoolInfo
     //
     private static readonly int[] Regular_Rares = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24 };
     private static readonly int[] Regular_Superrares = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16};
+    private static readonly Dictionary<string, int> Start_DelayDays = new Dictionary<string, int>
+    {
+        { "iron", 0 },
+        { "monstergals", 0 },
+        { "frontline", 0 },
+        { "darkheros", duration_DEFAULT * 1 },
+        { "unknown", duration_DEFAULT * 1 },
+        { "mementomori", duration_DEFAULT * 1 },
+        { "evared", duration_DEFAULT * 2 },
+        { "dragon", duration_DEFAULT * 2 },
+        { "ancient", duration_DEFAULT * 2 },
+        { "galaxygals", duration_DEFAULT * 3 },
+        { "almighties", duration_DEFAULT * 3 },
+        { "tsumino", duration_DEFAULT * 3 },
+        { "sprites", duration_DEFAULT * 4 },
+        { "madoka", duration_DEFAULT * 4 },
+        { "sengoku", duration_DEFAULT * 5 },
+        { "dynamits", duration_DEFAULT * 5 },
+        { "evablue", duration_DEFAULT * 5 },
+    };
     public static readonly Pool[] pools =
     {
         new Pool()
         {
             pool_name="darkheros",
-            pool_start_delay = duration_DEFAULT * 1,
+            pool_start_delay = Start_DelayDays["darkheros"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -145,7 +165,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="unknown",
-            pool_start_delay = duration_DEFAULT * 1,
+            pool_start_delay = Start_DelayDays["unknown"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -167,7 +187,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="dragon",
-            pool_start_delay = duration_DEFAULT*2,
+            pool_start_delay = Start_DelayDays["dragon"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -189,7 +209,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="ancient",
-            pool_start_delay = duration_DEFAULT*2,
+            pool_start_delay = Start_DelayDays["ancient"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -212,7 +232,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="galaxygals",
-            pool_start_delay = duration_DEFAULT * 3,
+            pool_start_delay = Start_DelayDays["galaxygals"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -235,7 +255,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="almighties",
-            pool_start_delay = duration_DEFAULT * 3,
+            pool_start_delay = Start_DelayDays["almighties"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -258,7 +278,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="sengoku",
-            pool_start_delay = duration_DEFAULT * 5,
+            pool_start_delay = Start_DelayDays["sengoku"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -281,7 +301,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="dynamits",
-            pool_start_delay = duration_DEFAULT * 5,
+            pool_start_delay = Start_DelayDays["dynamits"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -304,7 +324,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="iron",
-            pool_start_delay = 0,
+            pool_start_delay = Start_DelayDays["iron"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -327,7 +347,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="monstergals",
-            pool_start_delay = 0,
+            pool_start_delay = Start_DelayDays["monstergals"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -350,7 +370,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="sprites",
-            pool_start_delay = duration_DEFAULT * 4,
+            pool_start_delay = Start_DelayDays["sprites"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -373,7 +393,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="madoka",
-            pool_start_delay = duration_DEFAULT * 4,
+            pool_start_delay = Start_DelayDays["madoka"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -396,7 +416,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="tsumino",
-            pool_start_delay = duration_DEFAULT * 3,
+            pool_start_delay = Start_DelayDays["tsumino"],
             pool_cycle_period=cycle_DEFAULT-duration_DEFAULT,
             pool_duration=duration_DEFAULT*2,
             gold_capsule=true,
@@ -419,7 +439,7 @@ public static class PoolInfo
         new Pool()
         {
             pool_name="frontline",
-            pool_start_delay = 0,
+            pool_start_delay = Start_DelayDays["frontline"],
             pool_cycle_period=cycle_DEFAULT,
             pool_duration=duration_DEFAULT,
             gold_capsule=true,
@@ -438,6 +458,73 @@ public static class PoolInfo
                 /* G     */new int[] {105}
             }
         }, // Cats Frontline
+
+        new Pool()
+        {
+            pool_name="evablue",
+            pool_start_delay = Start_DelayDays["evablue"],
+            pool_cycle_period=cycle_DEFAULT,
+            pool_duration=duration_DEFAULT,
+            gold_capsule=true,
+            cost_item=new RewardName[2]{ RewardName.Ticket_Gold, RewardName.CANs},
+            cost_amount=new int[2]{ 1, 1500 },
+            draw_times=new int[2]{ 1, 11},
+            dropRates=droprate_DEFAULT,
+            dropUnits=new List<int[]>()
+            {
+                /* N     */null,
+                /* EX    */null,
+                /* R     */Regular_Rares,
+                /* SR    */Regular_Superrares,
+                /* UR    */new int[] {180,181,182,183,184,185,186},
+                /* LR    */new int[] {12},
+                /* G     */null
+            }
+        }, // EVA BLUE
+        new Pool()
+        {
+            pool_name="evared",
+            pool_start_delay = Start_DelayDays["evared"],
+            pool_cycle_period=cycle_DEFAULT,
+            pool_duration=duration_DEFAULT,
+            gold_capsule=true,
+            cost_item=new RewardName[2]{ RewardName.Ticket_Gold, RewardName.CANs},
+            cost_amount=new int[2]{ 1, 1500 },
+            draw_times=new int[2]{ 1, 11},
+            dropRates=droprate_DEFAULT,
+            dropUnits=new List<int[]>()
+            {
+                /* N     */null,
+                /* EX    */null,
+                /* R     */Regular_Rares,
+                /* SR    */Regular_Superrares,
+                /* UR    */new int[] {187,188,189,190,191,192,193,194},
+                /* LR    */new int[] {12},
+                /* G     */null
+            }
+        }, // EVA RED
+        new Pool()
+        {
+            pool_name="mementomori",
+            pool_start_delay = Start_DelayDays["mementomori"],
+            pool_cycle_period=cycle_DEFAULT,
+            pool_duration=duration_DEFAULT,
+            gold_capsule=true,
+            cost_item=new RewardName[2]{ RewardName.Ticket_Gold, RewardName.CANs},
+            cost_amount=new int[2]{ 1, 1500 },
+            draw_times=new int[2]{ 1, 11},
+            dropRates=new float[7] { 0, 0, 0.69f, 0.25f, 0.05f, 0.01f,0 },
+            dropUnits=new List<int[]>()
+            {
+                /* N     */null,
+                /* EX    */null,
+                /* R     */Regular_Rares,
+                /* SR    */Regular_Superrares,
+                /* UR    */new int[] {215,216,217,218,219},
+                /* LR    */new int[] {25,26},
+                /* G     */null
+            }
+        }, // Memento Mori
 
         new Pool()
         {

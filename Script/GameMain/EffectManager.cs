@@ -125,7 +125,8 @@ public class EffectManager : MonoBehaviour
             worldPositionStays,
             sortY);
         if (ad == null) return null;
-        if (string.Equals(effectName, "corpse", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(effectName, "corpse", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(effectName, "corpse_e", StringComparison.OrdinalIgnoreCase))
         {
             CharacterVisualLoader.ResetAnimationOrderLayer(ad, 0);
         }
@@ -204,7 +205,10 @@ public class EffectManager : MonoBehaviour
         { SEnums.surge,        -1 },
         { SEnums.surge_e,      -1 },
         { SEnums.minisurge,    -1 },
-        { SEnums.minisurge_e,  -1 }
+        { SEnums.minisurge_e,  -1 },
+        // -1：生存期由 ExplodeUnit 的协程收尾（RecycleBattleObject），和 surge 一样。
+        { SEnums.explode,      -1 },
+        { SEnums.explode_e,    -1 }
     };
     private static Dictionary<SEnums, int> Ydeviation = new Dictionary<SEnums, int>() {
         { SEnums.soul,         1 },
@@ -226,7 +230,9 @@ public class EffectManager : MonoBehaviour
         { SEnums.surge,        -1 },
         { SEnums.surge_e,      -1 },
         { SEnums.minisurge,    -1 },
-        { SEnums.minisurge_e,  -1 }
+        { SEnums.minisurge_e,  -1 },
+        { SEnums.explode,      -1 },
+        { SEnums.explode_e,    -1 }
     };
     private AnimDecryptPack GetOrCreateEffectPack(string effectName)
     {
@@ -422,7 +428,8 @@ public enum SEnums
     wave, wave_e, miniwave, miniwave_e,
     heal, heal_e,
     toxic, toxic_e,
-    surge, surge_e, minisurge, minisurge_e
+    surge, surge_e, minisurge, minisurge_e,
+    explode, explode_e
 }
 
 public class PooledEffectLifetime : MonoBehaviour

@@ -156,30 +156,43 @@ public static class SupabaseSaveRemote
         string url = $"{supabaseUrl}/rest/v1/game_progress_sections?pid=eq.{pid}";
         yield return GetJson(url, json =>
         {
-            var rows = JsonHelper.FromJsonArray<GameProgressRow>(json);
-            var chapters = new Dictionary<string, List<GameProgressRow>>();
-            foreach (var row in rows)
+            // JsonUtility 读不了 boolean[] 里的二维数组，和 clear_times 一样走 MiniJson。
+            var rows = Json.Deserialize(json) as List<object>;
+            var chapters = new Dictionary<string, List<Dictionary<string, object>>>();
+            if (rows != null)
             {
-                if (!chapters.ContainsKey(row.chapter_name))
-                    chapters[row.chapter_name] = new List<GameProgressRow>();
-                chapters[row.chapter_name].Add(row);
+                foreach (object item in rows)
+                {
+                    if (!(item is Dictionary<string, object> row)) continue;
+                    string chapterName = row.TryGetValue("chapter_name", out object cn) ? cn as string : null;
+                    if (string.IsNullOrEmpty(chapterName)) continue;
+                    if (!chapters.TryGetValue(chapterName, out List<Dictionary<string, object>> list))
+                    {
+                        list = new List<Dictionary<string, object>>();
+                        chapters[chapterName] = list;
+                    }
+                    list.Add(row);
+                }
             }
 
             var result = new List<GameProgressSave.ChapterClearList>();
             foreach (var kv in chapters)
             {
                 var sectionList = new List<GameProgressSave.SectionClearList>();
-                foreach (var row in kv.Value)
+                foreach (Dictionary<string, object> row in kv.Value)
                 {
+                    object rewardRaw = row.TryGetValue("reward_gained", out object rg) ? rg : null;
+                    bool[,] rewardByDiff = JsonConvert.ToBool2D(rewardRaw);
                     var sec = new GameProgressSave.SectionClearList
                     {
-                        SectionName = row.section_name,
-                        cleared = row.cleared,
-                        reward_gained = row.reward_gained ?? new bool[0],
-                        clear_times = JsonConvert.ToInt2D(row.clear_times),
-                        level_score = JsonConvert.ToInt2D(row.level_score),
-                        cleared_teams = JsonConvert.ToString2D(row.cleared_teams),
-                        cleared_cannon = row.cleared_cannon ?? new int[0]
+                        SectionName = row.TryGetValue("section_name", out object sn) ? sn as string : null,
+                        cleared = row.TryGetValue("cleared", out object cl) && cl is bool cleared && cleared,
+                        reward_gained = rewardByDiff == null ? JsonConvert.ToBool1D(rewardRaw) : null,
+                        reward_gained_by_diff = rewardByDiff,
+                        clear_times = JsonConvert.ToInt2D(row.TryGetValue("clear_times", out object ct) ? ct : null),
+                        level_score = JsonConvert.ToInt2D(row.TryGetValue("level_score", out object ls) ? ls : null),
+                        cleared_teams = JsonConvert.ToString2D(row.TryGetValue("cleared_teams", out object tm) ? tm : null),
+                        cleared_cannon = JsonConvert.ToInt1D(row.TryGetValue("cleared_cannon", out object cc) ? cc : null)
                     };
                     sectionList.Add(sec);
                 }
@@ -288,7 +301,7 @@ public static class SupabaseSaveRemote
                     + $"\"chapter_name\":\"{JsonEscape(chapter.ChapterName)}\","
                     + $"\"section_name\":\"{JsonEscape(sec.SectionName)}\","
                     + $"\"cleared\":{BoolJson(sec.cleared)},"
-                    + $"\"reward_gained\":{BoolArrayJson(sec.reward_gained)},"
+                    + $"\"reward_gained\":{RewardGainedJson(sec)},"
                     + $"\"clear_times\":{Int2DJson(sec.clear_times)},"
                     + $"\"level_score\":{Int2DJson(sec.level_score)},"
                     + $"\"cleared_teams\":{String2DJson(sec.cleared_teams)},"
@@ -442,6 +455,47 @@ public static class SupabaseSaveRemote
         return sb.ToString();
     }
 
+    private static string RewardGainedJson(GameProgressSave.SectionClearList sec)
+    {
+        if (sec?.reward_gained_by_diff != null)
+            return Bool2DLiteral(sec.reward_gained_by_diff);
+        if (sec?.reward_gained == null || sec.reward_gained.Length == 0) return "\"{}\"";
+        return BoolRowLiteral(sec.reward_gained);
+    }
+
+    private static string Bool2DLiteral(bool[,] arr)
+    {
+        if (arr == null || arr.GetLength(0) == 0 || arr.GetLength(1) == 0) return "\"{}\"";
+        int d0 = arr.GetLength(0);
+        int d1 = arr.GetLength(1);
+        var sb = new StringBuilder("\"{");
+        for (int i = 0; i < d0; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append('{');
+            for (int j = 0; j < d1; j++)
+            {
+                if (j > 0) sb.Append(',');
+                sb.Append(arr[i, j] ? "true" : "false");
+            }
+            sb.Append('}');
+        }
+        sb.Append("}\"");
+        return sb.ToString();
+    }
+
+    private static string BoolRowLiteral(bool[] arr)
+    {
+        var sb = new StringBuilder("\"{{");
+        for (int i = 0; i < arr.Length; i++)
+        {
+            if (i > 0) sb.Append(',');
+            sb.Append(arr[i] ? "true" : "false");
+        }
+        sb.Append("}}\"");
+        return sb.ToString();
+    }
+
     private static string IntArrayJson(int[] arr)
     {
         if (arr == null) return "[]";
@@ -551,20 +605,6 @@ public static class SupabaseSaveRemote
     }
 
     [Serializable]
-    private class GameProgressRow
-    {
-        public string pid;
-        public string chapter_name;
-        public string section_name;
-        public bool cleared;
-        public bool[] reward_gained;
-        public object clear_times;
-        public object level_score;
-        public object cleared_teams;
-        public int[] cleared_cannon;
-    }
-
-    [Serializable]
     private class RewardRow
     {
         public string pid;
@@ -619,6 +659,51 @@ public static class SupabaseSaveRemote
 
     private static class JsonConvert
     {
+        public static bool[,] ToBool2D(object obj)
+        {
+            var list = MiniJson.Deserialize(obj) as List<object>;
+            if (list == null || list.Count == 0 || !(list[0] is List<object>)) return null;
+            int rows = list.Count;
+            int cols = 0;
+            for (int i = 0; i < rows; i++)
+                if (list[i] is List<object> line && line.Count > cols) cols = line.Count;
+            bool[,] result = new bool[rows, cols];
+            for (int i = 0; i < rows; i++)
+            {
+                var row = list[i] as List<object>;
+                if (row == null) continue;
+                for (int j = 0; j < row.Count && j < cols; j++)
+                    result[i, j] = row[j] is bool b && b;
+            }
+            return result;
+        }
+
+        public static bool[] ToBool1D(object obj)
+        {
+            var list = MiniJson.Deserialize(obj) as List<object>;
+            if (list == null || (list.Count > 0 && list[0] is List<object>)) return Array.Empty<bool>();
+            bool[] result = new bool[list.Count];
+            for (int i = 0; i < list.Count; i++)
+                result[i] = list[i] is bool b && b;
+            return result;
+        }
+
+        public static int[] ToInt1D(object obj)
+        {
+            var list = MiniJson.Deserialize(obj) as List<object>;
+            if (list == null) return Array.Empty<int>();
+            int[] result = new int[list.Count];
+            for (int i = 0; i < list.Count; i++)
+            {
+                object v = list[i];
+                if (v is long l) result[i] = (int)l;
+                else if (v is int n) result[i] = n;
+                else if (v is double d) result[i] = (int)d;
+                else int.TryParse(v?.ToString() ?? "0", out result[i]);
+            }
+            return result;
+        }
+
         public static int[,] ToInt2D(object obj)
         {
             var list = MiniJson.Deserialize(obj) as List<object>;

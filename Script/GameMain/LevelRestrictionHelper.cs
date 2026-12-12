@@ -530,16 +530,23 @@ public static class LevelRestrictionHelper
         int? buff = GetExtremeParsedValue(values, false); // 取最大值
         if (!buff.HasValue || buff.Value <= 0) return;
 
+        // 必须先确认本角色有治愈攻击段，再去改写 DoNotTriggerAbilities。
+        // 否则没有治愈段的普通角色也会被写上标记，导致本关它的
+        // OnAttacking / OnAfterAttack 被动（暴击、击退、附加效果等）全部失效。
         bool hasHealAttack = false;
         for (int i = 0; i < data.atkInfos.Length; i++)
         {
             ATKInfo info = data.atkInfos[i];
-            if (info == null) continue;
-            if (info.ATK < 0f) hasHealAttack = true;      // 治愈攻击段
-            else info.DoNotTriggerAbilities = true;        // 正伤害攻击段不触发能力
+            if (info != null && info.ATK < 0f) { hasHealAttack = true; break; }
         }
 
         if (!hasHealAttack) return; // 没有治愈能力则不生效
+
+        for (int i = 0; i < data.atkInfos.Length; i++)
+        {
+            ATKInfo info = data.atkInfos[i];
+            if (info != null && info.ATK >= 0f) info.DoNotTriggerAbilities = true; // 正伤害攻击段不触发能力
+        }
 
         if (TryGetAbility(data, AbilityName.ATK_Buffer, out CharacterAbility existing))
         {

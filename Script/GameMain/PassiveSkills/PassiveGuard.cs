@@ -341,7 +341,7 @@ public class DodgePassive : PassiveSkill
     private Coroutine invulnRoutine;
 
     // Cats only *trigger* dodge on trait-matched hits; enemies can trigger on any hit.
-    // Once the invuln window is active, all incoming damage is zeroed.
+    // The invuln window only zeroes trait-matched hits; other traits deal damage normally.
     //
     // 相符判定直接读 Character 每次 ReceiveAttack 都会刷新的 incomingTraitCorresponding，
     // 不自己缓存一份：缓存要求「置位（OnMatchedTraits）」和「消费（本方法）」成对执行，
@@ -352,7 +352,7 @@ public class DodgePassive : PassiveSkill
         if (character == null) return;
         if (invulnerable)
         {
-            DMG = 0f;
+            if (character.HasIncomingTraitCorresponding()) DMG = 0f;
             return;
         }
         if (character.IsCat() && !character.HasIncomingTraitCorresponding()) return;

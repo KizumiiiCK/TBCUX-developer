@@ -8,7 +8,6 @@ public class StrategySelector : MonoBehaviour
     [SerializeField] private KiButton defenseButton;
     [SerializeField] private KiButton attackButton;
 
-    private const string StrategyKey = "Strategy";
     private const float SelectedScaleMultiplier = 1.15f;
 
     private static readonly Color StandardColor = Color.yellow;
@@ -25,8 +24,13 @@ public class StrategySelector : MonoBehaviour
         CacheRefs();
         CacheBaseScales();
         BindEvents();
-        SetStrategy(0);
+        SetStrategy(StrategyConfig.Standard);
+        ApplyVisuals(StrategyState.Current);
     }
+
+    // static 事件必须成对订阅/退订，否则跨场景泄漏并持有已销毁的按钮。
+    private void OnEnable() => StrategyState.Changed += ApplyVisuals;
+    private void OnDisable() => StrategyState.Changed -= ApplyVisuals;
 
     private void CacheRefs()
     {
@@ -68,22 +72,23 @@ public class StrategySelector : MonoBehaviour
         }
     }
 
-    private void OnStandardClicked() => SetStrategy(0);
-    private void OnDefenseClicked() => SetStrategy(1);
-    private void OnAttackClicked() => SetStrategy(2);
+    private void OnStandardClicked() => SetStrategy(StrategyConfig.Standard);
+    private void OnDefenseClicked() => SetStrategy(StrategyConfig.Defense);
+    private void OnAttackClicked() => SetStrategy(StrategyConfig.Offense);
 
     private void SetStrategy(int strategy)
     {
-        int clamped = Mathf.Clamp(strategy, 0, 2);
-        PlayerPrefs.SetInt(StrategyKey, clamped);
-        ApplyVisuals(clamped);
+        // 写入运行时状态：切档会在 StrategyState 里立刻推给场上所有猫方单位，
+        // 不再等各自的下一次 OnFinishAttack / OnAfterKB。
+        StrategyState.Set(strategy);
+        ApplyVisuals(StrategyState.Current);
     }
 
     private void ApplyVisuals(int selectedStrategy)
     {
-        ApplyButtonVisual(standardButton, standardBaseScale, selectedStrategy == 0, StandardColor);
-        ApplyButtonVisual(defenseButton, defenseBaseScale, selectedStrategy == 1, DefenseColor);
-        ApplyButtonVisual(attackButton, attackBaseScale, selectedStrategy == 2, AttackColor);
+        ApplyButtonVisual(standardButton, standardBaseScale, selectedStrategy == StrategyConfig.Standard, StandardColor);
+        ApplyButtonVisual(defenseButton, defenseBaseScale, selectedStrategy == StrategyConfig.Defense, DefenseColor);
+        ApplyButtonVisual(attackButton, attackBaseScale, selectedStrategy == StrategyConfig.Offense, AttackColor);
     }
 
     private void ApplyButtonVisual(KiButton button, Vector3 baseScale, bool selected, Color selectedColor)

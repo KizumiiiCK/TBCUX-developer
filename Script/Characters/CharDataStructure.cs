@@ -78,6 +78,10 @@ public class CharacterAbility
     public int probability = 0;
     public int duration = 0;
     public int intensity = 0;
+    // 以下两个字段专供光环类能力（AuraPassive）使用，追加在末尾所以老 data.asset 读出来是 0。
+    // 0 一律表示「用被动子类自己的默认值」，不表示「半径 0」或「无阵营」。
+    public int radius = 0;  // 光环半径，和攻击范围同量纲（策划填正数，内部 /100）
+    public int scope = 0;   // 见 AuraScope：1=友方 2=敌方 3=双方
 }// This class stores the abilities that affect the passive skills of the characters. These effects are not going to be cursed.
 [System.Serializable]
 public class AttackTypeResistance
@@ -245,7 +249,8 @@ public class CharacterProficiency
 }
 public enum EffectName
 {
-    none=0, weaken=1, stop=2, slow=3, knockback=4, wrap=5, curse=6, toxic=7, lacerate=9, deathmark=10
+    // 8 号是当年 Dodge 效果留下的空位，补回原值；新增项一律追加在末尾，插在中间会平移已序列化数据。
+    none=0, weaken=1, stop=2, slow=3, knockback=4, wrap=5, curse=6, toxic=7, dodge=8, lacerate=9, deathmark=10
 }
 public enum AttackType
 {
@@ -267,13 +272,17 @@ public enum AbilityName
     practician=30, oneoff=31, ATK_Buffer=32, XP_PUNCH=33, sacrifice=34, projectile=35, ZombieDive=36, ZombieRevive=37, dodge=38, clearDebuffs=39, 
     barrier=40, akuShield=41, barrierProvider = 42,
     impatience=50, pressureLearn=51, targetHighestHp=52, deadSoul=53, ghost=54, mirror=55,
-    TimeWraper_Enemy=56, TimeWrapper_Cat=57,
+    TimeWraper_Enemy=56, TimeWrapper_Cat=57, unfettered=58,
     selfSlow =100, selfWeaken=101, selfLacerate=102, selfDeathmark=103,
+    Aura_Illusory = 200,
     BaseCharacter = 500,
     [EditorBrowsable(EditorBrowsableState.Never)]
     buff_defence = 23, buff_attack = 24, buff_speed = 25, buff_kb = 26, buff_costdown = 27, buff_recover = 28, buff_atkFreq = 29,
     Aux_MaxDMGBlock = 900, Aux_MinDMGBlock = 901, Aux_OneHit = 902, Aux_SelfDamage = 903, Aux_HealDamage = 904, Aux_BossWave = 905,
-    Aux_ProtectUnit = 906,
+    Aux_ProtectUnit = 906, Aux_IgnoreBase = 907, Aux_Pushback = 908,
+    // 光环系（AuraPassive 子类）：对自身周围范围内的单位持续续租效果/能力。
+    Aura_DamageUp = 801, Aura_DamageReduce = 802,
+    damageUp = 850, damageReduce = 860,
     invisible =999,
 }
 public enum KB_Type

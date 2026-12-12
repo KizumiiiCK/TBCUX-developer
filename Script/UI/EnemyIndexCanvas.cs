@@ -11,15 +11,22 @@ public class EnemyIndexCanvas : UICanvasMain
 {
     private struct EnemyListEntry
     {
-        public string Code;
-        public string IconAddress;
+        /// <summary>索引里的条目，带 code 和 number。</summary>
+        public UnitFilterIndexAsset.EnemyEntry Source;
         public bool Unlocked;
+
+        public string Code => Source.code;
     }
 
     private GameObject mainCamera;
     public string current_code = "e002";
     private GameObject current_display_character;
     [SerializeField] private Button Animation_switch_btn;
+    /// <summary>
+    /// 打开过滤面板。EnemyIndexCanvas 原先没有这个按钮，需要在预制体上新加一个。
+    /// 留空也能跑——只是玩家改不了条件，列表恒为全部敌人。
+    /// </summary>
+    [SerializeField] private Button Filter_btn;
     [SerializeField] private Image background;
     [SerializeField] private TMP_Text name_txt;
     [SerializeField] private Sprite UnknownImage;
@@ -31,6 +38,8 @@ public class EnemyIndexCanvas : UICanvasMain
     private float headIconCellWidth = 128f;
     private float headIconCellHeight = 128f;
     private int headIconPreloadRows = 10;
+    /// <summary>分帧绑定时每帧最多新绑几个条目。</summary>
+    private int headIconBindPerFrame = 12;
     //[SerializeField] private CustomScrollbar scrollbar_setting;
     [SerializeField] private GameObject indexUnit;
     [SerializeField] private IndexViewer IV;
@@ -43,7 +52,11 @@ public class EnemyIndexCanvas : UICanvasMain
 
     private static bool indexShowAll = false;
     private readonly List<EnemyListEntry> enemyListEntries = new List<EnemyListEntry>();
+    /// <summary>过滤结果的中转缓冲。复用同一个 List，免得每次换条件都产生垃圾。</summary>
+    private readonly List<UnitFilterIndexAsset.EnemyEntry> filterMatchedEnemies =
+        new List<UnitFilterIndexAsset.EnemyEntry>();
     private VirtualizedScrollGrid<EnemyListEntry> headIconGrid;
+    private Coroutine loadEnemiesRoutine;
     private Coroutine showCharacterRoutine;
 
     // Start is called before the first frame update
@@ -57,34 +70,43 @@ public class EnemyIndexCanvas : UICanvasMain
         LoadEnemies();
         UpdateBackground();
     }
-    public void LoadEnemies()
+    public void LoadEnemies(bool resetScrollPosition = true)
     {
-        enemyListEntries.Clear();
-        for (int i = 2; i < 1000; i++)
-        {
-            string ucformat = "e" + i.ToString("000");
-            string iconAddress = $"Units/Enemy Units/{ucformat}/enemy_icon";
-            // Catalog lookup only - no download, so the list structure is available instantly.
-            if (!BundledAddressables.Exists(iconAddress, typeof(Sprite)))
-                continue;
+        if (loadEnemiesRoutine != null) StopCoroutine(loadEnemiesRoutine);
+        loadEnemiesRoutine = StartCoroutine(LoadEnemiesRoutine(resetScrollPosition));
+    }
 
-            bool unlocked = indexShowAll ? true : EnemyMeetSave.GetUnlocked(i);
+    private IEnumerator LoadEnemiesRoutine(bool resetScrollPosition)
+    {
+        // 原先这里是 998 次 BundledAddressables.Exists 加上每个存在的敌人一次 LoadSync，
+        // 全部压在进页的那一帧里。现在直接读索引。
+        yield return UnitFilterIndex.EnsureBuilt();
+
+        CharacterFilterQuery.CollectEnemies(CharacterFilterSession.Enemy, filterMatchedEnemies, indexShowAll);
+
+        enemyListEntries.Clear();
+        for (int i = 0; i < filterMatchedEnemies.Count; i++)
+        {
+            var source = filterMatchedEnemies[i];
             enemyListEntries.Add(new EnemyListEntry
             {
-                Code = ucformat,
-                IconAddress = iconAddress,
-                Unlocked = unlocked
+                Source = source,
+                Unlocked = indexShowAll || EnemyMeetSave.GetUnlocked(source.number)
             });
         }
 
-        if (headIconGrid != null) headIconGrid.SetData(enemyListEntries, true);
-        ShowCertainCharacter("e002");
-    }
+        if (headIconGrid != null)
+        {
+            // 4 列 × 预载 10 行，一次 SetData 要在单帧里绑 100 多个条目，所以分帧。
+            yield return headIconGrid.SetDataStaggered(enemyListEntries, headIconBindPerFrame, resetScrollPosition);
+        }
 
-    /// <summary>
-    /// 显示某个敌人。资源改为异步按需拉取，对外入口只启动协程。
-    /// </summary>
-    public void ShowCertainCharacter(string char_code, bool resetAnimation = true)
+        loadEnemiesRoutine = null;
+        // 展示列表首项而不是写死的 e002：过滤之后 e002 很可能根本不在列表里，
+        // 那样详情面板会停在一个列表上看不到的敌人身上。
+        if (enemyListEntries.Count > 0) ShowCertainCharacter(enemyListEntries[0].Code);
+    }
+    public void ShowCertainCharacter(string char_code, bool resetAnimation=true)
     {
         if (showCharacterRoutine != null) StopCoroutine(showCharacterRoutine);
         showCharacterRoutine = StartCoroutine(ShowCertainCharacterRoutine(char_code, resetAnimation));
@@ -99,7 +121,6 @@ public class EnemyIndexCanvas : UICanvasMain
             yield break;
         }
 
-        // 展示一个敌人需要 data + 动画资源全套，按需拉取
         var list = new BundledAddressables.PrewarmList();
         BattlePrewarm.AddUnit(list, false, current_code);
         list.Add<GameObject>("Units/Enemy Units/enemyunit");
@@ -134,6 +155,31 @@ public class EnemyIndexCanvas : UICanvasMain
     public void InitializeButtons()
     {
         Animation_switch_btn.onClick.AddListener(SwitchAnimation);
+        if (Filter_btn != null) Filter_btn.onClick.AddListener(OpenCharacterFilter);
+    }
+
+    private void OpenCharacterFilter()
+    {
+        CharacterFilterBoard.Open(
+            transform,
+            this,
+            CharacterFilterSession.Enemy,
+            new CharacterFilterBoard.Options
+            {
+                // 敌人没有稀有度。
+                ShowRarityGroup = false,
+                // indexShowAll 开着时所有敌人都算已遭遇，这个开关就没意义了，
+                // 但仍然让它可点——玩家关掉调试开关后期望它还在。
+                AllowUnlockedToggle = true,
+                UseEnemySubTraitIcons = true,
+                TotalCount = UnitFilterIndex.Enemies.Count,
+                HitCounter = c => CharacterFilterQuery.CountEnemies(c, indexShowAll),
+            },
+            confirmed =>
+            {
+                CharacterFilterSession.Enemy.CopyFrom(confirmed);
+                LoadEnemies();
+            });
     }
     private void SwitchAnimation()
     {
@@ -172,6 +218,7 @@ public class EnemyIndexCanvas : UICanvasMain
     }
     private void OnDestroy()
     {
+        if (loadEnemiesRoutine != null) StopCoroutine(loadEnemiesRoutine);
         if (showCharacterRoutine != null) StopCoroutine(showCharacterRoutine);
         Destroy(current_display_character);
         if (headIconGrid != null) headIconGrid.Dispose();
@@ -200,23 +247,23 @@ public class EnemyIndexCanvas : UICanvasMain
         headIconGrid.Initialize();
     }
 
+    private static string GetEnemyIconAddress(string code) => $"Units/Enemy Units/{code}/enemy_icon";
+
     private void BindEnemyHeadIcon(GameObject iconGO, int _, EnemyListEntry data)
     {
-        if (iconGO == null) return;
+        if (iconGO == null || data.Source == null) return;
 
         var image = iconGO.GetComponent<Image>();
         if (image != null)
         {
             if (!data.Unlocked)
             {
-                // 未解锁的敌人显示为未知图标，不需要下载真实图标
                 AsyncIconLoader.Instance.Cancel(iconGO);
                 image.sprite = UnknownImage;
             }
             else
             {
-                // 缩略图按需异步加载：格子先留空，图标到位后填充
-                AsyncIconLoader.Instance.Load(iconGO, data.IconAddress,
+                AsyncIconLoader.Instance.Load(iconGO, GetEnemyIconAddress(data.Code),
                     sprite => { if (image != null) image.sprite = sprite; });
             }
         }

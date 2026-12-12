@@ -281,12 +281,20 @@ public static class CharacterAssetEditorGUI
         SerializedProperty probabilityProp = element.FindPropertyRelative("probability");
         SerializedProperty durationProp = element.FindPropertyRelative("duration");
         SerializedProperty intensityProp = element.FindPropertyRelative("intensity");
+        SerializedProperty radiusProp = element.FindPropertyRelative("radius");
+        SerializedProperty scopeProp = element.FindPropertyRelative("scope");
 
         int id = nameProp.intValue;
         string nameCode = $"N:a:{id}";
         string descCode = $"D:a:{id}";
         string displayName = GetLocalizedTextCached(DescTableName, nameCode);
-        string description = BuildLocalizedDescription(descCode, probabilityProp.intValue, durationProp.intValue, intensityProp.intValue);
+        string description = BuildLocalizedDescription(
+            descCode,
+            probabilityProp.intValue,
+            durationProp.intValue,
+            intensityProp.intValue,
+            radiusProp.intValue,
+            scopeProp.intValue);
 
         EditorGUILayout.BeginVertical("box");
         EditorGUILayout.BeginHorizontal();
@@ -309,12 +317,21 @@ public static class CharacterAssetEditorGUI
         EditorGUILayout.PropertyField(probabilityProp, new GUIContent("Probability"));
         EditorGUILayout.PropertyField(durationProp, new GUIContent("Duration"));
         EditorGUILayout.PropertyField(intensityProp, new GUIContent("Intensity"));
+        // radius / scope 是光环类（AuraPassive）专用的扩展字段，其余能力不显示，免得满屏都是用不上的格子。
+        if (IsAuraAbility(id))
+        {
+            EditorGUILayout.PropertyField(radiusProp, new GUIContent("Radius (0=默认)"));
+            EditorGUILayout.PropertyField(scopeProp, new GUIContent("Scope (0=默认 1=友 2=敌 3=双)"));
+        }
         EditorGUILayout.EndVertical();
         EditorGUILayout.EndHorizontal();
         DrawRichLabel(description, descriptionStyle);
         EditorGUILayout.EndVertical();
         return false;
     }
+
+    /// <summary>只有虚幻光环（<see cref="AbilityName.Aura_Illusory"/> = 200）编辑半径和阵营。</summary>
+    private static bool IsAuraAbility(int abilityId) => abilityId == (int)AbilityName.Aura_Illusory;
 
     private static bool DrawAtkResElement(SerializedProperty arrayProp, int index)
     {
@@ -374,6 +391,8 @@ public static class CharacterAssetEditorGUI
         element.FindPropertyRelative("probability").intValue = 0;
         element.FindPropertyRelative("duration").intValue = 0;
         element.FindPropertyRelative("intensity").intValue = 0;
+        element.FindPropertyRelative("radius").intValue = 0;
+        element.FindPropertyRelative("scope").intValue = 0;
     }
 
     private static void AddAtkResElement(SerializedProperty arrayProp)
@@ -389,16 +408,18 @@ public static class CharacterAssetEditorGUI
 
     #region Localization
 
-    public static string BuildLocalizedDescription(string descriptionCode, int probability, int duration, int intensity)
+    public static string BuildLocalizedDescription(string descriptionCode, int probability, int duration, int intensity, int radius = 0, int scope = 0)
     {
         string format = GetLocalizedTextCached(DescTableName, descriptionCode);
         string p = $"<color=#FF3030>{probability}</color>";
         string d = $"<color=#FF3030>{duration}</color>";
         string i = $"<color=#FF3030>{intensity}</color>";
+        string r = $"<color=#FF3030>{radius}</color>";
+        string s = $"<color=#FF3030>{IconDescription.ScopeLabel(scope)}</color>";
 
         try
         {
-            return string.Format(format, p, d, i);
+            return string.Format(format, p, d, i, r, s);
         }
         catch
         {

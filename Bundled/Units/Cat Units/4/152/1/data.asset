@@ -19,6 +19,7 @@ MonoBehaviour:
   - ATK: 1800
     frame: 61
     DoNotTriggerEffects: 0
+    DoNotTriggerAbilities: 0
     Friendly: 0
     ATKRange: {x: 0, y: 170}
   areaATK: 1
@@ -43,12 +44,6 @@ MonoBehaviour:
     Re: 0
     Aku: 0
     None: 0
-  traitSpecials:
-    barrierValue: 0
-    akuSheildValue: 0
-    zombieReviveTimes: 0
-    zombieDiveTime: 0
-    revivePercentage: 0
   subtraits:
     Starred: 0
     Colossus: 0
@@ -64,7 +59,7 @@ MonoBehaviour:
     AggainstWarrior: 0
     AggainstMagician: 0
     AggainstDeffender: 0
-    AggainstSuppoter: 0
+    AggainstSupporter: 0
     AggainstPractician: 0
   DRE:
     massiveDamage: 0
@@ -72,15 +67,15 @@ MonoBehaviour:
     tough: 1
     aegis: 0
     strongAgainst: 0
-  characterEffects:
-  - name: 8
-    probability: 10
-    duration: 72
-    intensity: 0
+  characterEffects: []
   abilities:
   - name: 8
     probability: 100
     duration: 0
+    intensity: 0
+  - name: 38
+    probability: 30
+    duration: 90
     intensity: 0
   atkTypeResis:
   - type: 2

@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e7634d28969964f9cb3344c32bfd4d, type: 3}
+  m_Name: 2
+  m_EditorClassIdentifier: 
+  levelName: L3-2
+  gainXP: 84000
+  BaseHealth: 99000
+  mapSize: 4000
+  maxEmenyCount: 8
+  BackgroundID: 137
+  BaseImageID: 314
+  CombatEffect: []
+  Restriction: []
+  CombatAura: []
+  exstage:
+    exist: 0
+    enter_rate: 0
+    mapName: 
+  rewardlist:
+  - type: 1
+    id: 7
+    drawtimes: 2
+    droprate: 100
+    onlyOnce: 1
+  enemySummoners:
+  - HealthPercentageOnBreak: 100
+    bgm: 032
+    enemySummonInfos:
+    - enemyID: e041
+      ratio: 150
+      bossShock: 1
+      repeat: 2
+      firstAppear: 1000
+      repeatMin: 1400
+      repeatMax: 1800
+      previewSprite: {fileID: 21300000, guid: 3960c52b4a841f740a5d3b8d8b441b30, type: 3}
+    - enemyID: e033
+      ratio: 300
+      bossShock: 0
+      repeat: 5
+      firstAppear: 400
+      repeatMin: 800
+      repeatMax: 1200
+      previewSprite: {fileID: 21300000, guid: c3935eb6e3f3d1f4d80c750978233c4a, type: 3}
+    - enemyID: e039
+      ratio: 150
+      bossShock: 0
+      repeat: 4
+      firstAppear: 900
+      repeatMin: 1100
+      repeatMax: 1200
+      previewSprite: {fileID: 21300000, guid: 3c716184d1a169b4ea1a0a54bbd00772, type: 3}
+    - enemyID: e039
+      ratio: 150
+      bossShock: 0
+      repeat: 2
+      firstAppear: 1600
+      repeatMin: 1800
+      repeatMax: 2000
+      previewSprite: {fileID: 21300000, guid: 3c716184d1a169b4ea1a0a54bbd00772, type: 3}

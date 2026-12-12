@@ -246,6 +246,8 @@ public abstract partial class Character
         int count = Targets != null ? Targets.Count : 0;
         return count >= attackStartMinTargets;
     }
+    /// <summary>对外暴露「当前是否已经站在可攻击位」。被动里的移动行为（追击）靠它判停。</summary>
+    public bool IsInAttackStance() => HasAttackStancePresence();
     public GameObject FindNearest()
     {
         GameObject baseTarget = GetValidBaseTarget();
@@ -450,15 +452,17 @@ public abstract partial class Character
     {
         //Under attacked
         //EM.InstantiateEffect(SEnums.bite, transform.position.x);
-        if (types == null || types.Count == 0) EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y);
-        else foreach (var t in types)
+        //if (types == null || types.Count == 0)
+        EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y);
+        //else
+        foreach (var t in types)
         {
             switch (t)
             {
-                case AttackType.baseCannon: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
-                case AttackType.none: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
-                case AttackType.wave: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
-                case AttackType.surge: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
+                //case AttackType.baseCannon: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
+                //case AttackType.none: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
+                //case AttackType.wave: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
+                //case AttackType.surge: EM.InstantiateBattleObject(SEnums.bite, transform.position.x, transform.position.y); break;
                 case AttackType.wave_invalid: EM.InstantiateBattleObject(SEnums.wave_invalid, transform.position.x, transform.position.y); break;
                 case AttackType.invalid: EM.InstantiateBattleObject(SEnums.invalid, transform.position.x, transform.position.y); break;
                 case AttackType.critical: EM.InstantiateBattleObject(SEnums.critical, transform.position.x, transform.position.y); break;
@@ -501,6 +505,39 @@ public abstract partial class Character
         SurgeUnit ss = Instantiate(suPrefab, transform.position, Quaternion.identity).GetComponent<SurgeUnit>();
         CharacterTargetManager.Instance.RegisterProjectile(ss);
         ss.BeginSurgeAttack(this, level, mini, dis, DMG, traits, subtraits, EffectiveAgainstCareer, EffectiveDre, enemyEffect, atkTypes, delayFrames);
+    }
+    /// <summary>
+    /// 在身前 dis（1/100 世界单位，跟 surge 一致）处放一发爆炸波。
+    /// level 是爆炸次数；每次爆炸内部还有三段向外扩张的判定，详见 ExplodeUnit。
+    /// <para>
+    /// oppositeFaction：生成<b>对方阵营</b>的爆波。阵营完全由预制体 Tag 经 IsCat() 决定
+    /// （RegisterProjectile 和 RefreshTargetsForProjectile 都只看这个），所以这里只需要换个预制体。
+    /// 死亡标记用它：猫死了炸猫、敌死了炸敌。
+    /// </para>
+    /// <para>
+    /// pureDamage：不带属性/特性/职业克制/附带 debuff 的纯伤害爆波。
+    /// traits 为 null 时 AreCorrespondingTraits 返回 false，于是：
+    /// 伤害照落（TakeDMG 在 ApplyOnHitEffectsThenTakeDamage 里是无条件的），
+    /// 但不吃超伤/抗伤、不触发针对属性被动、不附带任何 debuff。
+    /// 「硬度转化为爆炸伤害」正好要这种不受属性克制体系干扰的固定伤害。
+    /// owner 也不传：ReceiveAttack 的 attacker 文档明确写了只能当帧使用，
+    /// 而死者在 Dead() 里立即 Destroy，爆波却要活 40+ 帧。
+    /// </para>
+    /// </summary>
+    public void Explode_Attack(int level, int dis, float DMG, List<CharacterEffect> enemyEffect, List<AttackType> atkTypes, bool oppositeFaction = false, bool pureDamage = false)
+    {
+        bool spawnAsCat = oppositeFaction ? !IsCat() : IsCat();
+        GameObject euPrefab = BundledAddressables.LoadSync<GameObject>(
+            spawnAsCat ? "Units/Cat Units/explodeunit" : "Units/Enemy Units/explodeunit");
+        if (euPrefab == null) return;
+        ExplodeUnit ee = Instantiate(euPrefab, transform.position, Quaternion.identity).GetComponent<ExplodeUnit>();
+        CharacterTargetManager.Instance.RegisterProjectile(ee);
+        if (pureDamage)
+        {
+            ee.BeginExplodeAttack(null, level, dis, DMG, null, null, null, null, new List<CharacterEffect>(), new List<AttackType>());
+            return;
+        }
+        ee.BeginExplodeAttack(this, level, dis, DMG, traits, subtraits, EffectiveAgainstCareer, EffectiveDre, enemyEffect, atkTypes);
     }
     /// <summary>
     /// 这个单位一整套攻击的总强度：atkInfos 各段攻击力的<b>绝对值</b>之和，乘战斗数值倍率，再乘攻击力增益。
@@ -553,6 +590,23 @@ public abstract partial class Character
     public void SetCurseStatus(bool curse) => onCurse = curse;
     public bool IsCursed() => onCurse;
     /// <summary>
+    /// 外部授予的闪避（<see cref="Dodge"/> 组件）的缓存引用，让 ReceiveAttack 热路径不用
+    /// 每次 GetComponent。组件被销毁时自己来 Clear，和 onCurse 一个套路。
+    /// </summary>
+    private Dodge grantedDodge;
+    public void SetDodgeEffect(Dodge dodge) => grantedDodge = dodge;
+    public void ClearDodgeEffect(Dodge dodge) { if (grantedDodge == dodge) grantedDodge = null; }
+    /// <summary>
+    /// 授予型闪避的统一入口。必须在 ReceiveAttack 里调（那里才有 enemyTraits），
+    /// 并且只对正伤害生效：负数 DMG 是治疗，绝不能被闪掉。
+    /// </summary>
+    protected bool TryGrantedDodge(float DMG, Traits enemyTraits, List<AttackType> atkTypes)
+    {
+        if (DMG <= 0f) return false;
+        if (grantedDodge == null) return false;
+        return grantedDodge.TryDodge(enemyTraits, atkTypes);
+    }
+    /// <summary>
     /// 诅咒封的是「对属性」和「对职业」两类能力：被诅咒期间这个单位打出去的攻击不带 DRE
     /// 和 againstCareer，挨打时自己的 tough/aegis 也不生效（见 CatCharacter.DMG_DREeffects）。
     /// <para>
@@ -577,6 +631,12 @@ public abstract partial class Character
     public void SetAttackOwner(Character owner) => attackOwner = owner != null && owner != this ? owner : null;
     public float GetHealth() => realHealth;
     public float GetMaxHealth()=>maxHealth;
+    /// <summary>
+    /// 硬度 = maxHealth / max(1, KB)，即「掉一格血条要吃多少伤」。
+    /// 死亡标记的爆波伤害就是这个值。不要在调用方重算：
+    /// 那会漏掉 Mathf.Max(1, KB) 那层防 0 除（KB 没填的数据不在少数）。
+    /// </summary>
+    public float GetHardness() => hardness;
     public void SetMaxHealth(float mh) => maxHealth = mh;
     public void SetHealth(int rh)=>realHealth = rh;
     public void ResetKBtimes()=>realKBtimes--;
@@ -601,11 +661,64 @@ public abstract partial class Character
     public int GetRealReload() => realReload;
     public void SetRealReload(int reloadT) => realReload = reloadT < 0 ? 0 : reloadT;
 
+    /// <summary>身上是否还有 <see cref="E"/> 挂着的负面效果。槽位只有 5 个，多出来的效果仍要算上，所以直接查组件。</summary>
+    public bool HasDebuff()
+    {
+        E[] effects = GetComponents<E>();
+        for (int i = 0; i < effects.Length; i++)
+        {
+            if (effects[i] != null) return true;
+        }
+        return false;
+    }
+
+    /// <summary>
+    /// 充能倍率层。战术档位这类「临时改攻速」的来源一律走这里，不要去写 <see cref="Reload"/> 本身：
+    /// Reload 是绝对值，<c>Impatience</c> 每次攻击都在 <c>SetReload(GetReload() - duration)</c> 地累减它，
+    /// 若再有人按基础值重算就会把那份累减抹掉，按当前值连乘又会指数衰减到 0。
+    /// 倍率单独存一层之后，数据层（<c>BuffAtkFreq</c>）、运行时绝对值（<c>Impatience</c>）、
+    /// 运行时倍率（战术）三者互不干扰。
+    /// 形态变化后不重置：换形态时该角色仍处在同一个战术档位下。
+    /// </summary>
+    private float reloadScale = 1f;
+    public float GetReloadScale() => reloadScale;
+    public void SetReloadScale(float scale) => reloadScale = Mathf.Clamp(scale, 0.1f, 2f);
+
+    /// <summary>
+    /// 实际生效的充能帧数。所有「攒够充能了吗」的判定都必须用它，而不是裸 <see cref="Reload"/>。
+    /// 倍率为 1 时逐位等于 Reload，不引入任何舍入漂移。
+    /// </summary>
+    public int EffectiveReload => reloadScale == 1f ? Reload : Mathf.Max(0, Mathf.RoundToInt(Reload * reloadScale));
+
     private void TryRecordHitTarget(Character target)
     {
         if (target == null) return;
         if (lastAttackHitTargets.Contains(target)) return;
         lastAttackHitTargets.Add(target);
+    }
+
+    /// <summary>
+    /// 弹幕（波动/冲击/爆波）打死敌人后，把人头记给背后的发起者。
+    /// <para>
+    /// 这些弹幕自己调 target.ReceiveAttack，完全不经过发起者的 Attack()，
+    /// 所以进不了 lastAttackHitTargets——ExtraMoney 那条被动看不到它们的击杀。
+    /// 双倍金钱奖的是「谁抢到人头」，而波动是发起者打出去的，所以该算它的。
+    /// </para>
+    /// <para>
+    /// 必须先查发起者身上有没有 ExtraMoney，否则所有波动的击杀都会变双倍。
+    /// AttackSource == this 要排除：死亡标记的爆波刻意不传 owner，
+    /// 那发爆炸不属于任何人的人头。
+    /// 发起者可能已经死了（弹幕活得比它久），Unity 的伪 null 会让 source == null 成立，
+    /// 这种情况下不给双倍——钱是给活着的那只猫的奖励。
+    /// </para>
+    /// </summary>
+    protected void ReportProjectileKill(Character target)
+    {
+        if (target == null || target.GetHealth() > 0f) return;
+        Character source = AttackSource;
+        if (source == null || source == this) return;
+        if (source.GetPassive<ExtraMoney>() == null) return;
+        (target as EnemyCharacter)?.MarkDoubleKillMoney();
     }
 
     private GameObject GetValidBaseTarget()

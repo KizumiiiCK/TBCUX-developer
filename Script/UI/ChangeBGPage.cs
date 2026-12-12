@@ -59,6 +59,10 @@ public class ChangeBGPage : MonoBehaviour
         }
         if (cic != null)
         {
+            // CatIndexCanvas.ShowChangeBGPage 为了避让背景选择页把立绘销毁了，这里得负责召回来。
+            // 以前这个分支是空转的，所以关掉背景页后图鉴里的猫就没了，
+            // 必须重新点一下角色才回来。背景本身由 CatBackgroundSwitcher 当场应用，不用管。
+            cic.RefreshDisplayCharacter();
             return;
         }
         if (eic != null)

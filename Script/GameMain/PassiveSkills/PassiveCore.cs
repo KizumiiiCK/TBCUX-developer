@@ -22,6 +22,8 @@ public static class AbilityInstaller
         { AbilityName.wave_stop,  typeof(WaveStop)},
         { AbilityName.surge,      typeof(Surge)},
         { AbilityName.miniSurge,  typeof(MiniSurge)},
+        { AbilityName.explosion,  typeof(Explode)},
+        { AbilityName.extraMoney, typeof(ExtraMoney)},
         { AbilityName.metal,      typeof(Metal)},
         { AbilityName.maxShield,  typeof(MaxShield)},
         { AbilityName.shieldProvider, typeof(ShieldProvider)},
@@ -41,6 +43,7 @@ public static class AbilityInstaller
         { AbilityName.barrierBreaker, typeof(BarrierBreaker)},
         { AbilityName.shieldPiercing, typeof(ShieldPiercing)},
         { AbilityName.impatience, typeof(Impatience)},
+        { AbilityName.unfettered, typeof(Unfettered)},
         { AbilityName.pressureLearn, typeof(PressureLearn)},
         { AbilityName.targetHighestHp, typeof(TargetHighestHp)},
         { AbilityName.deadSoul, typeof(DeadSoul)},
@@ -62,6 +65,13 @@ public static class AbilityInstaller
         { AbilityName.Aux_HealDamage, typeof(Aux_HealDamage)},
         { AbilityName.Aux_BossWave, typeof(Aux_BossWave)},
         { AbilityName.Aux_ProtectUnit, typeof(Aux_ProtectUnitRule)},
+        { AbilityName.Aux_IgnoreBase, typeof(Aux_IgnoreBase)},
+        { AbilityName.Aux_Pushback, typeof(Aux_Pushback)},
+        { AbilityName.Aura_Illusory, typeof(IllusoryAura)},
+        { AbilityName.Aura_DamageUp, typeof(DamageUpAura)},
+        { AbilityName.Aura_DamageReduce, typeof(DamageReduceAura)},
+        { AbilityName.damageUp, typeof(DamageUp)},
+        { AbilityName.damageReduce, typeof(DamageReduce)},
         { AbilityName.buff_defence, typeof(BuffDefence)},
         { AbilityName.buff_attack, typeof(BuffAttack)},
         { AbilityName.buff_speed, typeof(BuffSpeed)},
@@ -80,11 +90,25 @@ public static class AbilityInstaller
         if (!skillMap.TryGetValue(ca.name, out var skillType)) return null;
         var passive = (PassiveSkill)Activator.CreateInstance(skillType);
         passive.SetPassiveValues(ca.name, ca.probability, ca.duration, ca.intensity);
+        // 光环类多吃两个扩展字段（半径 / 阵营），考虑到 SetPassiveValues 是全局签名，这里单独注入。
+        if (passive is AuraPassive aura) aura.SetAuraValues(ca.radius, ca.scope);
         return passive;
     }
     public static void Install(Character C, CharacterAbility ca)
     {
         Install(C, Create(ca));
+    }
+    /// <summary>
+    /// 按 AbilityName 造一个被动实例但不装载。给 GrantedAbilities 用：
+    /// 它要先拿到实例存进租约字典，再决定什么时候 Install / Remove。
+    /// 没在 skillMap 里注册的能力返回 null。
+    /// </summary>
+    public static PassiveSkill Create(AbilityName name, int probability, int duration, int intensity)
+    {
+        if (!skillMap.TryGetValue(name, out var skillType)) return null;
+        var passive = (PassiveSkill)Activator.CreateInstance(skillType);
+        passive.SetPassiveValues(name, probability, duration, intensity);
+        return passive;
     }
     public static void Install(Character C, PassiveSkill passive)
     {
@@ -121,6 +145,8 @@ public interface PassiveNode
     // Bitmask of the hooks this passive actually overrides, so hot paths can skip
     // dispatch entirely when no installed passive listens to a given hook.
     PassiveHooks Hooks { get; }
+    // 分发顺序（数字小的先跑）。详见 PassiveSkill.Order。
+    int Order { get; }
     // 负数 DMG 表示治疗。默认情况下 OnBeforeTakeDamage 里对治疗量的改写会被分发器丢弃，
     // 只有把这个属性置 true 的被动才真的能改治疗量（见 Character.Passive_OnBeforeTakeDamage）。
     bool CanModifyHealing { get; }
@@ -203,6 +229,22 @@ public abstract class PassiveSkill : PassiveNode
     /// 但依旧会被正常调用，所以状态追踪型被动不受影响。确实需要改写治疗量的被动（如 Metal）才置 true。
     /// </summary>
     public virtual bool CanModifyHealing => false;
+
+    /// <summary>
+    /// 分发顺序。数字小的先跑；相同 Order 之间保持安装顺序（稳定排序）。
+    /// <para>现行约定</para>
+    /// <list type="bullet">
+    /// <item>0 = 默认。所有原有被动都在这一档，彼此的相对顺序和以前完全一致。</item>
+    /// <item><see cref="OrderMultiplier"/> = 乘法类（光环授予的伤害提升 / 减伤），排在所有原有被动之后。</item>
+    /// </list>
+    /// <para>为什么阈值类（Aux_MaxDMGBlock / Aux_MinDMGBlock）留在 0 而不是排到最后</para>
+    /// 让它们先判「原始伤害」是有意的：关卡限制应当按设计的进攻伤害生效，不该被玩家的光环撑过阈值。
+    /// 反过来若先算减伤，D+（伤害低于阈值则无效）还会出现「自己的减伤光环把敌人变免疫」这种反直觉结果。
+    /// </summary>
+    public virtual int Order => 0;
+
+    /// <summary>乘法类被动的 Order 档位，见 <see cref="Order"/>。</summary>
+    public const int OrderMultiplier = 100;
 
     public virtual void OnStartingGame() { }
     public virtual void OnDeployUnit(Character character) { }

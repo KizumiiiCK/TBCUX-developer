@@ -123,8 +123,8 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 7793797316608
-    m_Localized: 'Has a {0}% chance to inflict death mark on enemies for {1}f , making
-      all marked characters suffer the taken damage one more time.
+    m_Localized: 'Has a {0}% chance to inflict death mark on enemies for {1}f , when
+      killed and active, generate an level {2} explosion, dealing damage to allies.
 
       (Only
       affect enemies with matched traits for cats)'
@@ -557,23 +557,40 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 9850967483039749
-    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Warriors</color>. <color=#00FFFF>Weaken</color> ignores Sage and resistance. Duration changes with the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>, <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
+    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Warriors</color>.
+      <color=#00FFFF>Weaken</color> ignores Sage and resistance. Duration changes
+      with the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>,
+      <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 9850967483039750
-    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Deffenders</color>. <color=#00FFFF>Stop</color> ignores Sage and resistance. Duration changes with the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>, <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
+    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Deffenders</color>.
+      <color=#00FFFF>Stop</color> ignores Sage and resistance. Duration changes with
+      the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>,
+      <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 9850967483039751
-    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Magicians</color>. <color=#00FFFF>Slow</color> ignores Sage and resistance. Duration changes with the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>, <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
+    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Magicians</color>.
+      <color=#00FFFF>Slow</color> ignores Sage and resistance. Duration changes with
+      the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>,
+      <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 9850967483039752
-    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Supporters</color>. <color=#00FFFF>Death Mark</color> and <color=#00FFFF>Knockback</color> ignore Sage and resistance. Duration changes with the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>, <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
+    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Supporters</color>.
+      <color=#00FFFF>Death Mark</color> and <color=#00FFFF>Knockback</color> ignore
+      Sage and resistance. Duration changes with the <color=#00FFFF>assault</color>
+      and the <color=#00FFFF>number of counters</color>, <color=#00FFFF>building
+      up</color> and <color=#00FFFF>fading</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 9850967483039753
-    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Practicians</color>. <color=#00FFFF>Slow</color> and <color=#00FFFF>Lacerate</color> ignore Sage and resistance. Duration changes with the <color=#00FFFF>assault</color> and the <color=#00FFFF>number of counters</color>, <color=#00FFFF>building up</color> and <color=#00FFFF>fading</color>.
+    m_Localized: Deals <color=#00FFFF>1.35x</color> damage to <color=#00FFFF>Practicians</color>.
+      <color=#00FFFF>Slow</color> and <color=#00FFFF>Lacerate</color> ignore Sage
+      and resistance. Duration changes with the <color=#00FFFF>assault</color> and
+      the <color=#00FFFF>number of counters</color>, <color=#00FFFF>building up</color>
+      and <color=#00FFFF>fading</color>.
     m_Metadata:
       m_Items: []
   - m_Id: 11635609110396928
@@ -581,12 +598,18 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 11635609152339968
-    m_Localized: <size=36>This unit is affected by combat strategy. Under <color=#00FFFF>Attack
-      Mode</color>,  none Supporter characters reduce their detection range by <color=#FF6060>50%</color>,
-      with their effect trigger rate reduced by <color=#FF6060>25%</color>. Under
-      <color=#00FFFF>Defense Mode</color>, none Deffender characters retreat to the
-      furthest detection point to the most front enemy in detected, with their effect
-      trigger rate increased by <color=#FF6060>25%</color>.</size>
+    m_Localized: 'This unit is affected by combat strategy.
+
+      Under <color=#00FFFF>Defense
+      Mode</color>, none Deffender characters retreat to the furthest detection point
+      to the most front enemy in detected, with their effect trigger rate increased
+      by <color=#FF6060>25%</color>.
+
+      Under<color=#FF6060> Attack Mode</color>,
+      none Supporter units gains<color=#FF6060> 5% </color>attack distance, with<color=#FF6060>
+      15% </color>Reload reduction. After the unit is knocked back, he rush back
+      to the frontline and immediately reduce Reload by<color=#FF6060> 50% </color>.
+      But effect trigger rate is reduced by<color=#FF6060> 25% </color>.'
     m_Metadata:
       m_Items: []
   - m_Id: 12492316984295424
@@ -1025,6 +1048,24 @@ MonoBehaviour:
   - m_Id: 138259090368573442
     m_Localized: Damage taken from <color=#00FFFF>Bases</color> is reduced by {0}%
       .
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140419108069126144
+    m_Localized: When no debuffs suffered, {0}% chance to reduce the reloading time
+      by {1}% .
+    m_Metadata:
+      m_Items: []
+  - m_Id: 140423202741628928
+    m_Localized: Unfettered
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141146087500230656
+    m_Localized: Illusory Aura
+    m_Metadata:
+      m_Items: []
+  - m_Id: 141146087600893952
+    m_Localized: Create an {3} radius aura around the character, dynamicly providing
+      {4} with {0}% {1}f Invincible to the host's target traits.
     m_Metadata:
       m_Items: []
   references:

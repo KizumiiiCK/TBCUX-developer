@@ -16,6 +16,7 @@ public class LevelControllerTestificateEditor : Editor
         "levelData",
         "treasureCount_test",
         "MaxMoney",
+        "UseSniper",
         "cats",
         "catLevels",
         "maxEnemyDeploy",
@@ -54,6 +55,7 @@ public class LevelControllerTestificateEditor : Editor
         EditorGUILayout.PropertyField(serializedObject.FindProperty("levelData"), new GUIContent("测试关卡数据"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("treasureCount_test"), new GUIContent("宝物资讯覆盖"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("MaxMoney"), new GUIContent("满钱包开局"));
+        EditorGUILayout.PropertyField(serializedObject.FindProperty("UseSniper"), new GUIContent("开启狙击手猫"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("maxCatDeploy"), new GUIContent("猫咪部署上限"));
         EditorGUILayout.PropertyField(serializedObject.FindProperty("maxEnemyDeploy"), new GUIContent("敌人部署上限"));
         EditorGUILayout.EndVertical();

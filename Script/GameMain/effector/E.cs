@@ -10,6 +10,11 @@ public abstract class E : MonoBehaviour
     protected EffectName effectName = EffectName.none;
     protected Character etarget;
     protected int slotNum=0;
+    /// <summary>
+    /// 是否占用角色头上的效果图标槽（effectMarkedSlots）。
+    /// 增益类效果（如 Dodge）置 false，否则会把真 debuff 的图标挤偏。
+    /// </summary>
+    protected virtual bool UsesSlot => true;
     protected Transform EFF;
     private AnimationDisplayer pooledEffectDisplay;
     private bool pooledEffectVisual = false;
@@ -27,15 +32,19 @@ public abstract class E : MonoBehaviour
         cachedNameCode = etarget != null ? etarget.NameCode : string.Empty;
         cachedTracksProficiency = etarget != null && etarget.ShouldRecordProficiency();
         cachedEffectManager = etarget != null ? etarget.EM : null;
-        for(int i = 0; i < etarget.effectMarkedSlots.Length; i++)
+        if (UsesSlot)
         {
-            if (!etarget.effectMarkedSlots[i])
+            for(int i = 0; i < etarget.effectMarkedSlots.Length; i++)
             {
-                slotNum = i;
-                etarget.effectMarkedSlots[i] = true;
-                break;
+                if (!etarget.effectMarkedSlots[i])
+                {
+                    slotNum = i;
+                    etarget.effectMarkedSlots[i] = true;
+                    break;
+                }
             }
         }
+        else slotNum = -1;
         EffectInitializer();
         InstallEffect();
     }

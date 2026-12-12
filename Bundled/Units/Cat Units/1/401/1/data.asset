@@ -16,7 +16,7 @@ MonoBehaviour:
   isEliteUnit: 0
   ATKType: 00000000
   atkInfos:
-  - ATK: 2456
+  - ATK: 2056
     frame: 20
     DoNotTriggerEffects: 0
     DoNotTriggerAbilities: 0
@@ -77,10 +77,14 @@ MonoBehaviour:
     probability: 100
     duration: 4
     intensity: 0
+    radius: 0
+    scope: 0
   - name: 6
     probability: 100
     duration: 0
     intensity: 0
+    radius: 0
+    scope: 0
   atkTypeResis: []
   effectResistances:
   - name: 2
