@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e7634d28969964f9cb3344c32bfd4d, type: 3}
+  m_Name: 5
+  m_EditorClassIdentifier: 
+  levelName: d4-5
+  gainXP: 168992
+  BaseHealth: 1000000
+  mapSize: 3660
+  maxEmenyCount: 50
+  BackgroundID: 601
+  BaseImageID: 301
+  CombatEffect: []
+  Restriction:
+  - zr:1100900
+  - R-:1
+  CombatAura: []
+  exstage:
+    exist: 0
+    enter_rate: 0
+    mapName: 
+  rewardlist:
+  - type: 1
+    id: 7
+    drawtimes: 1
+    droprate: 100
+    onlyOnce: 1
+  - type: 1
+    id: 57
+    drawtimes: 50
+    droprate: 100
+    onlyOnce: 1
+  - type: 1
+    id: 18
+    drawtimes: 1
+    droprate: 100
+    onlyOnce: 1
+  enemySummoners:
+  - HealthPercentageOnBreak: 100
+    bgm: lilytales-relic
+    enemySummonInfos:
+    - enemyID: e049
+      ratio: 200
+      bossShock: 0
+      repeat: 2
+      firstAppear: 1360
+      repeatMin: 1360
+      repeatMax: 1360
+      previewSprite: {fileID: 0}
+    - enemyID: e049
+      ratio: 200
+      bossShock: 0
+      repeat: 2
+      firstAppear: 1460
+      repeatMin: 1360
+      repeatMax: 1360
+      previewSprite: {fileID: 0}
+    - enemyID: e007
+      ratio: 3000
+      bossShock: 0
+      repeat: -1
+      firstAppear: 300
+      repeatMin: 600
+      repeatMax: 900
+      previewSprite: {fileID: 0}
+    - enemyID: e115
+      ratio: 200
+      bossShock: 0
+      repeat: 1
+      firstAppear: 1600
+      repeatMin: 1600
+      repeatMax: 1600
+      previewSprite: {fileID: 0}
+    - enemyID: e026
+      ratio: 500
+      bossShock: 0
+      repeat: 1
+      firstAppear: 369
+      repeatMin: 0
+      repeatMax: 0
+      previewSprite: {fileID: 0}
+  - HealthPercentageOnBreak: 99
+    bgm: 031
+    enemySummonInfos:
+    - enemyID: e049
+      ratio: 200
+      bossShock: 0
+      repeat: 7
+      firstAppear: 2
+      repeatMin: 300
+      repeatMax: 300
+      previewSprite: {fileID: 0}
+    - enemyID: e007
+      ratio: 3000
+      bossShock: 0
+      repeat: 6
+      firstAppear: 10
+      repeatMin: 240
+      repeatMax: 480
+      previewSprite: {fileID: 0}
+    - enemyID: e041
+      ratio: 100
+      bossShock: 1
+      repeat: 1
+      firstAppear: 0
+      repeatMin: 0
+      repeatMax: 0
+      previewSprite: {fileID: 0}
+    - enemyID: e041
+      ratio: 100
+      bossShock: 0
+      repeat: 1
+      firstAppear: 2100
+      repeatMin: 0
+      repeatMax: 0
+      previewSprite: {fileID: 0}
+    - enemyID: e115
+      ratio: 200
+      bossShock: 0
+      repeat: 1
+      firstAppear: 699
+      repeatMin: 0
+      repeatMax: 0
+      previewSprite: {fileID: 0}
+    - enemyID: e117
+      ratio: 100
+      bossShock: 0
+      repeat: 2
+      firstAppear: 5
+      repeatMin: 1080
+      repeatMax: 1280
+      previewSprite: {fileID: 0}

@@ -1,0 +1,181 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 83e7634d28969964f9cb3344c32bfd4d, type: 3}
+  m_Name: 1
+  m_EditorClassIdentifier: 
+  levelName: d4-1
+  gainXP: 180358
+  BaseHealth: 888000
+  mapSize: 5110
+  maxEmenyCount: 50
+  BackgroundID: 500
+  BaseImageID: 352
+  CombatEffect: []
+  Restriction:
+  - IV:0
+  - sD:150
+  CombatAura: []
+  exstage:
+    exist: 0
+    enter_rate: 0
+    mapName: 
+  rewardlist:
+  - type: 1
+    id: 7
+    drawtimes: 1
+    droprate: 100
+    onlyOnce: 1
+  - type: 1
+    id: 57
+    drawtimes: 50
+    droprate: 100
+    onlyOnce: 1
+  - type: 1
+    id: 11
+    drawtimes: 250000
+    droprate: 100
+    onlyOnce: 1
+  enemySummoners:
+  - HealthPercentageOnBreak: 100
+    bgm: lilytales-desert
+    enemySummonInfos:
+    - enemyID: e042
+      ratio: 500
+      bossShock: 0
+      repeat: 4
+      firstAppear: 450
+      repeatMin: 150
+      repeatMax: 300
+      previewSprite: {fileID: 0}
+    - enemyID: e042
+      ratio: 500
+      bossShock: 0
+      repeat: -1
+      firstAppear: 750
+      repeatMin: 750
+      repeatMax: 900
+      previewSprite: {fileID: 0}
+    - enemyID: e103
+      ratio: 12000
+      bossShock: 0
+      repeat: -1
+      firstAppear: 600
+      repeatMin: 600
+      repeatMax: 900
+      previewSprite: {fileID: 0}
+    - enemyID: e043
+      ratio: 500
+      bossShock: 0
+      repeat: 2
+      firstAppear: 1080
+      repeatMin: 720
+      repeatMax: 720
+      previewSprite: {fileID: 0}
+    - enemyID: e044
+      ratio: 400
+      bossShock: 0
+      repeat: 3
+      firstAppear: 1800
+      repeatMin: 1800
+      repeatMax: 1800
+      previewSprite: {fileID: 0}
+    - enemyID: e116
+      ratio: 200
+      bossShock: 0
+      repeat: 2
+      firstAppear: 1800
+      repeatMin: 2700
+      repeatMax: 2700
+      previewSprite: {fileID: 0}
+  - HealthPercentageOnBreak: 99
+    bgm: lilytales-fight
+    enemySummonInfos:
+    - enemyID: e042
+      ratio: 500
+      bossShock: 0
+      repeat: -1
+      firstAppear: 15
+      repeatMin: 200
+      repeatMax: 390
+      previewSprite: {fileID: 0}
+    - enemyID: e103
+      ratio: 10000
+      bossShock: 0
+      repeat: -1
+      firstAppear: 30
+      repeatMin: 400
+      repeatMax: 500
+      previewSprite: {fileID: 0}
+    - enemyID: e043
+      ratio: 400
+      bossShock: 0
+      repeat: 3
+      firstAppear: 10
+      repeatMin: 900
+      repeatMax: 900
+      previewSprite: {fileID: 0}
+    - enemyID: e043
+      ratio: 400
+      bossShock: 0
+      repeat: 3
+      firstAppear: 150
+      repeatMin: 90
+      repeatMax: 90
+      previewSprite: {fileID: 0}
+    - enemyID: e044
+      ratio: 300
+      bossShock: 0
+      repeat: 3
+      firstAppear: 450
+      repeatMin: 90
+      repeatMax: 90
+      previewSprite: {fileID: 0}
+    - enemyID: e044
+      ratio: 300
+      bossShock: 0
+      repeat: 3
+      firstAppear: 900
+      repeatMin: 900
+      repeatMax: 900
+      previewSprite: {fileID: 0}
+    - enemyID: e116
+      ratio: 200
+      bossShock: 0
+      repeat: 3
+      firstAppear: 450
+      repeatMin: 1122
+      repeatMax: 1122
+      previewSprite: {fileID: 0}
+    - enemyID: e111
+      ratio: 100
+      bossShock: 0
+      repeat: 2
+      firstAppear: 2
+      repeatMin: 366
+      repeatMax: 366
+      previewSprite: {fileID: 0}
+    - enemyID: e111
+      ratio: 100
+      bossShock: 0
+      repeat: 2
+      firstAppear: 966
+      repeatMin: 366
+      repeatMax: 366
+      previewSprite: {fileID: 0}
+    - enemyID: e096
+      ratio: 200
+      bossShock: 1
+      repeat: 1
+      firstAppear: 0
+      repeatMin: 0
+      repeatMax: 0
+      previewSprite: {fileID: 0}

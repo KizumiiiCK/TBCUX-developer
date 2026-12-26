@@ -78,6 +78,8 @@ public class SectionCanvas : UICanvasMain
             "0_d00",
             "0_d01",
             "0_d02",
+            "0_d03",
+            "0_d04",
         },
         ["Dungeon"] = new[]
         {
