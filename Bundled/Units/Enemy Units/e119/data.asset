@@ -73,6 +73,8 @@ MonoBehaviour:
     probability: 100
     duration: 99
     intensity: 0
+    radius: 0
+    scope: 0
   atkTypeResis:
   - type: 0
     intensity: 100
@@ -80,7 +82,7 @@ MonoBehaviour:
     intensity: 100
   - type: 2
     intensity: 100
-  - type: 13
+  - type: 4
     intensity: 100
   effectResistances:
   - name: 1
@@ -111,4 +113,3 @@ MonoBehaviour:
     probability: 100
     duration: 0
     intensity: 0
-  baseEmotion: 0

@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Name: b100
   isEliteUnit: 0
-  ATKType: 0d000000
+  ATKType: 04000000
   atkInfos:
   - ATK: 25000
     frame: 30
@@ -73,10 +73,13 @@ MonoBehaviour:
     probability: 100
     duration: 350
     intensity: 0
+    radius: 0
+    scope: 0
   - name: 500
     probability: 0
     duration: 0
     intensity: 0
+    radius: 0
+    scope: 0
   atkTypeResis: []
   effectResistances: []
-  baseEmotion: 0

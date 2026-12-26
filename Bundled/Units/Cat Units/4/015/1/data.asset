@@ -19,6 +19,8 @@ MonoBehaviour:
   - ATK: 1000
     frame: 89
     DoNotTriggerEffects: 0
+    DoNotTriggerAbilities: 0
+    Friendly: 0
     ATKRange: {x: 0, y: 650}
   areaATK: 1
   atkDuration: 121
@@ -27,9 +29,10 @@ MonoBehaviour:
   Speed: 4
   Reload: 480
   DetectionRange: 650
-  Cost: 4500
+  Cost: 2250
   Cooldown: 9736
   UNITYAnimated: 0
+  SPINEAnimated: 0
   traits:
     Red: 1
     Flt: 1
@@ -41,12 +44,6 @@ MonoBehaviour:
     Re: 1
     Aku: 1
     None: 1
-  traitSpecials:
-    barrierValue: 0
-    akuSheildValue: 0
-    zombieReviveTimes: 0
-    zombieDiveTime: 0
-    revivePercentage: 0
   subtraits:
     Starred: 0
     Colossus: 0
@@ -62,7 +59,7 @@ MonoBehaviour:
     AggainstWarrior: 0
     AggainstMagician: 0
     AggainstDeffender: 0
-    AggainstSuppoter: 0
+    AggainstSupporter: 0
     AggainstPractician: 0
   DRE:
     massiveDamage: 0

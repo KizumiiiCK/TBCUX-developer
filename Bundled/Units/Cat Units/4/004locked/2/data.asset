@@ -13,24 +13,26 @@ MonoBehaviour:
   m_Name: data
   m_EditorClassIdentifier: 
   Name: 40042
-  isEliteUnit: 1
+  isEliteUnit: 0
   ATKType: 
   atkInfos:
-  - ATK: 9615
+  - ATK: 3205
     frame: 70
     DoNotTriggerEffects: 0
+    DoNotTriggerAbilities: 0
+    Friendly: 0
     ATKRange: {x: 0, y: 430}
   areaATK: 1
   atkDuration: 121
-  one_off: 0
   Health: 9300
   KB: 2
   Speed: 8
   Reload: 170
   DetectionRange: 430
-  Cost: 6135
+  Cost: 4950
   Cooldown: 4936
   UNITYAnimated: 0
+  SPINEAnimated: 0
   traits:
     Red: 0
     Flt: 0
@@ -41,13 +43,7 @@ MonoBehaviour:
     Z: 0
     Re: 0
     Aku: 0
-    None: 0
-  traitSpecials:
-    barrierValue: 0
-    akuSheildValue: 0
-    zombieReviveTimes: 0
-    zombieDiveTime: 0
-    revivePercentage: 0
+    None: 1
   subtraits:
     Starred: 0
     Colossus: 0
@@ -63,10 +59,10 @@ MonoBehaviour:
     AggainstWarrior: 0
     AggainstMagician: 0
     AggainstDeffender: 0
-    AggainstSuppoter: 0
+    AggainstSupporter: 0
     AggainstPractician: 0
   DRE:
-    massiveDamage: 0
+    massiveDamage: 1
     insaneDamage: 0
     tough: 0
     aegis: 0

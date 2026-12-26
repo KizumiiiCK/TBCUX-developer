@@ -70,13 +70,23 @@ MonoBehaviour:
   characterEffects: []
   abilities:
   - name: 3
-    probability: 1
+    probability: 99
     duration: 300
     intensity: 300
+    radius: 0
+    scope: 0
   - name: 4
     probability: 100
     duration: 0
     intensity: 0
+    radius: 0
+    scope: 0
+  - name: 13
+    probability: 50
+    duration: 3
+    intensity: 0
+    radius: 0
+    scope: 0
   atkTypeResis:
   - type: 1
     intensity: 100
