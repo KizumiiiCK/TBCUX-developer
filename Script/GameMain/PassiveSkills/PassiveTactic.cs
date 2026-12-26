@@ -5,21 +5,14 @@ using UnityEngine;
 public class AffectByStrategy : PassiveSkill
 {
     /// <summary>触发源。追击只允许从「挨击退」进入，所以应用档位时必须知道是谁把它叫起来的。</summary>
-    private enum Trigger { Deploy, FinishAttack, AfterKB, StanceSwitch }
+    private enum Trigger { FinishAttack, AfterKB }
 
     /// <summary>后撤和追击是互斥的移动行为，共用一个句柄，开新的之前一定先停旧的。</summary>
     private Coroutine moveRoutine;
 
-    public override void OnDeployUnit(Character character) => ApplyStrategy(character, Trigger.Deploy);
     public override void OnFinishAttack(Character character) => ApplyStrategy(character, Trigger.FinishAttack);
     public override void OnAfterKB(Character character) => ApplyStrategy(character, Trigger.AfterKB);
     public override void OnDead(Character character) => StopMove(character);
-
-    /// <summary>
-    /// 玩家切档时由 <see cref="StrategyState"/> 推过来的即时重刷。
-    /// 不走 AfterKB，所以不会凭空起追击；但切到防御档会立刻开始后撤，这正是「实时」该有的样子。
-    /// </summary>
-    public void Reapply(Character character) => ApplyStrategy(character, Trigger.StanceSwitch);
 
     /// <summary>
     /// 请求档位 → 实际生效档位。所有「这个单位不适合这档」的判断都收敛在这一处，
@@ -130,9 +123,8 @@ public class AffectByStrategy : PassiveSkill
     }
 
     /// <summary>
-    /// 切档重刷有可能落在攻击动画中间，而攻击段用的是 atkInfos[step].ATKRange；
-    /// 这时候复位索敌范围会改掉这一击的命中范围。攻击结束时 FinishAttack 本来就会复位，
-    /// 所以直接跳过即可。（旧的三个触发点都不在攻击中，ExitAttack 是先置 onATK=false 再发钩子的。）
+    /// 攻击进行中不能复位索敌范围，攻击段用的是 atkInfos[step].ATKRange。
+    /// ExitAttack 是先置 onATK=false 再发 OnFinishAttack 的，所以攻击结束这次复位不受影响。
     ///
     /// 驱动型被动（AnimationDrivingPassive，如 Practician）同样要排除，而且光看 onATK 是拦不住的：
     /// 驱动开始前 ExitAttack 已经把 onATK 置 false，但 DriveRoutine 里自己改了范围

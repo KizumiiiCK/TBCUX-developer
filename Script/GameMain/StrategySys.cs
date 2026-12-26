@@ -78,8 +78,7 @@ public class StrategySelector : MonoBehaviour
 
     private void SetStrategy(int strategy)
     {
-        // 写入运行时状态：切档会在 StrategyState 里立刻推给场上所有猫方单位，
-        // 不再等各自的下一次 OnFinishAttack / OnAfterKB。
+        // 只改当前档位。场上单位在自己的下一次攻击结束或击退结束时读取。
         StrategyState.Set(strategy);
         ApplyVisuals(StrategyState.Current);
     }

@@ -1,20 +1,15 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
 /// 战术档位的运行时状态。
 ///
 /// 为什么不再走 PlayerPrefs：那是落盘存储，而档位是一局之内的战斗状态。
-/// 旧实现里每个精英每次攻击结束都要去 PlayerPrefs 读一次，
-/// 而且切档后单位要等自己下一次 OnFinishAttack / OnAfterKB 才真正换档
-/// （Reload 496 的单位要等 16 秒），所谓「实时切换」名不副实。
-/// 现在切档会立刻推给场上所有猫方单位，这也是以后做「切战术弹特效提示」的前置——
-/// 否则那个提示会是在谎报。
+/// 切档只改这里的当前值并通知 UI。场上单位不在切档时重刷，
+/// 而是在自己的下一次 OnFinishAttack / OnAfterKB 里读取 <see cref="Current"/>。
 /// </summary>
 public static class StrategyState
 {
-    private static readonly List<Character> ReusableUnitBuffer = new List<Character>(64);
     private static int current = StrategyConfig.Standard;
 
     /// <summary>
@@ -41,7 +36,6 @@ public static class StrategyState
         current = StrategyConfig.Standard;
         Version = 0;
         Changed = null;
-        ReusableUnitBuffer.Clear();
     }
 
     public static void Set(int strategy)
@@ -50,28 +44,7 @@ public static class StrategyState
         if (clamped == current) return;
         current = clamped;
         Version++;
-        PushToDeployedUnits();
         Changed?.Invoke(clamped);
-    }
-
-    /// <summary>
-    /// 把当前档位立刻推给场上所有猫方单位。只有精英身上装了 AffectByStrategy，其余单位是空转。
-    /// </summary>
-    public static void PushToDeployedUnits()
-    {
-        // 用 Existing 而不是 Instance：Instance 会顺手 new 一个管理器出来，
-        // 在没有战斗的场景里点到档位按钮就会留下一个 DontDestroyOnLoad 的空对象。
-        CharacterTargetManager manager = CharacterTargetManager.Existing;
-        if (manager == null) return;
-
-        int count = manager.FillTeamCharacters(true, ReusableUnitBuffer);
-        for (int i = 0; i < count; i++)
-        {
-            Character character = ReusableUnitBuffer[i];
-            if (character == null) continue;
-            character.GetPassive<AffectByStrategy>()?.Reapply(character);
-        }
-        ReusableUnitBuffer.Clear();
     }
 
     /// <summary>
