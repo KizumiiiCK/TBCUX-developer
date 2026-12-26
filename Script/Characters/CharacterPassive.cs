@@ -121,13 +121,13 @@ public abstract partial class Character
             snap[i]?.OnMatchedTraits(this, types);
         }
     }
-    protected void Passive_OnAfterTakeDamage()
+    protected void Passive_OnAfterTakeDamage(Character attacker)
     {
         if (!HasPassiveHook(PassiveHooks.OnAfterTakeDamage)) return;
         List<PassiveNode> snap = passiveSnapshot;
         for (int i = 0; i < snap.Count; i++)
         {
-            snap[i]?.OnAfterTakeDamage(this);
+            snap[i]?.OnAfterTakeDamage(this, attacker);
         }
     }
     protected void Passive_OnStartAttack()

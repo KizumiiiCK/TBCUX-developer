@@ -124,8 +124,8 @@ public class EnemyCharacter : AnimatorCachedCharacter
         if (TryGrantedDodge(DMG, enemyTraits, atkTypes)) DMG = 0f;
         Passive_OnBeforeTakeDamage(ref DMG, atkTypes);
         // 效果先挂、伤害后落，理由见 CatCharacter.ReceiveAttack。
-        ApplyOnHitEffectsThenTakeDamage(DMG, enemyEffect, subtraits.Sage, atkTypes, matchedTraits && DMG > 0);
+        ApplyOnHitEffectsThenTakeDamage(DMG, enemyEffect, subtraits.Sage, atkTypes, matchedTraits && DMG > 0, attacker);
         HitEffect(atkTypes);
-        Passive_OnAfterTakeDamage();
+        Passive_OnAfterTakeDamage(attacker);
     }
 }

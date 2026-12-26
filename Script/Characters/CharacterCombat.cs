@@ -124,9 +124,8 @@ public abstract partial class Character
             }
             else
             {
-                // 这里不再判 onCurse：诅咒只封「对属性」和「对职业」两类能力（上面的
-                // effectiveDre / effectiveAgainstCareer），附带 debuff 与受击方的 debuff
-                // 抗性都不在诅咒的管辖范围内。
+                // characterEffects 仍在这里掷。诅咒不在这里挡：弹幕、波动会另拷一份列表，
+                // 统一在 ApplyOnHitEffectsThenTakeDamage 里按攻击者的诅咒状态丢掉。
                 if (!doNotTrigger)
                 {
                     decisionEff = DetermineSelfATKEffects();
@@ -322,12 +321,15 @@ public abstract partial class Character
         return afterhealth <= 0f || afterhealth < maxHealth - (realKBtimes + 1) * hardness;
     }
 
-    protected void ApplyOnHitEffectsThenTakeDamage(float DMG, List<CharacterEffect> enemyEffect, bool sageBuff, List<AttackType> atkTypes, bool applyAttackEffects)
+    protected void ApplyOnHitEffectsThenTakeDamage(float DMG, List<CharacterEffect> enemyEffect, bool sageBuff, List<AttackType> atkTypes, bool applyAttackEffects, Character attacker)
     {
         bool hardnessKB = WouldTriggerHardnessKB(DMG);
         if (hardnessKB) careerCounter?.DiscardPendingKnockback();
         else careerCounter?.FlushPendingKnockback(this);
-        if (applyAttackEffects) TakeEffects(enemyEffect, sageBuff, atkTypes, skipDisplacement: hardnessKB);
+        // 攻击者被诅咒时不挂它的 characterEffects。能力不进这份列表，所以照常生效。
+        // 用 AttackSource：波动、冲击、弹幕报的是发起者，诅咒期间它们带出去的效果一并丢掉。
+        if (applyAttackEffects && (attacker == null || !attacker.IsCursed()))
+            TakeEffects(enemyEffect, sageBuff, atkTypes, skipDisplacement: hardnessKB);
         TakeDMG(DMG);
     }
     /// <param name="attacker">
@@ -609,12 +611,12 @@ public abstract partial class Character
         return grantedDodge.TryDodge(enemyTraits, atkTypes);
     }
     /// <summary>
-    /// 诅咒封的是「对属性」和「对职业」两类能力：被诅咒期间这个单位打出去的攻击不带 DRE
-    /// 和 againstCareer，挨打时自己的 tough/aegis 也不生效（见 CatCharacter.DMG_DREeffects）。
+    /// 诅咒封的是打出去的 DRE 和 againstCareer，挨打时自己的 tough/aegis 也不生效
+    /// （见 CatCharacter.DMG_DREeffects）。characterEffects 在命中时丢掉
+    /// （见 ApplyOnHitEffectsThenTakeDamage）。abilities 不受诅咒影响。
     /// <para>
-    /// 不受诅咒影响的：SubTraits、attack type 抗性（atkTypeResis）、附带 debuff（characterEffects）
-    /// 以及 debuff 抗性（effectResistances）。衍生攻击（波动/冲击/弹幕）要跟着用这两个属性，
-    /// 否则诅咒只对普攻生效。
+    /// 不受诅咒影响的还有：SubTraits、attack type 抗性（atkTypeResis）、
+    /// debuff 抗性（effectResistances）。衍生攻击要跟着用这两个属性，否则诅咒只对普攻生效。
     /// </para>
     /// </summary>
     public AgainstCareer EffectiveAgainstCareer => onCurse ? EmptyAgainstCareer : againstCareer;

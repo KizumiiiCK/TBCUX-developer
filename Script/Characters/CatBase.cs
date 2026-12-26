@@ -80,7 +80,7 @@ public class CatBase : CatCharacter
         }
         Passive_OnBeforeTakeDamage(ref DMG, atkType);
         realHealth -= (int)DMG;
-        Passive_OnAfterTakeDamage();
+        Passive_OnAfterTakeDamage(attacker);
         if (realHealth <= 0) 
         { 
             BreakBase(atkType);

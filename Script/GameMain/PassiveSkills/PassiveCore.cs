@@ -150,7 +150,7 @@ public interface PassiveNode
     void OnAddingAbility(Character character);
     void OnBeforeTakeDamage(Character character, ref float DMG, List<AttackType> atkTypes);
     void OnMatchedTraits(Character character, List<AttackType> atkTypes);
-    void OnAfterTakeDamage(Character character);
+    void OnAfterTakeDamage(Character character, Character attacker);
     void OnStartAttack(Character character);
     void OnAttacking(Character character, ref float dmg, ref List<AttackType> types);
     void OnAfterAttack(Character character, float dmg, List<CharacterEffect> ces, List<AttackType> types);
@@ -252,7 +252,7 @@ public abstract class PassiveSkill : PassiveNode
     public virtual void OnAddingAbility(Character character) { }
     public virtual void OnBeforeTakeDamage(Character character, ref float DMG, List<AttackType> atkTypes) { }
     public virtual void OnMatchedTraits(Character character, List<AttackType> atkTypes) { }
-    public virtual void OnAfterTakeDamage(Character character) { }
+    public virtual void OnAfterTakeDamage(Character character, Character attacker) { }
     public virtual void OnStartAttack(Character character) { }
     public virtual void OnAttacking(Character character, ref float dmg, ref List<AttackType> types) { }
     public virtual void OnAfterAttack(Character character, float dmg, List<CharacterEffect> ces, List<AttackType> types) { }

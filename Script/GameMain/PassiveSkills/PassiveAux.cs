@@ -118,16 +118,31 @@ public class Aux_InvisibleShow : PassiveSkill
     private float originalPosY;
     private static int invisible_posY = -1000;
     private bool tracked = false;
+    private bool hitNotHeal;
     public override void OnDeployUnit(Character character)
     {
         ct = character.transform;
         originalPosY = ct.position.y;
         ct.position = new Vector2(ct.position.x, invisible_posY);
+        character.RefreshStartPos();
     }
-    public override void OnAfterTakeDamage(Character character)
+    public override void OnBeforeTakeDamage(Character character, ref float DMG, List<AttackType> atkTypes)
     {
-        if(!tracked) ct.position = new Vector2(ct.position.x, originalPosY);
+        hitNotHeal = DMG >= 0f;
+    }
+    public override void OnAfterTakeDamage(Character character, Character attacker)
+    {
+        if (!hitNotHeal || tracked || ct == null) return;
+        if (attacker == null || IsBaseAttacker(attacker)) return;
+        ct.position = new Vector2(ct.position.x, originalPosY);
+        character.RefreshStartPos();
         tracked = true;
+    }
+
+    private static bool IsBaseAttacker(Character attacker)
+    {
+        if (attacker is CatBase || attacker is DogeBase || attacker is CannonUnit) return true;
+        return attacker.HasAbility(AbilityName.BaseCharacter);
     }
 }
 public class Aux_OneHit : PassiveSkill
@@ -146,7 +161,7 @@ public class Aux_OneHit : PassiveSkill
         pendingPositiveDamage = DMG > 0f;
     }
 
-    public override void OnAfterTakeDamage(Character character)
+    public override void OnAfterTakeDamage(Character character, Character attacker)
     {
         if (!pendingPositiveDamage || triggered || character == null) return;
 

@@ -97,7 +97,7 @@ public class Strengthen : PassiveSkill
             IncreaseATK(character);
         }
     }
-    public override void OnAfterTakeDamage(Character character) 
+    public override void OnAfterTakeDamage(Character character, Character attacker) 
     {
         if (character.GetHealth() / character.GetMaxHealth() * 100 < probability) 
         {

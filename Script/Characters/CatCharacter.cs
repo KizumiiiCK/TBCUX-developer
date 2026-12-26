@@ -165,8 +165,8 @@ public class CatCharacter : AnimatorCachedCharacter
         // 硬度 none 优先：克制击退延后到这里才 Flush，本击自带的 knockback/wrap 一并跳过。
         // 注意不能再往前挪：DodgePassive 要在 Passive_OnBeforeTakeDamage 里读
         // incomingTraitCorresponding，而嵌套进来的毒伤会把这个标志覆写成 false。
-        ApplyOnHitEffectsThenTakeDamage(DMG, enemyEffect, subtraits.Sage, atkTypes, DMG > 0);
+        ApplyOnHitEffectsThenTakeDamage(DMG, enemyEffect, subtraits.Sage, atkTypes, DMG > 0, attacker);
         HitEffect(atkTypes);
-        Passive_OnAfterTakeDamage();
+        Passive_OnAfterTakeDamage(attacker);
     }
 }

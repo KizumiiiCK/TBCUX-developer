@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class Survive : PassiveSkill
 {
-    public override void OnAfterTakeDamage(Character character)
+    public override void OnAfterTakeDamage(Character character, Character attacker)
     {
         if (character.GetHealth() <= 0)
         {

@@ -28,8 +28,7 @@ public enum AuraScope
 /// 会把效果叠成指数（例如伤害 x1.5 叠十次变成 57 倍）。
 ///
 /// <para>光环不受诅咒影响</para>
-/// 这是有意为之：诅咒只封「对属性」和「对职业」两类能力（见 Character.IsCursed 的注释），
-/// 而 CharacterAbility 本身就声明了 "These effects are not going to be cursed"。
+    /// 这是有意为之：CharacterAbility 声明了 "These effects are not going to be cursed"。
 /// </summary>
 public abstract class AuraPassive : PassiveSkill
 {
