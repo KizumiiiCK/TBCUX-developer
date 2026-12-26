@@ -12,17 +12,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fce04c98959eb7043b64b41b2d30833f, type: 3}
   m_Name: data
   m_EditorClassIdentifier: 
-  Name: 40680
+  Name: 40682
   isEliteUnit: 0
   ATKType: 00000000
   atkInfos:
-  - ATK: 1150
+  - ATK: 1450
     frame: 64
     DoNotTriggerEffects: 0
+    DoNotTriggerAbilities: 0
+    Friendly: 0
     ATKRange: {x: 0, y: 350}
   areaATK: 1
   atkDuration: 127
-  Health: 2100
+  Health: 3800
   KB: 3
   Speed: 11
   Reload: 124
@@ -30,6 +32,7 @@ MonoBehaviour:
   Cost: 3900
   Cooldown: 2536
   UNITYAnimated: 0
+  SPINEAnimated: 0
   traits:
     Red: 0
     Flt: 0
@@ -41,12 +44,6 @@ MonoBehaviour:
     Re: 0
     Aku: 1
     None: 0
-  traitSpecials:
-    barrierValue: 0
-    akuSheildValue: 0
-    zombieReviveTimes: 0
-    zombieDiveTime: 0
-    revivePercentage: 0
   subtraits:
     Starred: 0
     Colossus: 0
@@ -60,9 +57,9 @@ MonoBehaviour:
     Practician: 0
   againstCareer:
     AggainstWarrior: 0
-    AggainstMagician: 0
+    AggainstMagician: 1
     AggainstDeffender: 0
-    AggainstSuppoter: 0
+    AggainstSupporter: 0
     AggainstPractician: 0
   DRE:
     massiveDamage: 0
@@ -70,11 +67,31 @@ MonoBehaviour:
     tough: 0
     aegis: 0
     strongAgainst: 1
-  characterEffects: []
+  characterEffects:
+  - name: 3
+    probability: 100
+    duration: 120
+    intensity: 0
   abilities:
   - name: 9
     probability: 100
     duration: 0
     intensity: 0
-  atkTypeResis: []
+    radius: 0
+    scope: 0
+  - name: 17
+    probability: 100
+    duration: 1
+    intensity: 950
+    radius: 0
+    scope: 0
+  - name: 3
+    probability: 33
+    duration: 1
+    intensity: 150
+    radius: 0
+    scope: 0
+  atkTypeResis:
+  - type: 2
+    intensity: 100
   effectResistances: []

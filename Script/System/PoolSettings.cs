@@ -246,7 +246,7 @@ public static class PoolInfo
                 /* EX    */null,
                 /* R     */Regular_Rares,
                 /* SR    */Regular_Superrares,
-                /* UR    */new int[] {60,61,62,63,64,65,66,67,/*68,*/69/*,70*/ },
+                /* UR    */new int[] {60,61,62,63,64,65,66,67,68,69/*,70*/ },
                 /* LR    */new int[] {2 },
                 /* G     */null
             }
