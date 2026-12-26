@@ -78,10 +78,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   Targets: []
+  BaseTarget: {fileID: 0}
   UNITYAnimated: 0
-  animatorDisplayer: {fileID: 0}
+  SPINEAnimated: 0
   levelController: {fileID: 0}
-  BlockAnimationSwitch: 0
   Health: 0
   KB: 0
   Speed: 0
@@ -89,11 +89,10 @@ MonoBehaviour:
   DetectionRange: 0
   Cost: 0
   Cooldown: 0
-  ATKTypes: 0d000000
+  ATKTypes: 040000000d000000
   atkInfos: []
   areaATK: 1
   atkDuration: 0
-  one_off: 0
   traits:
     Red: 0
     Flt: 0
@@ -105,12 +104,6 @@ MonoBehaviour:
     Re: 0
     Aku: 0
     None: 0
-  traitSpecials:
-    barrierValue: 0
-    akuSheildValue: 0
-    zombieReviveTimes: 0
-    zombieDiveTime: 0
-    revivePercentage: 0
   subtraits:
     Starred: 0
     Colossus: 0
@@ -126,7 +119,7 @@ MonoBehaviour:
     AggainstWarrior: 0
     AggainstMagician: 0
     AggainstDeffender: 0
-    AggainstSuppoter: 0
+    AggainstSupporter: 0
     AggainstPractician: 0
   DRE:
     massiveDamage: 1
@@ -147,7 +140,6 @@ MonoBehaviour:
   cannon_type: 8
   max_times: 3
   damage_multiplier: -1.5
-  DO_NOT_summon_while_no_target: 1
   cannon_patterns:
   - eff_flow_num: 0
     eff_flow_time: 15

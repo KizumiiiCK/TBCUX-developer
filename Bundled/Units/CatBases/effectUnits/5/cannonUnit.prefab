@@ -82,7 +82,6 @@ MonoBehaviour:
   UNITYAnimated: 0
   SPINEAnimated: 0
   levelController: {fileID: 0}
-  BlockAnimationSwitch: 0
   Health: 0
   KB: 0
   Speed: 0
@@ -90,11 +89,10 @@ MonoBehaviour:
   DetectionRange: 0
   Cost: 0
   Cooldown: 0
-  ATKTypes: 0d00000006000000
+  ATKTypes: 0400000007000000
   atkInfos: []
   areaATK: 1
   atkDuration: 0
-  one_off: 0
   traits:
     Red: 0
     Flt: 0
@@ -124,8 +122,8 @@ MonoBehaviour:
     AggainstSupporter: 0
     AggainstPractician: 0
   DRE:
-    massiveDamage: 1
-    insaneDamage: 1
+    massiveDamage: 0
+    insaneDamage: 0
     tough: 0
     aegis: 0
     strongAgainst: 0
@@ -139,13 +137,15 @@ MonoBehaviour:
     probability: 100
     duration: 0
     intensity: 0
+    radius: 0
+    scope: 0
   atkTypeResis: []
   effectResistances: []
   effectMarkedSlots: 0000000000
   EM: {fileID: 0}
   cannon_type: 5
   max_times: -1
-  damage_multiplier: 0.0001
+  damage_multiplier: 0.001
   cannon_patterns:
   - eff_flow_num: 0
     eff_flow_time: 15
